@@ -213,7 +213,7 @@ importers:
     dependencies:
       '@mark1russell7/coeval':
         specifier: ^0.39.0
-        version: 0.39.0(zod@4.6.7)
+        version: 0.39.1(zod@4.6.7)
       '@mark1russell7/render-dsl':
         specifier: workspace:*
         version: link:../dsl
@@ -244,7 +244,7 @@ importers:
     dependencies:
       '@mark1russell7/coeval':
         specifier: ^0.39.0
-        version: 0.39.0(zod@4.6.7)
+        version: 0.39.1(zod@4.6.7)
       '@mark1russell7/render-optional':
         specifier: workspace:*
         version: link:../optional
@@ -269,7 +269,7 @@ importers:
     dependencies:
       '@mark1russell7/coeval':
         specifier: ^0.39.0
-        version: 0.39.0(zod@4.6.7)
+        version: 0.39.1(zod@4.6.7)
       '@mark1russell7/render-dsl':
         specifier: workspace:*
         version: link:../dsl
@@ -410,7 +410,7 @@ importers:
     dependencies:
       '@mark1russell7/coeval':
         specifier: ^0.39.0
-        version: 0.39.0(zod@4.6.7)
+        version: 0.39.1(zod@4.6.7)
       '@mark1russell7/render-biblo':
         specifier: workspace:*
         version: link:../biblo
@@ -444,7 +444,7 @@ importers:
     dependencies:
       '@mark1russell7/coeval':
         specifier: ^0.39.0
-        version: 0.39.0(zod@4.6.7)
+        version: 0.39.1(zod@4.6.7)
       '@mark1russell7/packing':
         specifier: ^0.20.0
         version: 0.20.0(zod@4.6.7)
@@ -1209,8 +1209,8 @@ packages:
     resolution: {integrity: sha512-gUZF7TJ4cQRvh4V3jQNSIzRNzMpGcI8u9MdfGbrR7rE7pkiOB+xbM45b3EWwK0YXu2FQpDEHUx/JjIQIMDOIXg==}
     engines: {node: '>=22'}
 
-  '@mark1russell7/coeval@0.39.0':
-    resolution: {integrity: sha512-j0YGPwFz70xde5+ZPv+cbrYIvwNlBw3H2YxoGggYGR+cl1ky089klQGTuzgx71iNBb3B5Nuhth5C/q3et7Dldw==}
+  '@mark1russell7/coeval@0.39.1':
+    resolution: {integrity: sha512-ms3qQWvm4IBVBym/UebVNCJ5nYMBKdyEVX/zsXBCSh3uko1ivVDiglvtJGkdofyTG9tNKAN+0m5M7Fi/6C4pZg==}
 
   '@mark1russell7/collections@0.12.0':
     resolution: {integrity: sha512-+NjFVF3LvChG2H1n24B+onQbVoETJGmQKrsvkuCGIo7vOgC5vR+8ysS4mQU8AeI/gHyWt1SZueg3o+ftdB0R2w==}
@@ -1265,10 +1265,6 @@ packages:
 
   '@mark1russell7/rigor-generators@0.1.16':
     resolution: {integrity: sha512-C94Q4C31aZ8UXx1R0JSBV7DiQFl5tVpbFxHxHzHaSqr3dTgmCkEvLrvlUV8/0/GZqPhQYG9cbX6GOlqfRj/h4g==}
-    engines: {node: '>=22'}
-
-  '@mark1russell7/rigor-generators@0.2.0':
-    resolution: {integrity: sha512-eTyJhK4Nowx1KQ3QrsQqLiAlhFoL+8m1OT6He+X0Lf0G/0f9OyQC8ponQLViQKRkP/ef10B6oACFjtjnKErobg==}
     engines: {node: '>=22'}
 
   '@mark1russell7/rigor-generators@0.2.8':
@@ -4289,10 +4285,10 @@ snapshots:
 
   '@mark1russell7/code-shape@0.0.2': {}
 
-  '@mark1russell7/coeval@0.39.0(zod@4.6.7)':
+  '@mark1russell7/coeval@0.39.1(zod@4.6.7)':
     dependencies:
-      '@mark1russell7/collections': 0.12.0(zod@4.6.7)
-      '@mark1russell7/rigor-generators': 0.2.0
+      '@mark1russell7/collections': 0.12.1(zod@4.6.7)
+      '@mark1russell7/rigor-generators': 0.2.9
     transitivePeerDependencies:
       - zod
 
@@ -4356,8 +4352,6 @@ snapshots:
 
   '@mark1russell7/rigor-generators@0.1.16': {}
 
-  '@mark1russell7/rigor-generators@0.2.0': {}
-
   '@mark1russell7/rigor-generators@0.2.8': {}
 
   '@mark1russell7/rigor-generators@0.2.9': {}
@@ -4368,7 +4362,7 @@ snapshots:
 
   '@mark1russell7/rigor-statistics@0.2.34':
     dependencies:
-      '@mark1russell7/rigor-generators': 0.2.8
+      '@mark1russell7/rigor-generators': 0.2.9
 
   '@mark1russell7/ste-lint@0.8.0':
     dependencies:
