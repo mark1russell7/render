@@ -243,6 +243,31 @@ importers:
         specifier: ^5.0.3
         version: 5.0.3(@types/node@26.6.4)(@vitest/coverage-v8@5.0.3)(vite@8.3.8(@types/node@26.6.4)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))
 
+  packages/context-pool:
+    dependencies:
+      '@mark1russell7/optional':
+        specifier: ^1.6.0
+        version: 1.6.0
+    devDependencies:
+      '@mark1russell7/cue':
+        specifier: ^2.1.4
+        version: 2.1.5
+      '@types/node':
+        specifier: ^26.6.4
+        version: 26.6.4
+      '@vitest/coverage-v8':
+        specifier: ^5.0.3
+        version: 5.0.3(vitest@5.0.3)
+      tsdown:
+        specifier: ^0.23.1
+        version: 0.23.1(@arethetypeswrong/core@0.18.5)(publint@0.3.25)(tsx@4.23.15)(typescript@7.0.2)
+      typescript:
+        specifier: ^7.0.2
+        version: 7.0.2
+      vitest:
+        specifier: ^5.0.3
+        version: 5.0.3(@types/node@26.6.4)(@vitest/coverage-v8@5.0.3)(vite@8.3.8(@types/node@26.6.4)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))
+
   packages/dsl:
     dependencies:
       '@mark1russell7/coeval':
@@ -1309,6 +1334,10 @@ packages:
 
   '@mark1russell7/optional@1.2.0':
     resolution: {integrity: sha512-vS5jF21WC/VApRv4p8afRZahcMl9cuNp03LxbVngY9nYkzq+S7Oit6ksySt2baML+tp46UF60sxnHxn1jlwtTg==}
+    engines: {node: '>=22.12'}
+
+  '@mark1russell7/optional@1.6.0':
+    resolution: {integrity: sha512-IODICW4PK5rOYNA0WOOhHEWsjauGbEk95zBcq8jJdidoCmzQbORTvOXF2P8YiRW0gaQf2LndeBm5k2lrWc9zKg==}
     engines: {node: '>=22.12'}
 
   '@mark1russell7/packing@0.20.0':
@@ -4505,6 +4534,8 @@ snapshots:
       - zod
 
   '@mark1russell7/optional@1.2.0': {}
+
+  '@mark1russell7/optional@1.6.0': {}
 
   '@mark1russell7/packing@0.20.0(zod@4.6.7)':
     dependencies:

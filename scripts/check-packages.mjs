@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
 const root = resolve(import.meta.dirname, "..");
-const PACKAGES = ["optional", "dsl", "node", "biblo", "splay", "seat", "viewer"];
+const PACKAGES = ["optional", "dsl", "node", "biblo", "splay", "seat", "viewer", "context-pool"];
 const work = mkdtempSync(join(tmpdir(), "render-pack-"));
 // One command line with quoted arguments: pnpm and npm are scripts on Windows, thus they need a shell.
 /** @type {(cmd: string, args: readonly string[], cwd: string) => void} */
@@ -44,6 +44,8 @@ import { biblo, registerClasses, classNodeOps } from "@mark1russell7/render-bibl
 import { some } from "@mark1russell7/render-optional";
 import { registry, subscribe, setRoot } from "@mark1russell7/render-seat";
 import { ViewerSession } from "@mark1russell7/render-viewer";
+import { closedPool, openPool, pushGroup, levelItems, parseSettings } from "@mark1russell7/render-context-pool";
+import { focusAfter } from "@mark1russell7/render-context-pool/dom";
 
 const store = nodeStore({ ops: standardOps });
 addNode(store, lit(2), "w");
@@ -74,6 +76,10 @@ setRoot(reg, { a: 2 });
 if (seen !== 1) throw new Error("seat failed");
 const session = new ViewerSession();
 if (session.dropClass("Text") === undefined) throw new Error("the viewer session failed");
+const tree = [{ id: "g", label: "G", children: [{ id: "a", label: "A" }] }];
+const pool = pushGroup(openPool(closedPool, "n"), tree, "g");
+if (levelItems(tree, pool).map((i) => i.key).join() !== "back,a") throw new Error("the context pool failed");
+if (parseSettings({ style: "bar" }).tag !== "ok" || focusAfter(0, 2, "ArrowRight") !== 1) throw new Error("the context pool settings or the dom entry failed");
 console.info("package check: the tarballs install, import and run");
 `,
   );
@@ -96,6 +102,8 @@ import { standardOps } from "@mark1russell7/render-splay";
 import type { Biblo } from "@mark1russell7/render-biblo";
 import type { SeatRegistry } from "@mark1russell7/render-seat";
 import { App, ViewerSession, type SavedSession } from "@mark1russell7/render-viewer";
+import { faceView, type ContextAction, type PoolState } from "@mark1russell7/render-context-pool";
+import type { MountOptions } from "@mark1russell7/render-context-pool/dom";
 
 const ops: Ops = { ...standardOps, double: (x: number) => x * 2 };
 const store: NodeStore = nodeStore({ ops });
@@ -104,7 +112,9 @@ const doc: Expr = app("double", ref("x"));
 addNode(store, doc, "y");
 const x: Optional<unknown> = readValue(store, "x");
 const saved: SavedSession = new ViewerSession().save();
-export const all: readonly unknown[] = [x, saved, ref("x"), App, null as Biblo | null, null as SeatRegistry | null];
+const actions: readonly ContextAction[] = [{ id: "copy", label: "Copy" }];
+const pool: PoolState<string> = { open: true, target: "n", path: [] };
+export const all: readonly unknown[] = [x, saved, ref("x"), App, null as Biblo | null, null as SeatRegistry | null, faceView(actions, pool), null as MountOptions | null];
 `,
   );
   run("pnpm", ["exec", "tsc", "-p", join(app, "tsconfig.json")], root);
