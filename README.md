@@ -59,6 +59,7 @@ Each package is ESM, has TypeScript declarations, and works in Node.js 22.12 or 
 | [`@mark1russell7/render-biblo`](./packages/biblo) | The class registry, the instance store, the traits and the class-level `NodeOps` |
 | [`@mark1russell7/render-splay`](./packages/splay) | Hydrate, splay and dehydrate, the level of detail, the standard classes and the standard ops |
 | [`@mark1russell7/render-seat`](./packages/seat) | Reactive path subscriptions over plain values |
+| [`@mark1russell7/render-context-pool`](./packages/context-pool) | The action ring of a node: the action tree, the open level, the ring geometry and a small DOM shell |
 | [`@mark1russell7/render-viewer`](./packages/viewer) | The React viewer: the type graph and the canvas, with summaries, formulas, undo and saved sessions |
 
 The packer of the type graph is [`@mark1russell7/packing`](https://github.com/metrograph-labs/packing). The old package `@mark1russell7/render-pack` is deprecated.
