@@ -152,20 +152,35 @@ describe("the items of a level", () => {
     expect(top[2]?.disabled).toBe(true);
     const inner = levelItems(tree, pushGroup(open, tree, "layout"), { backLabel: "Up" });
     expect(inner.map((i) => i.key)).toEqual([BACK_KEY, "layout/packed", "layout/grid", "layout/more"]);
-    expect(inner[0]).toMatchObject({ kind: "back", label: "Up", icon: "arrow_back" });
+    expect(inner[0]).toMatchObject({ kind: "back", label: "Up", icon: "←" });
     expect(inner.map((i) => i.current)).toEqual([false, false, true, false]);
   });
 
   it("adds the chain circle at the top level only", () => {
     const open = openPool(closedPool, "n");
     const top = levelItems(tree, open, { chain: true });
-    expect(top.at(-1)).toMatchObject({ key: CHAIN_KEY, kind: "chain", label: "Hierarchy", icon: "account_tree" });
+    expect(top.at(-1)).toMatchObject({ key: CHAIN_KEY, kind: "chain", label: "Hierarchy", icon: "⑂" });
     expect(levelItems(tree, open, { chain: true, chainLabel: "Parents", chainIcon: "tree" }).at(-1)).toMatchObject({
       label: "Parents",
       icon: "tree",
     });
     expect(levelItems(tree, pushGroup(open, tree, "layout"), { chain: true }).some((i) => i.kind === "chain")).toBe(false);
     expect(levelItems(tree, openChain(open), { chain: true }).map((i) => i.key)).toEqual([BACK_KEY]);
+  });
+
+  it("gives each default icon as a text glyph, never the ligature name of an icon font", () => {
+    // The default renderIcon writes the icon as text, so a ligature name such as `account_tree` shows as that text.
+    const open = openPool(closedPool, "n");
+    const defaults = [
+      ...levelItems(tree, open, { chain: true }),
+      ...levelItems(tree, pushGroup(open, tree, "layout")),
+      ...levelItems(tree, openChain(open), { chain: true }),
+    ].filter((i) => i.kind === "back" || i.kind === "chain");
+    expect(new Set(defaults.map((i) => i.kind))).toEqual(new Set(["back", "chain"]));
+    for (const item of defaults) {
+      expect(item.icon, `the ${item.kind} circle`).toBeDefined();
+      expect(item.icon, `the ${item.kind} circle`).not.toMatch(/^[a-z][a-z0-9_]{2,}$/u);
+    }
   });
 
   it("shows the hovered name in the tube, else the group name, else the target name", () => {
