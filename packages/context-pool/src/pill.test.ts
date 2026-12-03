@@ -1,4 +1,5 @@
-import fc from "fast-check";
+import { overlapOf } from "@mark1russell7/layout-contract";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import type { ItemKind } from "./items.ts";
 import {
@@ -9,10 +10,15 @@ import {
   pillLayout,
   pillMetrics,
   pillWidth,
-  rectsOverlap,
   roomMeasures,
   swellRect,
 } from "./pill.ts";
+
+// Two rectangles share an area when they overlap on both axes. Two rectangles that only touch share no area.
+const shareArea = (a: PillRect, b: PillRect): boolean => {
+  const o = overlapOf(a, b);
+  return o.x > 0 && o.y > 0;
+};
 
 // A text width of 7 pixels for each character, as a fixed font.
 const mono = (label: string): number => label.length * 7;
@@ -71,9 +77,9 @@ describe("the rows of pills", () => {
           expect(p.rect.x + p.rect.w).toBeLessThanOrEqual(Math.max(maxWidth, 0) + 1e-9);
           expect(p.rect.x + p.rect.w).toBeLessThanOrEqual(layout.size.width + 1e-9);
           expect(p.rect.y + p.rect.h).toBeLessThanOrEqual(layout.size.height + 1e-9);
-          for (const q of layout.pills.slice(i + 1)) expect(rectsOverlap(p.rect, q.rect)).toBe(false);
+          for (const q of layout.pills.slice(i + 1)) expect(shareArea(p.rect, q.rect)).toBe(false);
           const next = layout.pills[i + 1];
-          if (next !== undefined) expect(next.rect.y > p.rect.y || (next.rect.y === p.rect.y && next.rect.x > p.rect.x) || p.rect.w === 0).toBe(true);
+          expect(next === undefined || next.rect.y > p.rect.y || (next.rect.y === p.rect.y && next.rect.x > p.rect.x) || p.rect.w === 0).toBe(true);
         }
       }),
     );
@@ -140,7 +146,7 @@ describe("the policy overlay", () => {
         expect(roomMeasures(layout, id, room)).toMatchObject({ moved: 0, distance: 0 });
         expect(room.boxes).toEqual(layout);
         expect(room.swelled.w).toBeLessThanOrEqual(Math.max(wanted.w, 0));
-        if (wanted.w <= view.w) expect(room.swelled.w).toBe(wanted.w);
+        expect(room.swelled.w).toBe(Math.min(wanted.w, view.w));
         expect(room.swelled.x).toBeGreaterThanOrEqual(Math.min(view.x, view.x + view.w - room.swelled.w));
         expect(room.swelled.x + room.swelled.w).toBeLessThanOrEqual(Math.max(view.x + view.w, wanted.x + wanted.w));
       }),
@@ -164,7 +170,11 @@ describe("the measures of a room", () => {
   });
 
   it("counts two boxes that only touch as no overlap", () => {
-    expect(rectsOverlap({ x: 0, y: 0, w: 10, h: 10 }, { x: 10, y: 0, w: 10, h: 10 })).toBe(false);
-    expect(rectsOverlap({ x: 0, y: 0, w: 10, h: 10 }, { x: 9, y: 9, w: 10, h: 10 })).toBe(true);
+    const before: RoomBox[] = [
+      { id: "n", rect: { x: 0, y: 0, w: 10, h: 10 } },
+      { id: "touch", rect: { x: 10, y: 0, w: 10, h: 10 } },
+      { id: "corner", rect: { x: 9, y: 9, w: 10, h: 10 } },
+    ];
+    expect(roomMeasures(before, "n", { boxes: before, swelled: before[0]!.rect, moved: [] }).overlap).toBe(1);
   });
 });

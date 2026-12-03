@@ -93,7 +93,6 @@ poolLevel: build/view.chunk.d.ts#poolLevel
 popLevel: build/view.chunk.d.ts#popLevel
 popToTop: build/view.chunk.d.ts#popToTop
 pushGroup: build/view.chunk.d.ts#pushGroup
-rectsOverlap: build/index.d.ts#rectsOverlap
 retarget: build/view.chunk.d.ts#retarget
 ringCapacity: build/view.chunk.d.ts#ringCapacity
 ringPlace: build/view.chunk.d.ts#ringPlace
@@ -188,12 +187,7 @@ interface PillMetrics {
 }
 
 ### build/index.d.ts#PillRect
-interface PillRect {
-  readonly x: number;
-  readonly y: number;
-  readonly w: number;
-  readonly h: number;
-}
+type PillRect = Rect;
 
 ### build/index.d.ts#PlacedPill
 interface PlacedPill {
@@ -241,9 +235,6 @@ export declare function pillMetrics(metrics?: Partial<PillMetrics>): PillMetrics
 
 ### build/index.d.ts#pillWidth
 export declare function pillWidth(item: Pick<PoolItem, "label" | "icon">, measure: (label: string) => number, metrics?: PillMetrics): number;
-
-### build/index.d.ts#rectsOverlap
-export declare function rectsOverlap(a: PillRect, b: PillRect): boolean;
 
 ### build/index.d.ts#roomMeasures
 export declare function roomMeasures(before: readonly RoomBox[], id: string, room: RoomResult): RoomMeasures;

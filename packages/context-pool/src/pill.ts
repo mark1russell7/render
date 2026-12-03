@@ -1,19 +1,15 @@
 // The pill face of a pool as pure functions: the clicked box grows, and it holds the items of the level as rows of pills.
 // A click gives a size request (`pillLayout`, `swellRect`). The host answers it with a room policy (`Room`). The core has
 // the policy `overlayRoom` and the measures of each policy (`roomMeasures`). The core has no DOM and no layout engine.
+import { type Rect, overlapOf } from "@mark1russell7/layout-contract";
 import type { Size } from "./geometry.ts";
 import type { ItemKind, PoolItem } from "./items.ts";
 
 /**
- * A rectangle: its top-left corner, its width `w` and its height `h`. The y axis goes down. It has the shape of `Rect` of
+ * A rectangle: its top-left corner, its width `w` and its height `h`. The y axis goes down. It is `Rect` of
  * `@mark1russell7/layout-contract`, so a host gives the boxes of its layout with no conversion.
  */
-export interface PillRect {
-  readonly x: number;
-  readonly y: number;
-  readonly w: number;
-  readonly h: number;
-}
+export type PillRect = Rect;
 
 /** The sizes of a pill, in pixels. */
 export interface PillMetrics {
@@ -152,11 +148,6 @@ export const overlayRoom: Room = (boxes, _id, wanted, viewport) => {
   return { boxes: boxes.map((box) => ({ id: box.id, rect: { ...box.rect } })), swelled: { x, y, w, h }, moved: [] };
 };
 
-/** This function tells if two rectangles share an area. Two rectangles that only touch share no area. */
-export function rectsOverlap(a: PillRect, b: PillRect): boolean {
-  return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
-}
-
 /** The measures of a room. A host compares its policies by these measures, and keeps the policy with the least move and no overlap. */
 export interface RoomMeasures {
   /** The number of boxes, other than the node, with a new place or size. */
@@ -182,7 +173,9 @@ export function roomMeasures(before: readonly RoomBox[], id: string, room: RoomR
       moved += 1;
       distance += Math.hypot(dx, dy);
     }
-    if (rectsOverlap(room.swelled, now)) overlap += 1;
+    // Two boxes that only touch have an overlap of 0 on an axis, and thus share no area.
+    const shared = overlapOf(room.swelled, now);
+    if (shared.x > 0 && shared.y > 0) overlap += 1;
   }
   return { moved, distance, overlap };
 }

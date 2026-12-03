@@ -62,6 +62,7 @@
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json"
   },
   "dependencies": {
+    "@mark1russell7/layout-contract": "^0.12.1",
     "@mark1russell7/optional": "^1.6.0"
   },
   "devDependencies": {

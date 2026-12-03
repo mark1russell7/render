@@ -104,6 +104,5 @@ export {
   pillLayout,
   swellRect,
   overlayRoom,
-  rectsOverlap,
   roomMeasures,
 } from "./pill.ts";
