@@ -87,9 +87,16 @@ const defaultIcon = (target: HTMLElement, icon: string | undefined, label: strin
   target.textContent = icon ?? label.slice(0, 1).toUpperCase();
 };
 
+/** The attribute that the shell sets on the container of an open pill face. Its value is `pill`. */
+export const SWELL_ATTRIBUTE = "data-context-pool";
+
 /**
  * This function opens a context pool in `container`. The pool closes on `Escape`, on a click outside and after a run.
  * On close, the focus goes back to the element that had it before the open.
+ *
+ * The style `pill` puts the pool inside `container`, in the flow of the page, under the content of the container. Thus
+ * the container is the clicked box: it grows to hold the pills, and the browser moves the boxes after it. The container
+ * gets the attribute `data-context-pool="pill"` until the close, so the host styles the swelled box.
  */
 export function mountContextPool(container: HTMLElement, options: MountOptions): ContextPoolHandle {
   const doc = container.ownerDocument;
@@ -105,10 +112,12 @@ export function mountContextPool(container: HTMLElement, options: MountOptions):
   let closed = false;
 
   const root = doc.createElement("div");
+  const inFlow = style === "pill";
   root.className = `context-pool context-pool--${style}`;
   root.setAttribute("role", "menu");
   root.setAttribute("aria-label", options.label ?? `Actions of ${options.targetName}`);
-  root.style.position = "fixed";
+  if (!inFlow) root.style.position = "fixed";
+  const swellBefore = container.getAttribute(SWELL_ATTRIBUTE);
   const tube = doc.createElement("div");
   tube.className = "context-pool__tube";
   tube.setAttribute("aria-live", "polite");
@@ -153,14 +162,16 @@ export function mountContextPool(container: HTMLElement, options: MountOptions):
   const button = (circle: FaceCircle, side: number): HTMLButtonElement => {
     const b = doc.createElement("button");
     b.type = "button";
-    b.className = `context-pool__circle is-${circle.kind}${circle.current ? " is-current" : ""}`;
+    const part = inFlow ? "pill" : "circle";
+    b.className = `context-pool__${part} is-${circle.kind}${circle.current ? " is-current" : ""}`;
     b.setAttribute("role", "menuitem");
     b.setAttribute("aria-label", circle.label);
     b.setAttribute("tabindex", "-1");
     if (circle.kind === "group" || circle.kind === "chain") b.setAttribute("aria-haspopup", "menu");
     if (circle.current) b.setAttribute("aria-current", "true");
     if (circle.disabled) b.setAttribute("aria-disabled", "true");
-    if (style === "bar" || style === "standard") b.textContent = circle.label;
+    if (inFlow) pillContent(b, circle);
+    else if (style === "bar" || style === "standard") b.textContent = circle.label;
     else renderIcon(b, circle.icon, circle.label);
     if (side > 0) {
       b.style.position = "absolute";
@@ -188,6 +199,22 @@ export function mountContextPool(container: HTMLElement, options: MountOptions):
       else activate(circle);
     });
     return b;
+  };
+
+  /** A pill holds its label. With the icon function of the host, an icon goes before the label. */
+  const pillContent = (b: HTMLButtonElement, circle: FaceCircle): void => {
+    const text = doc.createElement("span");
+    text.className = "context-pool__label";
+    text.textContent = circle.label;
+    if (options.renderIcon === undefined) {
+      b.append(text);
+      return;
+    }
+    const icon = doc.createElement("span");
+    icon.className = "context-pool__icon";
+    icon.setAttribute("aria-hidden", "true");
+    options.renderIcon(icon, circle.icon, circle.label);
+    b.append(icon, text);
   };
 
   const pager = (pages: number, side: number): HTMLButtonElement => {
@@ -223,10 +250,12 @@ export function mountContextPool(container: HTMLElement, options: MountOptions):
       width: doc.defaultView?.innerWidth ?? 0,
       height: doc.defaultView?.innerHeight ?? 0,
     };
-    const box = side > 0 ? { width: side, height: side } : { width: 0, height: 0 };
-    const centre = clampCentre(options.at, box, viewport, options.margin ?? 8);
-    root.style.left = `${centre.x - box.width / 2}px`;
-    root.style.top = `${centre.y - box.height / 2}px`;
+    if (!inFlow) {
+      const box = side > 0 ? { width: side, height: side } : { width: 0, height: 0 };
+      const centre = clampCentre(options.at, box, viewport, options.margin ?? 8);
+      root.style.left = `${centre.x - box.width / 2}px`;
+      root.style.top = `${centre.y - box.height / 2}px`;
+    }
     if (side > 0) {
       root.style.width = `${side}px`;
       root.style.height = `${side}px`;
@@ -287,12 +316,17 @@ export function mountContextPool(container: HTMLElement, options: MountOptions):
     root.removeEventListener("keydown", onKey);
     doc.removeEventListener("pointerdown", onOutside, true);
     root.remove();
+    if (inFlow) {
+      if (swellBefore === null) container.removeAttribute(SWELL_ATTRIBUTE);
+      else container.setAttribute(SWELL_ATTRIBUTE, swellBefore);
+    }
     if (returnFocus !== null && returnFocus.isConnected && typeof returnFocus.focus === "function") returnFocus.focus();
     options.onClose?.();
   }
 
   root.addEventListener("keydown", onKey);
   doc.addEventListener("pointerdown", onOutside, true);
+  if (inFlow) container.setAttribute(SWELL_ATTRIBUTE, "pill");
   container.append(root);
   draw(-1);
 

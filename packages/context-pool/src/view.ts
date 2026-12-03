@@ -41,9 +41,9 @@ export interface FaceCircle extends Point {
 /** The view of a face. */
 export interface FaceView {
   readonly style: PoolSettings["style"];
-  /** The layout: `ring` for the round face, `row` for the bar. */
+  /** The layout: `ring` for the round face, `row` for the bar and the pill face. */
   readonly layout: "ring" | "row";
-  /** The side of the square that holds the face. The bar has the side 0. */
+  /** The side of the square that holds the face. The bar and the pill face have the side 0. */
   readonly side: number;
   /** The diameter of a circle. */
   readonly circle: number;
@@ -104,7 +104,7 @@ export function faceView(
   const backItem = items.find((i) => i.kind === "back");
   const ringItems = items.filter((i) => i.kind !== "back");
 
-  if (settings.style === "bar") {
+  if (settings.style === "bar" || settings.style === "pill") {
     return {
       style: settings.style,
       layout: "row",

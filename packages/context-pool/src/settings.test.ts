@@ -12,7 +12,7 @@ import {
 
 describe("the settings of a context pool", () => {
   it("has the three styles and the two hierarchy modes, with the watch and the spiral as defaults", () => {
-    expect(POOL_STYLES).toEqual(["watch", "bar", "standard"]);
+    expect(POOL_STYLES).toEqual(["watch", "bar", "standard", "pill"]);
     expect(HIERARCHY_MODES).toEqual(["spiral", "line"]);
     expect(DEFAULT_SETTINGS).toEqual({ style: "watch", hierarchy: "spiral" });
   });
@@ -42,6 +42,7 @@ describe("the settings of a context pool", () => {
     expect(settingsOf(undefined)).toEqual(DEFAULT_SETTINGS);
     expect(settingsOf({ style: "bar" })).toEqual({ style: "bar", hierarchy: "spiral" });
     expect(settingsOf({ style: "standard", hierarchy: "line" })).toEqual({ style: "standard", hierarchy: "line" });
+    expect(settingsOf({ style: "pill" })).toEqual({ style: "pill", hierarchy: "spiral" });
     expect(settingsOf({ style: "dial", hierarchy: 7 })).toEqual(DEFAULT_SETTINGS);
     expect(settingsOf("bar")).toEqual(DEFAULT_SETTINGS);
     expect(settingsOf(Object.create({ style: "bar" }))).toEqual(DEFAULT_SETTINGS);
