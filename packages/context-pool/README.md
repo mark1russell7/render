@@ -43,6 +43,17 @@ The parts of the core:
 - **The geometry.** `ringPlaces`, `ringCapacity` and `ringSlots` put circles on rings, with the overflow in a second ring and then on pages. `honeycombPlaces` and `poolLayout` pack circles as a honeycomb. `spiralLayout` and `lineLayout` lay the parent chain. `clampCentre` keeps the face in the viewport.
 - **The settings.** The style is `watch` (the default), `bar` or `standard`. The hierarchy mode is `spiral` (the default) or `line`. `parseSettings` gives a `Result` of `@mark1russell7/optional`. `settingsOf` does not fail at any time.
 - **The view.** `faceView` gives the place and the size of each circle, the tube and the back circle of the current level. A shell of any framework draws it.
+- **The pill block.** `pillLayout` puts the items of a level in rows of pills, in their order. The host gives the text widths. `swellRect` gives the box of the node with the block under its content.
+- **The room.** A `Room` policy makes room for the swelled box. The core has `overlayRoom`: the box goes above the layout, and no other box moves. `roomMeasures` gives the moved boxes, the move distance and the overlap of a room.
+
+```ts
+import { overlayRoom, pillLayout, roomMeasures, swellRect } from "@mark1russell7/render-context-pool";
+
+const block = pillLayout(levelItems(actions, state), { maxWidth: 240, measure: (label) => label.length * 7 });
+const wanted = swellRect(nodeBox, block.size); // the box of the node, with the pills under its content
+const room = overlayRoom(layoutBoxes, "node-7", wanted, viewportBox);
+roomMeasures(layoutBoxes, "node-7", room); // { moved: 0, distance: 0, overlap: ... }
+```
 
 ## The DOM shell
 
