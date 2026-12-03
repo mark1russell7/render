@@ -111,6 +111,7 @@ zoomAfter: build/view.chunk.d.ts#zoomAfter
 
 ContextPoolHandle: build/dom.d.ts#ContextPoolHandle
 MountOptions: build/dom.d.ts#MountOptions
+SWELL_ATTRIBUTE: build/dom.d.ts#SWELL_ATTRIBUTE
 TriggerOptions: build/dom.d.ts#TriggerOptions
 bindTrigger: build/dom.d.ts#bindTrigger
 focusAfter: build/dom.d.ts#focusAfter
@@ -143,6 +144,9 @@ export interface MountOptions {
   readonly label?: string;
   readonly margin?: number;
 }
+
+### build/dom.d.ts#SWELL_ATTRIBUTE
+export declare const SWELL_ATTRIBUTE = "data-context-pool";
 
 ### build/dom.d.ts#TriggerOptions
 export interface TriggerOptions {
@@ -388,7 +392,7 @@ declare const PAN_SLOP = 4;
 declare const POOL_SHAPE: PoolShape;
 
 ### build/view.chunk.d.ts#POOL_STYLES
-declare const POOL_STYLES: readonly ["watch", "bar", "standard"];
+declare const POOL_STYLES: readonly ["watch", "bar", "standard", "pill"];
 
 ### build/view.chunk.d.ts#PlacedAction
 interface PlacedAction {

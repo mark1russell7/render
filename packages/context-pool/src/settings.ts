@@ -5,9 +5,10 @@ import { type DecodeError, decodeFields, decodeOneOf, decodeOptional, fieldOf } 
 
 /**
  * The styles of a face. `watch` is a round face of icon circles. `bar` is a row of labelled buttons. `standard` is the
- * round face with labelled buttons in the place of the icon circles.
+ * round face with labelled buttons in the place of the icon circles. `pill` is a block of labelled pills inside the clicked
+ * box: the box grows to hold them.
  */
-export const POOL_STYLES = ["watch", "bar", "standard"] as const;
+export const POOL_STYLES = ["watch", "bar", "standard", "pill"] as const;
 /** The forms of the parent chain: a spiral round the target, or a line. */
 export const HIERARCHY_MODES = ["spiral", "line"] as const;
 
@@ -26,7 +27,7 @@ export interface PoolSettings {
 export const DEFAULT_SETTINGS: PoolSettings = Object.freeze({ style: "watch", hierarchy: "spiral" });
 
 const decodeSettings = decodeFields({
-  style: decodeOptional(decodeOneOf(POOL_STYLES, "a style: watch, bar or standard")),
+  style: decodeOptional(decodeOneOf(POOL_STYLES, "a style: watch, bar, standard or pill")),
   hierarchy: decodeOptional(decodeOneOf(HIERARCHY_MODES, "a hierarchy mode: spiral or line")),
 });
 

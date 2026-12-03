@@ -42,6 +42,16 @@ describe("the view of a face", () => {
     expect(view.circles.map((c) => c.label)).toEqual(["g/a", "g/b", "g/c"]);
   });
 
+  it("lays the pill face in the flow, as the bar, with the back item first", () => {
+    const view = faceView(tree, pushGroup(open, tree, "g"), { settings: { style: "pill", hierarchy: "spiral" } });
+    expect(view.style).toBe("pill");
+    expect(view.layout).toBe("row");
+    expect(view.side).toBe(0);
+    expect(view.pages).toBe(1);
+    expect(view.back?.key).toBe("back");
+    expect(view.circles.map((c) => c.label)).toEqual(["g/a", "g/b", "g/c"]);
+  });
+
   it("gives the standard style larger circles on the same ring layout", () => {
     const view = faceView(tree, open, { settings: { style: "standard", hierarchy: "spiral" } });
     expect(view.layout).toBe("ring");

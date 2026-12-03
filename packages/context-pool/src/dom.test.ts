@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ContextAction } from "./actions.ts";
-import { bindTrigger, focusAfter, mountContextPool, type MountOptions } from "./dom.ts";
+import { SWELL_ATTRIBUTE, bindTrigger, focusAfter, mountContextPool, type MountOptions } from "./dom.ts";
 
 // A small fake DOM: the shell uses only these parts of the DOM, thus the test needs no browser.
 type Listener = (event: FakeEvent) => void;
@@ -79,6 +79,9 @@ class FakeElement extends FakeTarget {
   }
   getAttribute(name: string): string | null {
     return this.attributes.get(name) ?? null;
+  }
+  removeAttribute(name: string): void {
+    this.attributes.delete(name);
   }
   append(...nodes: FakeElement[]): void {
     for (const n of nodes) {
@@ -346,6 +349,68 @@ describe("the shell of the DOM", () => {
     expect(buttons().map((b) => b.textContent)).toEqual(["Undo", "Layout", "Copy"]);
     expect(buttons()[0]?.style["position"]).toBeUndefined();
     expect(tube()).toBeUndefined();
+  });
+
+  it("puts the pill face inside the clicked box, in the flow, and swells the box until the close", () => {
+    const { buttons, tube, root, host, handle, onClose } = setup({ settings: { style: "pill", hierarchy: "spiral" } });
+    expect(root.className).toBe("context-pool context-pool--pill");
+    expect(host.children.at(-1), "the pills go under the content of the box").toBe(root);
+    expect(host.getAttribute(SWELL_ATTRIBUTE)).toBe("pill");
+    expect(root.style["position"], "in the flow: the browser moves the boxes after it").toBeUndefined();
+    expect(root.style["left"]).toBeUndefined();
+    expect(tube()).toBeUndefined();
+    expect(buttons().map((b) => b.className)).toEqual([
+      "context-pool__pill is-action",
+      "context-pool__pill is-group",
+      "context-pool__pill is-action",
+    ]);
+    expect(buttons().map((b) => b.textContent)).toEqual(["Undo", "Layout", "Copy"]);
+    expect(buttons()[0]?.style["position"]).toBeUndefined();
+    handle.close();
+    expect(host.getAttribute(SWELL_ATTRIBUTE), "the box goes back to its size").toBeNull();
+    expect(host.children).not.toContain(root);
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps an earlier value of the swell attribute of the box after the close", () => {
+    const doc = new FakeDocument();
+    const host = doc.createElement("div");
+    doc.body.append(host);
+    host.setAttribute(SWELL_ATTRIBUTE, "host-value");
+    const handle = mountContextPool(host as unknown as HTMLElement, {
+      actions: tree,
+      target: "node-1",
+      targetName: "Card",
+      at: { x: 0, y: 0 },
+      settings: { style: "pill", hierarchy: "spiral" },
+      onRun: () => undefined,
+    });
+    expect(host.getAttribute(SWELL_ATTRIBUTE)).toBe("pill");
+    handle.close();
+    expect(host.getAttribute(SWELL_ATTRIBUTE)).toBe("host-value");
+  });
+
+  it("opens a group of the pill face in the same box, with a back pill first", () => {
+    const { buttons, labels, root, host } = setup({ settings: { style: "pill", hierarchy: "spiral" } });
+    buttons()[1]?.click();
+    expect(labels()).toEqual(["Back", "Grid", "Packed"]);
+    expect(buttons()[0]?.className).toBe("context-pool__pill is-back");
+    expect(buttons()[2]?.className).toBe("context-pool__pill is-action is-current");
+    expect(host.children.at(-1)).toBe(root);
+    root.key("Backspace");
+    expect(labels()).toEqual(["Undo", "Layout", "Copy"]);
+  });
+
+  it("puts the icon of the host before the label of a pill, and hides the icon from assistive technology", () => {
+    const renderIcon = vi.fn<NonNullable<MountOptions["renderIcon"]>>((target, icon) => {
+      target.textContent = `[${icon ?? "-"}]`;
+    });
+    const { buttons } = setup({ settings: { style: "pill", hierarchy: "spiral" }, renderIcon });
+    const first = buttons()[0];
+    expect(first?.children.map((c) => c.className)).toEqual(["context-pool__icon", "context-pool__label"]);
+    expect(first?.children[0]?.getAttribute("aria-hidden")).toBe("true");
+    expect(first?.textContent).toBe("[undo]Undo");
+    expect(first?.getAttribute("aria-label"), "the name is the label only").toBe("Undo");
   });
 
   it("draws the standard style with labels on the round face", () => {
