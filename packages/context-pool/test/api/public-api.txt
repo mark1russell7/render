@@ -29,9 +29,15 @@ type LineDrag: build/view.chunk.d.ts#LineDrag
 type LineOptions: build/view.chunk.d.ts#LineOptions
 type LineView: build/view.chunk.d.ts#LineView
 PAN_SLOP: build/view.chunk.d.ts#PAN_SLOP
+PILL_METRICS: build/index.d.ts#PILL_METRICS
 POOL_SHAPE: build/view.chunk.d.ts#POOL_SHAPE
 POOL_STYLES: build/view.chunk.d.ts#POOL_STYLES
+type PillLayout: build/index.d.ts#PillLayout
+type PillLayoutOptions: build/index.d.ts#PillLayoutOptions
+type PillMetrics: build/index.d.ts#PillMetrics
+type PillRect: build/index.d.ts#PillRect
 type PlacedAction: build/view.chunk.d.ts#PlacedAction
+type PlacedPill: build/index.d.ts#PlacedPill
 type Point: build/view.chunk.d.ts#Point
 type PoolChain: build/view.chunk.d.ts#PoolChain
 type PoolItem: build/view.chunk.d.ts#PoolItem
@@ -43,9 +49,14 @@ type PoolStyle: build/view.chunk.d.ts#PoolStyle
 type RingLayout: build/view.chunk.d.ts#RingLayout
 type RingOptions: build/view.chunk.d.ts#RingOptions
 type RingSlot: build/view.chunk.d.ts#RingSlot
+type Room: build/index.d.ts#Room
+type RoomBox: build/index.d.ts#RoomBox
+type RoomMeasures: build/index.d.ts#RoomMeasures
+type RoomResult: build/index.d.ts#RoomResult
 SPIRAL_SHAPE: build/view.chunk.d.ts#SPIRAL_SHAPE
 type Size: build/view.chunk.d.ts#Size
 type SpiralShape: build/view.chunk.d.ts#SpiralShape
+type SwellOptions: build/index.d.ts#SwellOptions
 TOP_ANGLE: build/view.chunk.d.ts#TOP_ANGLE
 ZOOM_MAX: build/view.chunk.d.ts#ZOOM_MAX
 ZOOM_MIN: build/view.chunk.d.ts#ZOOM_MIN
@@ -71,8 +82,12 @@ levelOf: build/view.chunk.d.ts#levelOf
 lineLayout: build/view.chunk.d.ts#lineLayout
 openChain: build/view.chunk.d.ts#openChain
 openPool: build/view.chunk.d.ts#openPool
+overlayRoom: build/index.d.ts#overlayRoom
 panAfter: build/view.chunk.d.ts#panAfter
 parseSettings: build/view.chunk.d.ts#parseSettings
+pillLayout: build/index.d.ts#pillLayout
+pillMetrics: build/index.d.ts#pillMetrics
+pillWidth: build/index.d.ts#pillWidth
 poolLayout: build/view.chunk.d.ts#poolLayout
 poolLevel: build/view.chunk.d.ts#poolLevel
 popLevel: build/view.chunk.d.ts#popLevel
@@ -83,8 +98,10 @@ ringCapacity: build/view.chunk.d.ts#ringCapacity
 ringPlace: build/view.chunk.d.ts#ringPlace
 ringPlaces: build/view.chunk.d.ts#ringPlaces
 ringSlots: build/view.chunk.d.ts#ringSlots
+roomMeasures: build/index.d.ts#roomMeasures
 settingsOf: build/view.chunk.d.ts#settingsOf
 spiralLayout: build/view.chunk.d.ts#spiralLayout
+swellRect: build/index.d.ts#swellRect
 tubeText: build/view.chunk.d.ts#tubeText
 validPath: build/view.chunk.d.ts#validPath
 walkActions: build/view.chunk.d.ts#walkActions
@@ -141,6 +158,89 @@ export declare function focusAfter(index: number, count: number, key: string): n
 
 ### build/dom.d.ts#mountContextPool
 export declare function mountContextPool(container: HTMLElement, options: MountOptions): ContextPoolHandle;
+
+### build/index.d.ts#PILL_METRICS
+export declare const PILL_METRICS: PillMetrics;
+
+### build/index.d.ts#PillLayout
+interface PillLayout {
+  readonly size: Size;
+  readonly pills: readonly PlacedPill[];
+  readonly rows: number;
+}
+
+### build/index.d.ts#PillLayoutOptions
+interface PillLayoutOptions {
+  readonly maxWidth: number;
+  readonly measure: (label: string) => number;
+  readonly metrics?: Partial<PillMetrics>;
+}
+
+### build/index.d.ts#PillMetrics
+interface PillMetrics {
+  readonly height: number;
+  readonly padX: number;
+  readonly iconWidth: number;
+  readonly iconGap: number;
+  readonly gap: number;
+  readonly rowGap: number;
+}
+
+### build/index.d.ts#PillRect
+type PillRect = Rect;
+
+### build/index.d.ts#PlacedPill
+interface PlacedPill {
+  readonly key: string;
+  readonly kind: ItemKind;
+  readonly rect: PillRect;
+}
+
+### build/index.d.ts#Room
+type Room = (boxes: readonly RoomBox[], id: string, wanted: PillRect, viewport: PillRect) => RoomResult;
+
+### build/index.d.ts#RoomBox
+interface RoomBox {
+  readonly id: string;
+  readonly rect: PillRect;
+}
+
+### build/index.d.ts#RoomMeasures
+interface RoomMeasures {
+  readonly moved: number;
+  readonly distance: number;
+  readonly overlap: number;
+}
+
+### build/index.d.ts#RoomResult
+interface RoomResult {
+  readonly boxes: readonly RoomBox[];
+  readonly swelled: PillRect;
+  readonly moved: readonly string[];
+}
+
+### build/index.d.ts#SwellOptions
+interface SwellOptions {
+  readonly pad?: number;
+}
+
+### build/index.d.ts#overlayRoom
+export declare const overlayRoom: Room;
+
+### build/index.d.ts#pillLayout
+export declare function pillLayout(items: readonly Pick<PoolItem, "key" | "kind" | "label" | "icon">[], options: PillLayoutOptions): PillLayout;
+
+### build/index.d.ts#pillMetrics
+export declare function pillMetrics(metrics?: Partial<PillMetrics>): PillMetrics;
+
+### build/index.d.ts#pillWidth
+export declare function pillWidth(item: Pick<PoolItem, "label" | "icon">, measure: (label: string) => number, metrics?: PillMetrics): number;
+
+### build/index.d.ts#roomMeasures
+export declare function roomMeasures(before: readonly RoomBox[], id: string, room: RoomResult): RoomMeasures;
+
+### build/index.d.ts#swellRect
+export declare function swellRect(node: PillRect, block: Size, options?: SwellOptions): PillRect;
 
 ### build/view.chunk.d.ts#ActionLevel
 interface ActionLevel {

@@ -87,3 +87,22 @@ export {
   isHierarchyMode,
 } from "./settings.ts";
 export { type PoolChain, type FaceCircle, type FaceView, type FaceViewOptions, faceView } from "./view.ts";
+export {
+  type PillRect,
+  type PillMetrics,
+  type PillLayoutOptions,
+  type PlacedPill,
+  type PillLayout,
+  type SwellOptions,
+  type RoomBox,
+  type RoomResult,
+  type Room,
+  type RoomMeasures,
+  PILL_METRICS,
+  pillMetrics,
+  pillWidth,
+  pillLayout,
+  swellRect,
+  overlayRoom,
+  roomMeasures,
+} from "./pill.ts";
