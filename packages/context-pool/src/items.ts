@@ -30,11 +30,11 @@ export interface LevelItemsOptions {
   readonly chain?: boolean;
   /** The name of the chain circle. The default is `Hierarchy`. */
   readonly chainLabel?: string;
-  /** The icon of the chain circle. The default is `account_tree`. */
+  /** The icon of the chain circle. The default is `⑂`, a text glyph that needs no icon font. */
   readonly chainIcon?: string;
   /** The name of the back circle. The default is `Back`. */
   readonly backLabel?: string;
-  /** The icon of the back circle. The default is `arrow_back`. */
+  /** The icon of the back circle. The default is `←`, a text glyph that needs no icon font. */
   readonly backIcon?: string;
 }
 
@@ -55,7 +55,7 @@ export function levelItems(
       key: BACK_KEY,
       kind: "back",
       label: options.backLabel ?? "Back",
-      icon: options.backIcon ?? "arrow_back",
+      icon: options.backIcon ?? "←",
       current: false,
       disabled: false,
     });
@@ -76,7 +76,7 @@ export function levelItems(
       key: CHAIN_KEY,
       kind: "chain",
       label: options.chainLabel ?? "Hierarchy",
-      icon: options.chainIcon ?? "account_tree",
+      icon: options.chainIcon ?? "⑂",
       current: false,
       disabled: false,
     });
