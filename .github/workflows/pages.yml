@@ -58,7 +58,7 @@ jobs:
     needs: pages
     if: github.event_name != 'schedule' && needs.pages.outputs.page-url != ''
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     continue-on-error: true
     permissions:
       contents: read

@@ -121,7 +121,7 @@ jobs:
     if: ${{ !cancelled() }}
     needs: [ci, viewer, site, packages, site-check]
     runs-on: ubuntu-latest
-    timeout-minutes: 2
+    timeout-minutes: 10
     permissions: {}
     steps:
       - name: All jobs passed
