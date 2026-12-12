@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.2
+
+### Patch Changes
+
+- Updated dependencies
+  - @mark1russell7/render-node@0.7.2
+  - @mark1russell7/render-biblo@0.7.2
+
 ## 0.7.1
 
 ### Patch Changes
