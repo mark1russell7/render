@@ -38,7 +38,7 @@ jobs:
     # The Playwright image has the browsers and their system packages, so no apt step runs. Its tag is the version of
     # @playwright/test in pnpm-lock.yaml: change both together.
     container:
-      image: mcr.microsoft.com/playwright:v1.64.0-noble
+      image: mcr.microsoft.com/playwright:v1.66.0-noble
       options: --user 1001
     permissions:
       contents: read
@@ -68,7 +68,7 @@ jobs:
     # The Playwright image has the browsers and their system packages, so no apt step runs. Its tag is the version of
     # @playwright/test in pnpm-lock.yaml: change both together.
     container:
-      image: mcr.microsoft.com/playwright:v1.64.0-noble
+      image: mcr.microsoft.com/playwright:v1.66.0-noble
       options: --user 1001
     permissions:
       contents: read
