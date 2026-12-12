@@ -51,7 +51,8 @@ jobs:
       # Not the newest commit while its CI runs: the site shows only a commit that passed CI
       pending: green
 
-  # The search engines of IndexNow learn about each page. A failure here does not fail the deployment.
+  # The search engines of IndexNow learn about each page. No job needs this job, thus a failure here stays red and
+  # does not fail the deployment.
   # It starts only after a deployment (the output page-url). A scheduled run is for the Status page,
   # thus it does not tell IndexNow.
   indexnow:
@@ -59,7 +60,6 @@ jobs:
     if: github.event_name != 'schedule' && needs.pages.outputs.page-url != ''
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    continue-on-error: true
     permissions:
       contents: read
     steps:
