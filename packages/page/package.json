@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json.schemastore.org/package",
+  "name": "@mark1russell7/render-page",
+  "version": "0.1.0",
+  "description": "The page document page/1: a stored envelope with blocks, a layout, bindings, actions and state fields, its check, its typed changes, the read rule of its actions and the marks of its draw plan.",
+  "keywords": [
+    "page",
+    "document",
+    "typed-changes",
+    "versions",
+    "typescript"
+  ],
+  "homepage": "https://mark1russell7.github.io/render/",
+  "bugs": {
+    "url": "https://github.com/mark1russell7/render/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mark1russell7/render.git",
+    "directory": "packages/page"
+  },
+  "license": "MIT",
+  "author": "Mark Russell (https://github.com/mark1russell7)",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "build",
+    "src",
+    "!src/**/*.test.ts",
+    "!src/**/*.test.tsx"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "main": "./build/index.js",
+    "types": "./build/index.d.ts",
+    "exports": {
+      ".": {
+        "types": "./build/index.d.ts",
+        "default": "./build/index.js"
+      },
+      "./package.json": "./package.json"
+    }
+  },
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json"
+  },
+  "dependencies": {
+    "@mark1russell7/coeval": "^0.39.3",
+    "@mark1russell7/optional": "^1.7.0",
+    "@mark1russell7/render-context-pool": "workspace:*",
+    "@mark1russell7/splay": "^0.2.8"
+  },
+  "devDependencies": {
+    "@mark1russell7/cue": "^2.1.4",
+    "@mark1russell7/rigor-generators": "^0.2.10",
+    "@types/node": "^26.6.4",
+    "@vitest/coverage-v8": "^5.0.3",
+    "fast-check": "^4.11.0",
+    "tsdown": "^0.23.1",
+    "typescript": "^7.0.2",
+    "vitest": "^5.0.3"
+  }
+}

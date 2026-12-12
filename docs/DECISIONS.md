@@ -252,3 +252,18 @@ The packages of render depend on `^0.6.3`. A host with other languages on the sa
 - `0.4.3`: the parameters of a `fn` are a list of different texts. A `fn` with other parameters is not a valid expression.
 
 The releases `0.5.0` to `0.6.3` of the kernel did not change render. Render has no host `perform` and does not use the standard tree of the kernel. Thus the two corrections of `0.6.3` do not change a result of render.
+
+## AD-47: The page document
+
+**Question:** Which form does a page of blocks have in a store, and what can its actions do? **Decision:** A page is a stored coeval envelope of the type `page`, in the format `page/1`, in the package `@mark1russell7/render-page`. The store keys (`format`, `id`, `version`, `updated`, `workspace` and `edition`) are beside the envelope keys. A typed change sets only a part of the value. An action starts only a read procedure, or it writes a state field of the page.
+
+- A block names a component record of the catalog of splay by its id. The package has no registry of components.
+- `page/1` evaluates nothing. Thus the envelope has no `name` and no `own` entries, and the props and the rows of a block hold no envelope.
+- An argument of a call holds JSON, `lit` documents and `ref` documents. A reference reads the root `event` or the path `names`, `state`, field. The other roots of coeval are refused. A call has no nested call.
+- The host gives the facts of each procedure: its effect and the flag for page actions. Only a procedure with the effect `read` and the flag passes. An unknown procedure is refused. `runAction` applies the rule again at run time.
+- A page has no confirm words, because no action of `page/1` writes outside the page.
+- A failed call is a mark on the block that started it, not a block of its own.
+- The versions and the proposals of a page are in the entry `/versions` of coeval. The package gives only `pageAlgebra`, the change algebra of a page.
+- A newer format comes through `FormatMigration`: the package that reads `page/2` adds the step from `page/1`.
+
+**Why:** A page is data that a person or an agent writes, and other persons open it. Thus a page must not start a write as its reader. The rule fails closed, so a new procedure is refused until its host flags it. The store keys are outside the value, so no change of a page can move it to another workspace. One version model for each document type is in coeval, so the rules of a conflict and of a proposal have one set of tests.

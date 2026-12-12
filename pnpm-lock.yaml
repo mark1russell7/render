@@ -345,6 +345,46 @@ importers:
         specifier: ^5.0.3
         version: 5.0.3(@types/node@26.6.11)(@vitest/coverage-v8@5.0.3)(vite@8.3.8(@types/node@26.6.11)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))
 
+  packages/page:
+    dependencies:
+      '@mark1russell7/coeval':
+        specifier: ^0.39.3
+        version: 0.39.3(zod@4.6.7)
+      '@mark1russell7/optional':
+        specifier: ^1.7.0
+        version: 1.7.0
+      '@mark1russell7/render-context-pool':
+        specifier: workspace:*
+        version: link:../context-pool
+      '@mark1russell7/splay':
+        specifier: ^0.2.8
+        version: 0.2.8
+    devDependencies:
+      '@mark1russell7/cue':
+        specifier: ^2.1.4
+        version: 2.1.5
+      '@mark1russell7/rigor-generators':
+        specifier: ^0.2.10
+        version: 0.2.10
+      '@types/node':
+        specifier: ^26.6.4
+        version: 26.6.11
+      '@vitest/coverage-v8':
+        specifier: ^5.0.3
+        version: 5.0.3(vitest@5.0.3)
+      fast-check:
+        specifier: ^4.11.0
+        version: 4.11.0
+      tsdown:
+        specifier: ^0.23.1
+        version: 0.23.7(@arethetypeswrong/core@0.18.5)(publint@0.3.25)(tsx@4.23.15)(typescript@7.0.2)
+      typescript:
+        specifier: ^7.0.2
+        version: 7.0.2
+      vitest:
+        specifier: ^5.0.3
+        version: 5.0.3(@types/node@26.6.11)(@vitest/coverage-v8@5.0.3)(vite@8.3.8(@types/node@26.6.11)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))
+
   packages/seat:
     dependencies:
       '@mark1russell7/render-optional':
@@ -1331,6 +1371,9 @@ packages:
   '@mark1russell7/coeval@0.39.2':
     resolution: {integrity: sha512-eVDu16QsKBT1VN6HO5/7xKHBTyUDh20JENN+W99cH3HPo9LiuQfvQ08jiVjJYlFsp+an/GU0SbHsvkoSPWaS9g==}
 
+  '@mark1russell7/coeval@0.39.3':
+    resolution: {integrity: sha512-Dri00ND3QCTIGeLHyHz+mH/IWnmzWPKTeQRR7UNenGr/Dw4vpjQgjvsk/ed/Eb0BStLw7aoi/YULqIwm9pYH2Q==}
+
   '@mark1russell7/collections@0.12.0':
     resolution: {integrity: sha512-+NjFVF3LvChG2H1n24B+onQbVoETJGmQKrsvkuCGIo7vOgC5vR+8ysS4mQU8AeI/gHyWt1SZueg3o+ftdB0R2w==}
     engines: {node: '>=22.12'}
@@ -1369,6 +1412,10 @@ packages:
     resolution: {integrity: sha512-IODICW4PK5rOYNA0WOOhHEWsjauGbEk95zBcq8jJdidoCmzQbORTvOXF2P8YiRW0gaQf2LndeBm5k2lrWc9zKg==}
     engines: {node: '>=22.12'}
 
+  '@mark1russell7/optional@1.7.0':
+    resolution: {integrity: sha512-HA4K5DP6Tbdgkz5yNl4aYnLSE5HwLwS1W5u9KV9vo6mzNF570pSs5jf/BaVq4uUl9aPcnzCjB4WKXjJgAjPuGQ==}
+    engines: {node: '>=22.12'}
+
   '@mark1russell7/packing@0.20.0':
     resolution: {integrity: sha512-Wi3KNb1y/wlluFZ7GlhD4h28F1+495G7DAnuzhvWS2jhuwJfdd1TH0UEKZ05fqx1IOXoaEB28JPvehtGQwv50w==}
     engines: {node: '>=22.12'}
@@ -1394,6 +1441,10 @@ packages:
     resolution: {integrity: sha512-C94Q4C31aZ8UXx1R0JSBV7DiQFl5tVpbFxHxHzHaSqr3dTgmCkEvLrvlUV8/0/GZqPhQYG9cbX6GOlqfRj/h4g==}
     engines: {node: '>=22'}
 
+  '@mark1russell7/rigor-generators@0.2.10':
+    resolution: {integrity: sha512-/exYn3Jxc2+8QyE9e6/ZC4NJt29gnFI/dgg8hrPQ32eleHoye4eDsWNIWEYXPCUisyZC08jhG8uT/s0QMbNrJQ==}
+    engines: {node: '>=22'}
+
   '@mark1russell7/rigor-generators@0.2.8':
     resolution: {integrity: sha512-mOAbp1MAeA691c+TykkkTOrESWj6JdoCAjzpx8Ffja4fvWaA9m0p+lo90W6kdRPiENyZmxy3iBle1VMPlbYBPg==}
     engines: {node: '>=22'}
@@ -1408,6 +1459,10 @@ packages:
 
   '@mark1russell7/rigor-statistics@0.2.34':
     resolution: {integrity: sha512-aLvXKUwYA8qcaQeuoTMMecN90ceIBLO1ua/3dm3Ae4PXGAeV35rQxvhHXmhJBYGLg7LNh4Xq/dPQjsfT+oxi+Q==}
+    engines: {node: '>=22'}
+
+  '@mark1russell7/splay@0.2.8':
+    resolution: {integrity: sha512-hbYgnf6HH6zV0cvAxa4Q0c4yEb605HoTz7VxV/gklCQ2A7yLdgpn1xXalU4IWTY5NrIQ7I+uDaBkaYSRczfO+Q==}
     engines: {node: '>=22'}
 
   '@mark1russell7/ste-lint@0.12.0':
@@ -4648,6 +4703,14 @@ snapshots:
     transitivePeerDependencies:
       - zod
 
+  '@mark1russell7/coeval@0.39.3(zod@4.6.7)':
+    dependencies:
+      '@mark1russell7/collections': 0.12.1(zod@4.6.7)
+      '@mark1russell7/optional': 1.7.0
+      '@mark1russell7/rigor-generators': 0.2.9
+    transitivePeerDependencies:
+      - zod
+
   '@mark1russell7/collections@0.12.0(zod@4.6.7)':
     dependencies:
       '@mark1russell7/algebra': 0.9.12(zod@4.6.7)
@@ -4700,6 +4763,8 @@ snapshots:
 
   '@mark1russell7/optional@1.6.0': {}
 
+  '@mark1russell7/optional@1.7.0': {}
+
   '@mark1russell7/packing@0.20.0(zod@4.6.7)':
     dependencies:
       '@mark1russell7/collections': 0.12.1(zod@4.6.7)
@@ -4721,6 +4786,8 @@ snapshots:
 
   '@mark1russell7/rigor-generators@0.1.16': {}
 
+  '@mark1russell7/rigor-generators@0.2.10': {}
+
   '@mark1russell7/rigor-generators@0.2.8': {}
 
   '@mark1russell7/rigor-generators@0.2.9': {}
@@ -4732,6 +4799,10 @@ snapshots:
   '@mark1russell7/rigor-statistics@0.2.34':
     dependencies:
       '@mark1russell7/rigor-generators': 0.2.9
+
+  '@mark1russell7/splay@0.2.8':
+    dependencies:
+      '@mark1russell7/optional': 1.7.0
 
   '@mark1russell7/ste-lint@0.12.0':
     dependencies:

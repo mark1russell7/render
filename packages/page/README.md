@@ -1,0 +1,130 @@
+# @mark1russell7/render-page
+
+[![npm](https://img.shields.io/npm/v/@mark1russell7/render-page?color=2346c4)](https://www.npmjs.com/package/@mark1russell7/render-page) [![CI](https://github.com/mark1russell7/render/actions/workflows/ci.yml/badge.svg)](https://github.com/mark1russell7/render/actions/workflows/ci.yml) [![license: MIT](https://img.shields.io/badge/license-MIT-2346c4)](https://github.com/mark1russell7/render/blob/main/LICENSE)
+
+A page document of the format `page/1`. A page has blocks, a layout, bindings, actions and state fields. Each block names a component of the catalog of [`@mark1russell7/splay`](https://www.npmjs.com/package/@mark1russell7/splay) by its id. Each action is a leaf action of the context pool, with the event of a block that starts it and one command.
+
+The package has these parts: the form of a page and its check, the typed changes and their change algebra, and the rule of actions. It also has the format path and the draw plan. It does no I/O. A host keeps the store, the procedures and the runtime that draws the plan.
+
+```sh
+npm i @mark1russell7/render-page
+```
+
+## The form
+
+A page is a stored [coeval](https://www.npmjs.com/package/@mark1russell7/coeval) envelope. The envelope keys are `type` (always `page`) and `value`. The store keys are beside them.
+
+```json
+{
+  "format": "page/1",
+  "id": "service-metrics",
+  "version": 3,
+  "updated": "2026-12-12T00:00:00Z",
+  "workspace": "team-a",
+  "type": "page",
+  "value": {
+    "title": "Service metrics",
+    "layout": { "column": [{ "row": [{ "block": "picker" }, { "block": "latency" }] }] },
+    "blocks": {
+      "picker": { "view": "table.rows", "rows": { "rows": [{ "id": "api" }, { "id": "web" }] } },
+      "latency": { "view": "chart.time-series", "bind": "latency", "showIf": { "state": "service" } }
+    },
+    "bindings": {
+      "latency": {
+        "source": { "kind": "procedure", "name": "metrics.read", "args": { "service": { "$state": "service" } } },
+        "shape": "time-series",
+        "map": { "points": { "fields": { "time": "t", "value": "v" } } },
+        "steps": [{ "program": { "take": 100 }, "limit": 100, "budgetMs": 50 }]
+      }
+    },
+    "actions": [
+      {
+        "id": "pick",
+        "label": "Pick the service",
+        "on": { "block": "picker", "event": "pick" },
+        "command": { "set": "service", "value": { "type": "ref", "value": ["event", "id"] } }
+      }
+    ],
+    "state": { "service": { "schema": { "type": ["string", "null"] }, "initial": null, "keep": "link" } }
+  }
+}
+```
+
+The parts of the value:
+
+- **Layout.** A tree of `row`, `column`, `tabs` and `block` nodes, of depth 8 or less. Each block has exactly one place. A row becomes a column on a narrow screen.
+- **Blocks.** A block has the id of a component record (`view`), an optional `major`, `props`, and the key of a binding or inline `rows`. Props and rows are plain JSON: they hold no envelope, because `page/1` evaluates nothing.
+- **Bindings.** The binding documents of `@mark1russell7/splay/bind`. Each step needs its time budget (`budgetMs`). Each `{ $state }` names a state field of the page.
+- **Actions.** An action starts a read procedure (`{ call, into }`) or writes a state field (`{ set, value }`). The call is a coeval envelope: its type is the path of the procedure, and its value is the input.
+- **State fields.** Each field has a JSON Schema, an optional initial value, and `keep`: `view` (the default) or `link` (the address of the page keeps the value).
+- **Conditions.** `showIf` names a state field (the block shows when the value is not null) or a binding (the block shows when the binding gave one row or more). A condition has no expression.
+
+The limits are in `PAGE_LIMITS`: 60 blocks, 40 bindings and 60 actions. The layout depth is 8 or less, the JSON depth is 32 or less, and the title has 200 characters or less.
+
+## The check
+
+```ts
+import { checkWrite, readPage, runAction } from "@mark1russell7/render-page";
+
+readPage(data); // the form check: any reader runs it, with no facts of a host
+checkWrite(data, { catalog, procedures }); // the write check: the form check, then the facts of the host
+```
+
+Each problem has the JSON Pointer of the bad field and words, as the problems of the catalog. A read does not refuse a view that the catalog of the host lacks: the draw plan marks the block. A write refuses it.
+
+## The rule of actions
+
+An action of `page/1` starts only a read procedure, or it writes a state field of the page. The rule fails closed.
+
+- The host gives the facts of each procedure: its effect and the flag for page actions. Only a procedure with the effect `read` and the flag passes. An unknown procedure is refused.
+- An argument holds only JSON, literal documents (`{ "type": "lit", "value": ... }`) and reference documents. A reference reads the payload of the event (`ref("event", ...)`) or a state field (`ref("names", "state", field, ...)`). The other roots of coeval are refused.
+- A page has no confirm words, no caller key and no children. The type of a call is a path: an event cannot name the procedure.
+- `runAction` applies the rule again at run time. A page from a store that skipped the write check still starts no write. A reference to an absent value stops the action: a command does not start with a guess.
+
+A failed call puts the mark `failed` on the block that started it. A block whose binding failed gets the part `missing`.
+
+## The typed changes
+
+```ts
+import { applyChanges, diffValues, nextStored, pageAlgebra } from "@mark1russell7/render-page";
+
+const changes = diffValues(before.value, after.value); // applyChanges(before.value, changes) gives after.value
+const next = nextStored(page, [{ op: "title.set", title: "Our metrics" }], new Date().toISOString());
+```
+
+A change sets only a part of the value of the envelope. There are 13 kinds, from `title.set` to `state.remove`. No kind of change has a field for a store key. Thus no typed change can set the workspace, the id, the version or the edition of a page. The check of the page examines the result of the whole list.
+
+## Versions and proposals
+
+`pageAlgebra` is the change algebra of a page for the entry `/versions` of coeval. That entry keeps the versions and the proposals. This package keeps only the algebra.
+
+- Version n is the replay of the changes of versions 1 to n (`replayAt`). The changes of version 1 come from the empty value (`firstChanges`).
+- A snapshot at version k and the changes after it give the same page as the replay. The tests hold this law.
+- A write that read an old version gets `CONFLICT` (`conflictOf`). A proposal keeps or drops each change (`decide`).
+
+## The format path
+
+`upgradeFormat` moves a stored page from an older format to `page/1`. It reads only the store key `format`, and it keeps the other store keys. `upgradeChanges` moves the changes of each version document with the same chain. The package that reads `page/2` adds its `FormatMigration` from `page/1`. A reader refuses a newer format with one problem.
+
+A host can ship a page as a file of version 1 with an `edition`. `upgradeShipped` applies a new edition when nobody changed the page. When a person changed it, the new edition becomes a proposal, so no edit is lost.
+
+## The draw plan
+
+```ts
+import { planPage } from "@mark1russell7/render-page";
+
+planPage(page.value, { catalog, state, bound, calls });
+```
+
+The plan gives one item for each block, in the order of the layout:
+
+- `draw`: the module and the props of the component, the data, and the marks `reading`, `cut` (the rows shown of the total) and `call` (busy or failed).
+- `missing`: a view that the catalog lacks, with the table of the data as the fallback, or a binding that failed.
+- `hidden`: the condition of the block hides it.
+
+## More
+
+- [The site](https://mark1russell7.github.io/render/): the guide, live demos and the viewer.
+- [The repository](https://github.com/mark1russell7/render): the source and the tests.
+
+The package is ESM, has TypeScript declarations, and works in Node.js 22.12 or later and in browsers. The license is MIT.
