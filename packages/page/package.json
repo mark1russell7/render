@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/package",
   "name": "@mark1russell7/render-page",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "The page document page/1: a stored envelope with blocks, a layout, bindings, actions and state fields, its check, its typed changes, the read rule of its actions and the marks of its draw plan.",
   "keywords": [
     "page",

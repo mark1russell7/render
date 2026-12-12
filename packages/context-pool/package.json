@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/package",
   "name": "@mark1russell7/render-context-pool",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "The action ring of a node: a round face of action circles, nested levels with a back circle, the parent chain, ring geometry and a framework-free DOM shell.",
   "keywords": [
     "context-menu",
