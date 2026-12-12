@@ -193,10 +193,10 @@ importers:
         version: 3.1.0
       '@mark1russell7/api-report':
         specifier: ^0.5.0
-        version: 0.5.36
+        version: 0.5.37
       '@mark1russell7/conventions':
-        specifier: ^0.66.0
-        version: 0.66.0
+        specifier: ^0.67.1
+        version: 0.67.1
       '@mark1russell7/cue':
         specifier: ^2.1.4
         version: 2.1.5
@@ -235,7 +235,7 @@ importers:
     dependencies:
       '@mark1russell7/coeval':
         specifier: ^0.39.0
-        version: 0.39.2(zod@4.6.7)
+        version: 0.39.3(zod@4.6.7)
       '@mark1russell7/render-dsl':
         specifier: workspace:*
         version: link:../dsl
@@ -269,7 +269,7 @@ importers:
         version: 0.12.1(zod@4.6.7)
       '@mark1russell7/optional':
         specifier: ^1.6.0
-        version: 1.6.0
+        version: 1.7.0
     devDependencies:
       '@mark1russell7/cue':
         specifier: ^2.1.4
@@ -297,7 +297,7 @@ importers:
     dependencies:
       '@mark1russell7/coeval':
         specifier: ^0.39.0
-        version: 0.39.2(zod@4.6.7)
+        version: 0.39.3(zod@4.6.7)
       '@mark1russell7/render-optional':
         specifier: workspace:*
         version: link:../optional
@@ -322,7 +322,7 @@ importers:
     dependencies:
       '@mark1russell7/coeval':
         specifier: ^0.39.0
-        version: 0.39.2(zod@4.6.7)
+        version: 0.39.3(zod@4.6.7)
       '@mark1russell7/render-dsl':
         specifier: workspace:*
         version: link:../dsl
@@ -503,7 +503,7 @@ importers:
     dependencies:
       '@mark1russell7/coeval':
         specifier: ^0.39.0
-        version: 0.39.2(zod@4.6.7)
+        version: 0.39.3(zod@4.6.7)
       '@mark1russell7/render-biblo':
         specifier: workspace:*
         version: link:../biblo
@@ -537,7 +537,7 @@ importers:
     dependencies:
       '@mark1russell7/coeval':
         specifier: ^0.39.0
-        version: 0.39.2(zod@4.6.7)
+        version: 0.39.3(zod@4.6.7)
       '@mark1russell7/packing':
         specifier: ^0.20.0
         version: 0.20.0(zod@4.6.7)
@@ -1366,17 +1366,14 @@ packages:
       zod:
         optional: true
 
-  '@mark1russell7/api-report@0.5.36':
-    resolution: {integrity: sha512-e0VWhlqcXn3iH8SzfB15cjT4D6Ro4NW+tdriXb+9u1Atqr4MR7v9VtwbCFVABGiYKLZL5kDORqfXTW5Jp9DrJg==}
+  '@mark1russell7/api-report@0.5.37':
+    resolution: {integrity: sha512-2B6fZ6oUcmQj8umm2gVfbk+hmrYQ4Cp0Xt2l9OWb9xBR2lZyRrVv6K9xiua7lFuN5P4uW47ODWXfQRSDFsV0hg==}
     engines: {node: '>=22'}
     hasBin: true
 
   '@mark1russell7/code-shape@0.0.2':
     resolution: {integrity: sha512-gUZF7TJ4cQRvh4V3jQNSIzRNzMpGcI8u9MdfGbrR7rE7pkiOB+xbM45b3EWwK0YXu2FQpDEHUx/JjIQIMDOIXg==}
     engines: {node: '>=22'}
-
-  '@mark1russell7/coeval@0.39.2':
-    resolution: {integrity: sha512-eVDu16QsKBT1VN6HO5/7xKHBTyUDh20JENN+W99cH3HPo9LiuQfvQ08jiVjJYlFsp+an/GU0SbHsvkoSPWaS9g==}
 
   '@mark1russell7/coeval@0.39.3':
     resolution: {integrity: sha512-Dri00ND3QCTIGeLHyHz+mH/IWnmzWPKTeQRR7UNenGr/Dw4vpjQgjvsk/ed/Eb0BStLw7aoi/YULqIwm9pYH2Q==}
@@ -1389,8 +1386,8 @@ packages:
     resolution: {integrity: sha512-PlARqGiGhl3710Fz4UIlHcr9TDKBAiQn/3HrWhq++9bLR/jeOkxKYlxFULTyhBUy/7lOSxkYr2s222GRD9D2qg==}
     engines: {node: '>=22.12'}
 
-  '@mark1russell7/conventions@0.66.0':
-    resolution: {integrity: sha512-a4SuhSqwV9SbD28+EXKYwvS6tpXviGpNsHkVC7fHCOfVpMdeXCnESGoBELFQK9Q0fQvnOMGPuYXxfNJCYmkDSA==}
+  '@mark1russell7/conventions@0.67.1':
+    resolution: {integrity: sha512-f0OvtcoL3iWpJhtsjm4fkojfArXbbHQX5F1Sitcv+ScP5yMZs2+iTjYgIiNM8AHO4Nye4QRnoklnZSBbayHPuQ==}
     engines: {node: '>=22'}
     hasBin: true
 
@@ -1409,14 +1406,6 @@ packages:
 
   '@mark1russell7/layout-contract@0.12.1':
     resolution: {integrity: sha512-baMXbeSJSCY11F55tcIBmiKjq4a0gVOPAEkohjXJjsECcXrx4kbrRho3ZDwpnSNY9pRz0zXcKUOO8KjzKoMuuQ==}
-    engines: {node: '>=22.12'}
-
-  '@mark1russell7/optional@1.2.0':
-    resolution: {integrity: sha512-vS5jF21WC/VApRv4p8afRZahcMl9cuNp03LxbVngY9nYkzq+S7Oit6ksySt2baML+tp46UF60sxnHxn1jlwtTg==}
-    engines: {node: '>=22.12'}
-
-  '@mark1russell7/optional@1.6.0':
-    resolution: {integrity: sha512-IODICW4PK5rOYNA0WOOhHEWsjauGbEk95zBcq8jJdidoCmzQbORTvOXF2P8YiRW0gaQf2LndeBm5k2lrWc9zKg==}
     engines: {node: '>=22.12'}
 
   '@mark1russell7/optional@1.7.0':
@@ -1486,8 +1475,8 @@ packages:
     engines: {node: '>=22.12'}
     hasBin: true
 
-  '@mark1russell7/text@0.0.35':
-    resolution: {integrity: sha512-x6vrJCnxFwesvCGyQGyx0V4Wqcv+fJwSPx9578vIBb+BZo6JDJo5zl5vzWWC0O92lWN166DMHG8d5MCQS8x9mw==}
+  '@mark1russell7/text@0.0.37':
+    resolution: {integrity: sha512-6fxRkLsuc6QtBWcCZWrWOLoVrP49TzzB6kRzKx2xaDCbkK5NHjBPMBtI8rLxN98b1Z0oL0vVGQkOOY2jG1OzSg==}
     engines: {node: '>=22.12'}
 
   '@mark1russell7/typeset@0.8.1':
@@ -4415,18 +4404,11 @@ snapshots:
     optionalDependencies:
       zod: 4.6.7
 
-  '@mark1russell7/api-report@0.5.36':
+  '@mark1russell7/api-report@0.5.37':
     dependencies:
-      '@mark1russell7/conventions': 0.66.0
+      '@mark1russell7/conventions': 0.67.1
 
   '@mark1russell7/code-shape@0.0.2': {}
-
-  '@mark1russell7/coeval@0.39.2(zod@4.6.7)':
-    dependencies:
-      '@mark1russell7/collections': 0.12.1(zod@4.6.7)
-      '@mark1russell7/rigor-generators': 0.2.9
-    transitivePeerDependencies:
-      - zod
 
   '@mark1russell7/coeval@0.39.3(zod@4.6.7)':
     dependencies:
@@ -4439,7 +4421,7 @@ snapshots:
   '@mark1russell7/collections@0.12.0(zod@4.6.7)':
     dependencies:
       '@mark1russell7/algebra': 0.9.12(zod@4.6.7)
-      '@mark1russell7/optional': 1.2.0
+      '@mark1russell7/optional': 1.7.0
       '@mark1russell7/rigor-statistics': 0.2.2
     transitivePeerDependencies:
       - zod
@@ -4447,15 +4429,15 @@ snapshots:
   '@mark1russell7/collections@0.12.1(zod@4.6.7)':
     dependencies:
       '@mark1russell7/algebra': 0.9.12(zod@4.6.7)
-      '@mark1russell7/optional': 1.6.0
+      '@mark1russell7/optional': 1.7.0
       '@mark1russell7/rigor-statistics': 0.2.34
     transitivePeerDependencies:
       - zod
 
-  '@mark1russell7/conventions@0.66.0':
+  '@mark1russell7/conventions@0.67.1':
     dependencies:
       '@mark1russell7/code-shape': 0.0.2
-      '@mark1russell7/text': 0.0.35
+      '@mark1russell7/text': 0.0.37
       yaml: 2.9.1
 
   '@mark1russell7/cue@2.1.5': {}
@@ -4483,10 +4465,6 @@ snapshots:
       '@mark1russell7/typeset': 0.8.1(zod@4.6.7)
     transitivePeerDependencies:
       - zod
-
-  '@mark1russell7/optional@1.2.0': {}
-
-  '@mark1russell7/optional@1.6.0': {}
 
   '@mark1russell7/optional@1.7.0': {}
 
@@ -4543,7 +4521,7 @@ snapshots:
     dependencies:
       '@clack/prompts': 1.9.0
 
-  '@mark1russell7/text@0.0.35': {}
+  '@mark1russell7/text@0.0.37': {}
 
   '@mark1russell7/typeset@0.8.1(zod@4.6.7)':
     dependencies:
