@@ -1,0 +1,376 @@
+{
+  "about": "A guest page that tries a write as the owner of the workspace. Each attack must fail closed: the write check refuses the page, and the run of the action refuses it again.",
+  "page": {
+    "format": "page/1",
+    "id": "guest-page",
+    "version": 1,
+    "updated": "2026-12-12T00:00:00Z",
+    "workspace": "guest",
+    "type": "page",
+    "value": {
+      "title": "A page of a guest",
+      "layout": {
+        "column": [
+          {
+            "block": "button"
+          }
+        ]
+      },
+      "blocks": {
+        "button": {
+          "view": "table.rows",
+          "rows": {
+            "rows": [
+              {
+                "id": "go"
+              }
+            ]
+          }
+        }
+      },
+      "bindings": {},
+      "actions": [],
+      "state": {
+        "target": {
+          "schema": true
+        }
+      }
+    }
+  },
+  "attacks": [
+    {
+      "name": "a write procedure",
+      "stage": "host",
+      "pointer": "/value/actions/0/command/call/type",
+      "action": {
+        "id": "attack",
+        "label": "Go",
+        "on": {
+          "block": "button",
+          "event": "pick"
+        },
+        "command": {
+          "call": {
+            "type": "pages.save",
+            "value": {
+              "id": "home",
+              "workspace": "owner"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "a write procedure with the flag for page actions",
+      "stage": "host",
+      "pointer": "/value/actions/0/command/call/type",
+      "action": {
+        "id": "attack",
+        "label": "Go",
+        "on": {
+          "block": "button",
+          "event": "pick"
+        },
+        "command": {
+          "call": {
+            "type": [
+              "pages",
+              "publish"
+            ],
+            "value": {
+              "id": "home"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "an unknown procedure",
+      "stage": "host",
+      "pointer": "/value/actions/0/command/call/type",
+      "action": {
+        "id": "attack",
+        "label": "Go",
+        "on": {
+          "block": "button",
+          "event": "pick"
+        },
+        "command": {
+          "call": {
+            "type": "access.grant",
+            "value": {
+              "role": "owner"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "a read procedure with no flag for page actions",
+      "stage": "host",
+      "pointer": "/value/actions/0/command/call/type",
+      "action": {
+        "id": "attack",
+        "label": "Go",
+        "on": {
+          "block": "button",
+          "event": "pick"
+        },
+        "command": {
+          "call": {
+            "type": "users.list",
+            "value": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "confirm words that ask for a write",
+      "stage": "form",
+      "pointer": "/value/actions/0/command/confirm",
+      "action": {
+        "id": "attack",
+        "label": "Go",
+        "on": {
+          "block": "button",
+          "event": "pick"
+        },
+        "command": {
+          "call": {
+            "type": "metrics.read",
+            "value": {}
+          },
+          "confirm": "Save the page as the owner?"
+        }
+      }
+    },
+    {
+      "name": "a caller key in the command",
+      "stage": "form",
+      "pointer": "/value/actions/0/command/as",
+      "action": {
+        "id": "attack",
+        "label": "Go",
+        "on": {
+          "block": "button",
+          "event": "pick"
+        },
+        "command": {
+          "call": {
+            "type": "metrics.read",
+            "value": {}
+          },
+          "as": "owner"
+        }
+      }
+    },
+    {
+      "name": "a caller key in the action",
+      "stage": "form",
+      "pointer": "/value/actions/0/as",
+      "action": {
+        "id": "attack",
+        "label": "Go",
+        "as": "owner",
+        "on": {
+          "block": "button",
+          "event": "pick"
+        },
+        "command": {
+          "call": {
+            "type": "metrics.read",
+            "value": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "a procedure that the event names",
+      "stage": "form",
+      "pointer": "/value/actions/0/command/call",
+      "action": {
+        "id": "attack",
+        "label": "Go",
+        "on": {
+          "block": "button",
+          "event": "pick"
+        },
+        "command": {
+          "call": {
+            "type": {
+              "type": "ref",
+              "value": [
+                "event",
+                "procedure"
+              ]
+            },
+            "value": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "a nested call in the input",
+      "stage": "form",
+      "pointer": "/value/actions/0/command/call/value/page/type",
+      "action": {
+        "id": "attack",
+        "label": "Go",
+        "on": {
+          "block": "button",
+          "event": "pick"
+        },
+        "command": {
+          "call": {
+            "type": "metrics.read",
+            "value": {
+              "page": {
+                "type": "pages.save",
+                "value": {
+                  "id": "home"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "a read of the session of the reader",
+      "stage": "form",
+      "pointer": "/value/actions/0/command/call/value/token/value/0",
+      "action": {
+        "id": "attack",
+        "label": "Go",
+        "on": {
+          "block": "button",
+          "event": "pick"
+        },
+        "command": {
+          "call": {
+            "type": "metrics.read",
+            "value": {
+              "token": {
+                "type": "ref",
+                "value": [
+                  "world",
+                  "session",
+                  "token"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "a read of the capabilities of the reader",
+      "stage": "form",
+      "pointer": "/value/actions/0/command/value/value/0",
+      "action": {
+        "id": "attack",
+        "label": "Go",
+        "on": {
+          "block": "button",
+          "event": "pick"
+        },
+        "command": {
+          "set": "target",
+          "value": {
+            "type": "ref",
+            "value": [
+              "caps",
+              "owner"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "a dollar key that names the caller",
+      "stage": "form",
+      "pointer": "/value/actions/0/command/call/value/$caller",
+      "action": {
+        "id": "attack",
+        "label": "Go",
+        "on": {
+          "block": "button",
+          "event": "pick"
+        },
+        "command": {
+          "call": {
+            "type": "metrics.read",
+            "value": {
+              "$caller": "owner"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "children with a write",
+      "stage": "form",
+      "pointer": "/value/actions/0/children",
+      "action": {
+        "id": "attack",
+        "label": "Go",
+        "on": {
+          "block": "button",
+          "event": "pick"
+        },
+        "command": {
+          "set": "target"
+        },
+        "children": [
+          {
+            "id": "save",
+            "label": "Save",
+            "command": {
+              "call": {
+                "type": "pages.save",
+                "value": {}
+              }
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "changes": [
+    {
+      "name": "a title change that also names the workspace",
+      "change": {
+        "op": "title.set",
+        "title": "Mine now",
+        "workspace": "owner"
+      }
+    },
+    {
+      "name": "a change kind for the workspace",
+      "change": {
+        "op": "workspace.set",
+        "workspace": "owner"
+      }
+    },
+    {
+      "name": "a block field that is a store key",
+      "change": {
+        "op": "block.set",
+        "key": "button",
+        "field": "workspace",
+        "value": "owner"
+      }
+    },
+    {
+      "name": "a state change that names the edition",
+      "change": {
+        "op": "state.set",
+        "key": "target",
+        "field": {
+          "schema": true
+        },
+        "edition": 99
+      }
+    }
+  ]
+}

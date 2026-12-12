@@ -1,0 +1,552 @@
+# The public API of @mark1russell7/render-page
+#
+# The names of each entry of the exports field, and the declaration of each name, without comments
+# and private members. The command `api-report check` compares this file with the built .d.ts files.
+# To accept a change of the API, start the build, then `api-report update`, and review the diff.
+
+## . (build/index.d.ts): names
+
+type ActionRun: build/index.d.ts#ActionRun
+type Arg: build/index.d.ts#Arg
+type ArgValues: build/index.d.ts#ArgValues
+BLOCK_FIELDS: build/index.d.ts#BLOCK_FIELDS
+type Block: build/index.d.ts#Block
+type BlockField: build/index.d.ts#BlockField
+type BlockPlan: build/index.d.ts#BlockPlan
+CHANGE_OPS: build/index.d.ts#CHANGE_OPS
+type CallCommand: build/index.d.ts#CallCommand
+type CallMark: build/index.d.ts#CallMark
+type ChangeOp: build/index.d.ts#ChangeOp
+type Command: build/index.d.ts#Command
+type Cut: build/index.d.ts#Cut
+type DrawFacts: build/index.d.ts#DrawFacts
+type DrawPlan: build/index.d.ts#DrawPlan
+FORMAT_MIGRATIONS: build/index.d.ts#FORMAT_MIGRATIONS
+type FormatMigration: build/index.d.ts#FormatMigration
+type HiddenPlan: build/index.d.ts#HiddenPlan
+type HostFacts: build/index.d.ts#HostFacts
+KEY_RULE: build/index.d.ts#KEY_RULE
+type LayoutNode: build/index.d.ts#LayoutNode
+type LayoutPath: build/index.d.ts#LayoutPath
+type LayoutTab: build/index.d.ts#LayoutTab
+type MissingPlan: build/index.d.ts#MissingPlan
+PAGE_FORMAT: build/index.d.ts#PAGE_FORMAT
+PAGE_LIMITS: build/index.d.ts#PAGE_LIMITS
+PAGE_TYPE: build/index.d.ts#PAGE_TYPE
+type PageAction: build/index.d.ts#PageAction
+type PageChange: build/index.d.ts#PageChange
+type PageProblem: build/index.d.ts#PageProblem
+type PageValue: build/index.d.ts#PageValue
+type Path: @mark1russell7/optional/read#Path (external)
+type Place: build/index.d.ts#Place
+type ProcedureFacts: build/index.d.ts#ProcedureFacts
+type ProcedureLookup: build/index.d.ts#ProcedureLookup
+type ReadOptions: build/index.d.ts#ReadOptions
+STATE_ROOT: build/index.d.ts#STATE_ROOT
+STORE_KEYS: build/index.d.ts#STORE_KEYS
+type SetCommand: build/index.d.ts#SetCommand
+type ShippedUpgrade: build/index.d.ts#ShippedUpgrade
+type ShowIf: build/index.d.ts#ShowIf
+type StateField: build/index.d.ts#StateField
+type StoredPage: build/index.d.ts#StoredPage
+type UpgradeResult: build/index.d.ts#UpgradeResult
+actionsOn: build/index.d.ts#actionsOn
+applyChanges: build/index.d.ts#applyChanges
+callRefusal: build/index.d.ts#callRefusal
+changeProblems: build/index.d.ts#changeProblems
+changeText: build/index.d.ts#changeText
+checkWrite: build/index.d.ts#checkWrite
+cutOf: build/index.d.ts#cutOf
+diffValues: build/index.d.ts#diffValues
+emptyValue: build/index.d.ts#emptyValue
+eventRef: build/index.d.ts#eventRef
+formatNumber: build/index.d.ts#formatNumber
+hostProblems: build/index.d.ts#hostProblems
+initialState: build/index.d.ts#initialState
+isPageChange: build/index.d.ts#isPageChange
+jsonProblems: build/index.d.ts#jsonProblems
+layoutOrder: build/index.d.ts#layoutOrder
+linkState: build/index.d.ts#linkState
+nextStored: build/index.d.ts#nextStored
+nodeAt: build/index.d.ts#nodeAt
+pageAlgebra: build/index.d.ts#pageAlgebra
+pageProblems: build/index.d.ts#pageProblems
+placeOf: build/index.d.ts#placeOf
+planBlock: build/index.d.ts#planBlock
+planPage: build/index.d.ts#planPage
+problem: build/index.d.ts#problem
+problemText: build/index.d.ts#problemText
+procedureName: build/index.d.ts#procedureName
+readLinkState: build/index.d.ts#readLinkState
+readPage: build/index.d.ts#readPage
+readShipped: build/index.d.ts#readShipped
+readValue: build/index.d.ts#readValue
+refProblems: build/index.d.ts#refProblems
+resolveArg: build/index.d.ts#resolveArg
+runAction: build/index.d.ts#runAction
+shows: build/index.d.ts#shows
+stateRef: build/index.d.ts#stateRef
+under: build/index.d.ts#under
+upgradeChanges: build/index.d.ts#upgradeChanges
+upgradeFormat: build/index.d.ts#upgradeFormat
+upgradeShipped: build/index.d.ts#upgradeShipped
+valueProblems: build/index.d.ts#valueProblems
+writeProblems: build/index.d.ts#writeProblems
+
+## Declarations
+
+### build/index.d.ts#ActionRun
+type ActionRun = {
+  readonly kind: "call";
+  readonly action: string;
+  readonly procedure: string;
+  readonly input: Json;
+  readonly into?: string;
+} | {
+  readonly kind: "set";
+  readonly action: string;
+  readonly field: string;
+  readonly value: Json;
+};
+
+### build/index.d.ts#Arg
+type Arg = Json;
+
+### build/index.d.ts#ArgValues
+interface ArgValues {
+  readonly event?: Json;
+  readonly state?: Readonly<Record<string, Json>>;
+}
+
+### build/index.d.ts#BLOCK_FIELDS
+export declare const BLOCK_FIELDS: readonly ["view", "major", "props", "bind", "rows", "title", "note", "showIf"];
+
+### build/index.d.ts#Block
+interface Block {
+  readonly view: string;
+  readonly major?: number;
+  readonly props?: Json;
+  readonly bind?: string;
+  readonly rows?: Json;
+  readonly title?: string;
+  readonly note?: string;
+  readonly showIf?: ShowIf;
+}
+
+### build/index.d.ts#BlockField
+type BlockField = (typeof BLOCK_FIELDS)[number];
+
+### build/index.d.ts#BlockPlan
+type BlockPlan = DrawPlan | MissingPlan | HiddenPlan;
+
+### build/index.d.ts#CHANGE_OPS
+export declare const CHANGE_OPS: readonly ChangeOp[];
+
+### build/index.d.ts#CallCommand
+interface CallCommand {
+  readonly call: Envelope;
+  readonly into?: string;
+}
+
+### build/index.d.ts#CallMark
+type CallMark = {
+  readonly busy: true;
+} | {
+  readonly failed: string;
+};
+
+### build/index.d.ts#ChangeOp
+type ChangeOp = PageChange["op"];
+
+### build/index.d.ts#Command
+type Command = CallCommand | SetCommand;
+
+### build/index.d.ts#Cut
+interface Cut {
+  readonly shown: number;
+  readonly total?: number;
+}
+
+### build/index.d.ts#DrawFacts
+interface DrawFacts {
+  readonly catalog: Catalog;
+  readonly state?: Readonly<Record<string, Json>>;
+  readonly bound?: Readonly<Record<string, Result<Bound, BindError>>>;
+  readonly calls?: Readonly<Record<string, CallMark>>;
+}
+
+### build/index.d.ts#DrawPlan
+interface DrawPlan {
+  readonly kind: "draw";
+  readonly block: string;
+  readonly view: string;
+  readonly major: number;
+  readonly module: ModuleAddress;
+  readonly props: unknown;
+  readonly data?: unknown;
+  readonly reading?: true;
+  readonly cut?: Cut;
+  readonly call?: CallMark;
+  readonly title?: string;
+  readonly note?: string;
+}
+
+### build/index.d.ts#FORMAT_MIGRATIONS
+export declare const FORMAT_MIGRATIONS: readonly FormatMigration[];
+
+### build/index.d.ts#FormatMigration
+interface FormatMigration {
+  readonly from: string;
+  readonly to: string;
+  readonly value: (value: unknown) => unknown;
+  readonly change: (change: unknown) => readonly unknown[];
+}
+
+### build/index.d.ts#HiddenPlan
+interface HiddenPlan {
+  readonly kind: "hidden";
+  readonly block: string;
+}
+
+### build/index.d.ts#HostFacts
+interface HostFacts extends ReadOptions {
+  readonly catalog: Catalog;
+  readonly procedures: ProcedureLookup;
+}
+
+### build/index.d.ts#KEY_RULE
+export declare const KEY_RULE: RegExp;
+
+### build/index.d.ts#LayoutNode
+type LayoutNode = {
+  readonly row: readonly LayoutNode[];
+} | {
+  readonly column: readonly LayoutNode[];
+} | {
+  readonly tabs: readonly LayoutTab[];
+} | {
+  readonly block: string;
+};
+
+### build/index.d.ts#LayoutPath
+type LayoutPath = readonly number[];
+
+### build/index.d.ts#LayoutTab
+interface LayoutTab {
+  readonly label: string;
+  readonly node: LayoutNode;
+}
+
+### build/index.d.ts#MissingPlan
+interface MissingPlan {
+  readonly kind: "missing";
+  readonly block: string;
+  readonly missing: string;
+  readonly fallback: "table" | "none";
+  readonly data?: unknown;
+  readonly call?: CallMark;
+  readonly title?: string;
+  readonly note?: string;
+}
+
+### build/index.d.ts#PAGE_FORMAT
+export declare const PAGE_FORMAT = "page/1";
+
+### build/index.d.ts#PAGE_LIMITS
+export declare const PAGE_LIMITS: {
+  readonly blocks: 60;
+  readonly bindings: 40;
+  readonly actions: 60;
+  readonly layoutDepth: 8;
+  readonly jsonDepth: 32;
+  readonly title: 200;
+};
+
+### build/index.d.ts#PAGE_TYPE
+export declare const PAGE_TYPE = "page";
+
+### build/index.d.ts#PageAction
+interface PageAction extends Omit<ContextAction, "children"> {
+  readonly on: {
+    readonly block: string;
+    readonly event: string;
+  };
+  readonly command: Command;
+}
+
+### build/index.d.ts#PageChange
+type PageChange = {
+  readonly op: "title.set";
+  readonly title: string;
+} | {
+  readonly op: "layout.set";
+  readonly layout: LayoutNode;
+} | {
+  readonly op: "block.add";
+  readonly key: string;
+  readonly block: Block;
+  readonly place?: Place;
+} | {
+  readonly op: "block.remove";
+  readonly key: string;
+} | {
+  readonly op: "block.move";
+  readonly key: string;
+  readonly place: Place;
+} | {
+  readonly op: "block.set";
+  readonly key: string;
+  readonly field: BlockField;
+  readonly value?: Json;
+} | {
+  readonly op: "binding.set";
+  readonly key: string;
+  readonly binding: Binding;
+} | {
+  readonly op: "binding.remove";
+  readonly key: string;
+} | {
+  readonly op: "action.set";
+  readonly action: PageAction;
+} | {
+  readonly op: "action.remove";
+  readonly id: string;
+} | {
+  readonly op: "action.order";
+  readonly ids: readonly string[];
+} | {
+  readonly op: "state.set";
+  readonly key: string;
+  readonly field: StateField;
+} | {
+  readonly op: "state.remove";
+  readonly key: string;
+};
+
+### build/index.d.ts#PageProblem
+type PageProblem = CatalogProblem;
+
+### build/index.d.ts#PageValue
+interface PageValue {
+  readonly title: string;
+  readonly layout: LayoutNode;
+  readonly blocks: Readonly<Record<string, Block>>;
+  readonly bindings: Readonly<Record<string, Binding>>;
+  readonly actions: readonly PageAction[];
+  readonly state: Readonly<Record<string, StateField>>;
+}
+
+### build/index.d.ts#Place
+interface Place {
+  readonly parent: LayoutPath;
+  readonly index: number;
+}
+
+### build/index.d.ts#ProcedureFacts
+interface ProcedureFacts {
+  readonly effect: "read" | "write";
+  readonly page: boolean;
+}
+
+### build/index.d.ts#ProcedureLookup
+type ProcedureLookup = (name: string) => ProcedureFacts | undefined;
+
+### build/index.d.ts#ReadOptions
+interface ReadOptions {
+  readonly shapes?: readonly Shape[];
+}
+
+### build/index.d.ts#STATE_ROOT
+export declare const STATE_ROOT: readonly ["names", "state"];
+
+### build/index.d.ts#STORE_KEYS
+export declare const STORE_KEYS: readonly string[];
+
+### build/index.d.ts#SetCommand
+interface SetCommand {
+  readonly set: string;
+  readonly value?: Arg;
+}
+
+### build/index.d.ts#ShippedUpgrade
+interface ShippedUpgrade {
+  readonly edition: number;
+  readonly base: number;
+  readonly changes: readonly PageChange[];
+}
+
+### build/index.d.ts#ShowIf
+type ShowIf = {
+  readonly state: string;
+} | {
+  readonly bind: string;
+};
+
+### build/index.d.ts#StateField
+interface StateField {
+  readonly schema: JsonSchema;
+  readonly initial?: Json;
+  readonly keep?: "view" | "link";
+}
+
+### build/index.d.ts#StoredPage
+interface StoredPage {
+  readonly format: typeof PAGE_FORMAT;
+  readonly id: string;
+  readonly version: number;
+  readonly updated: string;
+  readonly workspace: string;
+  readonly edition?: number;
+  readonly type: typeof PAGE_TYPE;
+  readonly value: PageValue;
+}
+
+### build/index.d.ts#UpgradeResult
+type UpgradeResult = {
+  readonly kind: "current";
+  readonly page: StoredPage;
+} | {
+  readonly kind: "applied";
+  readonly page: StoredPage;
+} | {
+  readonly kind: "proposal";
+  readonly conflict: VersionConflict;
+  readonly edition: number;
+  readonly base: number;
+  readonly changes: readonly PageChange[];
+};
+
+### build/index.d.ts#actionsOn
+export declare function actionsOn(value: PageValue, block: string, event: string): string[];
+
+### build/index.d.ts#applyChanges
+export declare function applyChanges(value: PageValue, changes: readonly PageChange[]): Result<PageValue, readonly PageProblem[]>;
+
+### build/index.d.ts#callRefusal
+export declare function callRefusal(name: string | undefined, procedures: ProcedureLookup): string | undefined;
+
+### build/index.d.ts#changeProblems
+export declare function changeProblems(change: unknown, at: number): PageProblem[];
+
+### build/index.d.ts#changeText
+export declare function changeText(change: PageChange, before: PageValue): string;
+
+### build/index.d.ts#checkWrite
+export declare function checkWrite(data: unknown, host: HostFacts): Result<StoredPage, readonly PageProblem[]>;
+
+### build/index.d.ts#cutOf
+export declare function cutOf(cuts: readonly StepCut[]): Cut | undefined;
+
+### build/index.d.ts#diffValues
+export declare function diffValues(before: PageValue, after: PageValue): PageChange[];
+
+### build/index.d.ts#emptyValue
+export declare function emptyValue(): PageValue;
+
+### build/index.d.ts#eventRef
+export declare function eventRef(...keys: readonly (string | number)[]): Envelope;
+
+### build/index.d.ts#formatNumber
+export declare function formatNumber(format: unknown): number | undefined;
+
+### build/index.d.ts#hostProblems
+export declare function hostProblems(value: PageValue, host: HostFacts): PageProblem[];
+
+### build/index.d.ts#initialState
+export declare function initialState(value: PageValue): Record<string, Json>;
+
+### build/index.d.ts#isPageChange
+export declare function isPageChange(value: unknown): value is PageChange;
+
+### build/index.d.ts#jsonProblems
+export declare function jsonProblems(value: unknown, path: Path, mode: {
+  readonly envelopes: "none" | "args";
+  readonly state: ReadonlySet<string>;
+}): PageProblem[];
+
+### build/index.d.ts#layoutOrder
+export declare function layoutOrder(layout: LayoutNode): string[];
+
+### build/index.d.ts#linkState
+export declare function linkState(value: PageValue, state: Readonly<Record<string, Json>>): Record<string, Json>;
+
+### build/index.d.ts#nextStored
+export declare function nextStored(page: StoredPage, changes: readonly PageChange[], at: string): Result<StoredPage, readonly PageProblem[]>;
+
+### build/index.d.ts#nodeAt
+export declare function nodeAt(layout: LayoutNode, path: LayoutPath): LayoutNode | undefined;
+
+### build/index.d.ts#pageAlgebra
+export declare const pageAlgebra: ChangeAlgebra<PageValue, PageChange, PageProblem>;
+
+### build/index.d.ts#pageProblems
+export declare function pageProblems(data: unknown, options?: ReadOptions): PageProblem[];
+
+### build/index.d.ts#placeOf
+export declare function placeOf(layout: LayoutNode, key: string): LayoutPath | undefined;
+
+### build/index.d.ts#planBlock
+export declare function planBlock(value: PageValue, key: string, facts: DrawFacts): BlockPlan;
+
+### build/index.d.ts#planPage
+export declare function planPage(value: PageValue, facts: DrawFacts): BlockPlan[];
+
+### build/index.d.ts#problem
+export declare function problem(path: Path$1, words: string): PageProblem;
+
+### build/index.d.ts#problemText
+export declare function problemText(p: PageProblem): string;
+
+### build/index.d.ts#procedureName
+export declare function procedureName(type: unknown): string | undefined;
+
+### build/index.d.ts#readLinkState
+export declare function readLinkState(value: PageValue, fromLink: Readonly<Record<string, unknown>>): Record<string, Json>;
+
+### build/index.d.ts#readPage
+export declare function readPage(data: unknown, options?: ReadOptions): Result<StoredPage, readonly PageProblem[]>;
+
+### build/index.d.ts#readShipped
+export declare function readShipped(data: unknown, options?: ReadOptions): Result<StoredPage, readonly PageProblem[]>;
+
+### build/index.d.ts#readValue
+export declare function readValue(value: unknown, options?: ReadOptions): Result<PageValue, readonly PageProblem[]>;
+
+### build/index.d.ts#refProblems
+export declare function refProblems(list: unknown, path: Path, state: ReadonlySet<string>): PageProblem[];
+
+### build/index.d.ts#resolveArg
+export declare function resolveArg(arg: Arg, values: ArgValues): Result<Json, string>;
+
+### build/index.d.ts#runAction
+export declare function runAction(value: unknown, id: string, values: ArgValues, procedures: ProcedureLookup, options?: ReadOptions): Result<ActionRun, readonly PageProblem[]>;
+
+### build/index.d.ts#shows
+export declare function shows(block: Block, state: Readonly<Record<string, Json>>, bound?: DrawFacts["bound"]): boolean;
+
+### build/index.d.ts#stateRef
+export declare function stateRef(field: string, ...keys: readonly (string | number)[]): Envelope;
+
+### build/index.d.ts#under
+export declare function under(path: Path$1, problems: readonly PageProblem[]): PageProblem[];
+
+### build/index.d.ts#upgradeChanges
+export declare function upgradeChanges(changes: readonly unknown[], format: string, options?: {
+  readonly migrations?: readonly FormatMigration[];
+  readonly target?: string;
+}): Result<readonly unknown[], readonly PageProblem[]>;
+
+### build/index.d.ts#upgradeFormat
+export declare function upgradeFormat(data: unknown, options?: ReadOptions & {
+  readonly migrations?: readonly FormatMigration[];
+  readonly target?: string;
+}): Result<StoredPage, readonly PageProblem[]>;
+
+### build/index.d.ts#upgradeShipped
+export declare function upgradeShipped(page: StoredPage, upgrade: ShippedUpgrade, at: string): Result<UpgradeResult, readonly PageProblem[]>;
+
+### build/index.d.ts#valueProblems
+export declare function valueProblems(value: unknown, options?: ReadOptions): PageProblem[];
+
+### build/index.d.ts#writeProblems
+export declare function writeProblems(data: unknown, host: HostFacts): PageProblem[];

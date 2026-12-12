@@ -11,10 +11,11 @@ export default defineConfig({
       "packages/splay",
       "packages/seat",
       "packages/context-pool",
+      "packages/page",
     ],
     coverage: {
       provider: "v8",
-      include: ["packages/{optional,dsl,node,biblo,splay,seat,context-pool}/src/**/*.ts"],
+      include: ["packages/{optional,dsl,node,biblo,splay,seat,context-pool,page}/src/**/*.ts"],
       exclude: ["**/*.test.ts", "**/*.bench.ts", "**/index.ts"],
       reporter: ["text-summary", "text", "json-summary"],
       reportsDirectory: "coverage",

@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
 const root = resolve(import.meta.dirname, "..");
-const PACKAGES = ["optional", "dsl", "node", "biblo", "splay", "seat", "viewer", "context-pool"];
+const PACKAGES = ["optional", "dsl", "node", "biblo", "splay", "seat", "viewer", "context-pool", "page"];
 const work = mkdtempSync(join(tmpdir(), "render-pack-"));
 // One command line with quoted arguments: pnpm and npm are scripts on Windows, thus they need a shell.
 /** @type {(cmd: string, args: readonly string[], cwd: string) => void} */
@@ -46,6 +46,7 @@ import { registry, subscribe, setRoot } from "@mark1russell7/render-seat";
 import { ViewerSession } from "@mark1russell7/render-viewer";
 import { closedPool, openPool, pushGroup, levelItems, parseSettings } from "@mark1russell7/render-context-pool";
 import { focusAfter } from "@mark1russell7/render-context-pool/dom";
+import { emptyValue, readPage, writeProblems } from "@mark1russell7/render-page";
 
 const store = nodeStore({ ops: standardOps });
 addNode(store, lit(2), "w");
@@ -80,6 +81,11 @@ const tree = [{ id: "g", label: "G", children: [{ id: "a", label: "A" }] }];
 const pool = pushGroup(openPool(closedPool, "n"), tree, "g");
 if (levelItems(tree, pool).map((i) => i.key).join() !== "back,a") throw new Error("the context pool failed");
 if (parseSettings({ style: "bar" }).tag !== "ok" || focusAfter(0, 2, "ArrowRight") !== 1) throw new Error("the context pool settings or the dom entry failed");
+const page = { format: "page/1", id: "p", version: 1, updated: "2026-01-01T00:00:00Z", workspace: "w", type: "page", value: emptyValue() };
+if (readPage(page).tag !== "ok") throw new Error("the page check failed");
+const guest = { ...page, value: { ...emptyValue(), blocks: { b: { view: "x" } }, layout: { block: "b" }, actions: [{ id: "a", label: "A", on: { block: "b", event: "click" }, command: { call: { type: "pages.save", value: {} } } }] } };
+const facts = { catalog: [], procedures: (name) => (name === "pages.save" ? { effect: "write", page: true } : undefined) };
+if (!writeProblems(guest, facts).some((p) => p.pointer === "/value/actions/0/command/call/type")) throw new Error("the read rule of the page failed");
 console.info("package check: the tarballs install, import and run");
 `,
   );
@@ -104,6 +110,7 @@ import type { SeatRegistry } from "@mark1russell7/render-seat";
 import { App, ViewerSession, type SavedSession } from "@mark1russell7/render-viewer";
 import { faceView, type ContextAction, type PoolState } from "@mark1russell7/render-context-pool";
 import type { MountOptions } from "@mark1russell7/render-context-pool/dom";
+import { pageAlgebra, type PageChange, type StoredPage } from "@mark1russell7/render-page";
 
 const ops: Ops = { ...standardOps, double: (x: number) => x * 2 };
 const store: NodeStore = nodeStore({ ops });
@@ -114,7 +121,7 @@ const x: Optional<unknown> = readValue(store, "x");
 const saved: SavedSession = new ViewerSession().save();
 const actions: readonly ContextAction[] = [{ id: "copy", label: "Copy" }];
 const pool: PoolState<string> = { open: true, target: "n", path: [] };
-export const all: readonly unknown[] = [x, saved, ref("x"), App, null as Biblo | null, null as SeatRegistry | null, faceView(actions, pool), null as MountOptions | null];
+export const all: readonly unknown[] = [x, saved, ref("x"), App, null as Biblo | null, null as SeatRegistry | null, faceView(actions, pool), null as MountOptions | null, pageAlgebra, null as StoredPage | null, [{ op: "title.set", title: "T" }] satisfies PageChange[]];
 `,
   );
   run("pnpm", ["exec", "tsc", "-p", join(app, "tsconfig.json")], root);

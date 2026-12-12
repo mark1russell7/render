@@ -1,0 +1,340 @@
+import { docEquals } from "@mark1russell7/coeval";
+import { conflictOf, decide, firstChanges, replayAt, type VersionStep } from "@mark1russell7/coeval/versions";
+import { seedOf } from "@mark1russell7/rigor-generators";
+import * as fc from "fast-check";
+import { describe, expect, it } from "vitest";
+import { attackFixture, copyJson, samplePage, sampleValue } from "../test/fixtures.ts";
+import { CHANGE_OPS, applyChanges, changeProblems, changeText, diffValues, isPageChange, nextStored, nodeAt, pageAlgebra, placeOf, type PageChange } from "./changes.ts";
+import { STORE_KEYS, emptyValue, type Block, type LayoutNode, type PageAction, type PageValue } from "./format.ts";
+
+const RUNS = { seed: seedOf("render-page/changes"), numRuns: 150 };
+
+const BLOCK_KEYS = ["a", "b", "c", "d", "e", "f"];
+const VIEWS = ["table.rows", "chart.time-series", "text.note"];
+
+/** This function builds a layout of the keys from a list of picks. Each key gets exactly one place. */
+function layoutOf(keys: readonly string[], picks: readonly number[]): LayoutNode {
+  let at = 0;
+  const next = (): number => picks[at++ % picks.length] ?? 0;
+  const node = (part: readonly string[], depth: number): LayoutNode => {
+    if (part.length === 1 && next() % 2 === 0) return { block: part[0] as string };
+    if (depth >= 4) return { column: part.map((block) => ({ block })) };
+    const groups: string[][] = [];
+    for (const key of part) {
+      if (groups.length === 0 || next() % 3 === 0) groups.push([]);
+      (groups[groups.length - 1] as string[]).push(key);
+    }
+    const children = groups.map((g) => node(g, depth + 1));
+    const kind = next() % 3;
+    if (kind === 2 && children.length > 0) return { tabs: children.map((c, i) => ({ label: `Tab ${i + 1}`, node: c })) };
+    return kind === 0 ? { row: children } : { column: children };
+  };
+  return node(keys, 1);
+}
+
+const arbProps = fc.dictionary(fc.constantFrom("label", "size", "color"), fc.oneof(fc.string({ maxLength: 6 }), fc.integer(), fc.boolean()), { maxKeys: 2 });
+
+/** Page values that pass the check: blocks in a layout, state fields, bindings and actions. */
+const arbValue: fc.Arbitrary<PageValue> = fc
+  .record({
+    title: fc.string({ maxLength: 12 }),
+    keys: fc.shuffledSubarray(BLOCK_KEYS),
+    views: fc.array(fc.constantFrom(...VIEWS), { minLength: 6, maxLength: 6 }),
+    props: fc.array(fc.option(arbProps, { nil: undefined }), { minLength: 6, maxLength: 6 }),
+    titles: fc.array(fc.option(fc.string({ maxLength: 6 }), { nil: undefined }), { minLength: 6, maxLength: 6 }),
+    binds: fc.array(fc.boolean(), { minLength: 6, maxLength: 6 }),
+    state: fc.shuffledSubarray(["s1", "s2", "s3"]),
+    bindings: fc.shuffledSubarray(["b1", "b2"]),
+    limit: fc.integer({ min: 1, max: 9 }),
+    actions: fc.shuffledSubarray(["x1", "x2", "x3", "x4"]),
+    labels: fc.array(fc.constantFrom("Go", "Load", "Pick"), { minLength: 4, maxLength: 4 }),
+    picks: fc.array(fc.nat({ max: 99 }), { minLength: 1, maxLength: 24 }),
+  })
+  .map((r): PageValue => {
+    const blocks: Record<string, Block> = {};
+    r.keys.forEach((key, i) => {
+      const bind = r.binds[i] ? r.bindings[0] : undefined;
+      blocks[key] = {
+        view: r.views[i] as string,
+        ...(r.props[i] === undefined ? {} : { props: r.props[i] }),
+        ...(r.titles[i] === undefined ? {} : { title: r.titles[i] }),
+        ...(bind === undefined ? {} : { bind }),
+        ...(r.state[0] !== undefined && !r.binds[i] && i % 2 === 0 ? { showIf: { state: r.state[0] } } : {}),
+      };
+    });
+    const bindings = Object.fromEntries(
+      r.bindings.map((key) => [key, { source: { kind: "procedure", name: `${key}.read` }, shape: "table", map: { rows: { fields: {} } }, steps: [{ program: { take: r.limit }, limit: r.limit, budgetMs: 20 }] }]),
+    );
+    const state = Object.fromEntries(r.state.map((key, i) => [key, i === 0 ? { schema: true } : { schema: { type: "number" }, initial: i, keep: "link" as const }]));
+    const first = r.keys[0];
+    const actions: PageAction[] =
+      first === undefined
+        ? []
+        : r.actions.map((id, i) => ({
+            id,
+            label: r.labels[i] as string,
+            on: { block: first, event: "pick" },
+            command: r.state[0] !== undefined && i % 2 === 0 ? { set: r.state[0] } : { call: { type: "metrics.read", value: { n: i } } },
+          }));
+    return { title: r.title, layout: layoutOf(r.keys, r.picks), blocks, bindings, actions, state };
+  });
+
+describe("the typed changes", () => {
+  it("makes only pages that pass the check (the generator of the properties)", () => {
+    fc.assert(
+      fc.property(arbValue, (value) => {
+        expect(pageAlgebra.read(value)).toEqual({ tag: "ok", value });
+      }),
+      RUNS,
+    );
+  });
+
+  it("applies the diff of two pages to the first page and gives the second (property)", () => {
+    fc.assert(
+      fc.property(arbValue, arbValue, (a, b) => {
+        const changes = diffValues(a, b);
+        const result = applyChanges(a, changes);
+        expect(result.tag).toBe("ok");
+        expect(result.tag === "ok" && docEquals(result.value, b)).toBe(true);
+        expect(result.tag === "ok" ? result.value.actions.map((x) => x.id) : []).toEqual(b.actions.map((x) => x.id));
+      }),
+      RUNS,
+    );
+  });
+
+  it("gives no change from a page to the same page (property)", () => {
+    fc.assert(
+      fc.property(arbValue, (a) => {
+        expect(diffValues(a, copyJson(a))).toEqual([]);
+      }),
+      RUNS,
+    );
+  });
+
+  it("gives only changes that pass the form check and name no store key (property)", () => {
+    fc.assert(
+      fc.property(arbValue, arbValue, (a, b) => {
+        for (const change of diffValues(a, b)) {
+          expect(isPageChange(change)).toBe(true);
+          // The key id of action.remove is the id of an action. Each other store key is absent from each change.
+          for (const key of STORE_KEYS.filter((k) => k !== "id")) expect(Object.hasOwn(change, key)).toBe(false);
+          expect(changeText(change, a).length).toBeGreaterThan(0);
+        }
+      }),
+      RUNS,
+    );
+  });
+
+  it("does not change the source page", () => {
+    const value = sampleValue();
+    const before = copyJson(value);
+    expect(applyChanges(value, [{ op: "block.remove", key: "latency" }, { op: "title.set", title: "x" }]).tag).toBe("ok");
+    expect(value).toEqual(before);
+  });
+});
+
+describe("the changes of the layout", () => {
+  it("adds a block at a place, moves it, and removes it with its place", () => {
+    const value = sampleValue();
+    const added = applyChanges(value, [{ op: "block.add", key: "more", block: { view: "text.note", props: { body: "x" } }, place: { parent: [0], index: 1 } }]);
+    expect(added.tag === "ok" && nodeAt(added.value.layout, [0, 1])).toEqual({ block: "more" });
+    if (added.tag !== "ok") return;
+    const moved = applyChanges(added.value, [{ op: "block.move", key: "more", place: { parent: [], index: 0 } }]);
+    expect(moved.tag === "ok" && placeOf(moved.value.layout, "more")).toEqual([0]);
+    const removed = applyChanges(added.value, [{ op: "block.remove", key: "more" }]);
+    expect(removed.tag === "ok" && docEquals(removed.value, value)).toBe(true);
+  });
+
+  it("puts an empty column in place of a removed block of a tab or of the root", () => {
+    const value = sampleValue();
+    const tab = applyChanges(value, [{ op: "block.remove", key: "errors" }]);
+    expect(tab.tag === "ok" && nodeAt(tab.value.layout, [1, 0])).toEqual({ column: [] });
+    const single: PageValue = { ...emptyValue(), layout: { block: "a" }, blocks: { a: { view: "table.rows" } } };
+    const root = applyChanges(single, [{ op: "block.remove", key: "a" }]);
+    expect(root.tag === "ok" && root.value.layout).toEqual({ column: [] });
+  });
+
+  it("adds a block with no place when a later change places it", () => {
+    const value = sampleValue();
+    expect(applyChanges(value, [{ op: "block.add", key: "more", block: { view: "table.rows" } }]).tag).toBe("err");
+    const later = applyChanges(value, [
+      { op: "block.add", key: "more", block: { view: "table.rows" } },
+      { op: "layout.set", layout: { column: [value.layout, { block: "more" }] } },
+    ]);
+    expect(later.tag).toBe("ok");
+  });
+
+  it("refuses a place that is not a row or a column, or past the end", () => {
+    const value = sampleValue();
+    const add = (place: { parent: number[]; index: number }): PageChange => ({ op: "block.add", key: "more", block: { view: "table.rows" }, place });
+    expect(applyChanges(value, [add({ parent: [1], index: 0 })])).toEqual({ tag: "err", error: [{ pointer: "/0", words: expect.stringContaining("is not a row or a column") }] });
+    expect(applyChanges(value, [add({ parent: [9], index: 0 })])).toEqual({ tag: "err", error: [{ pointer: "/0", words: expect.stringContaining("has no node") }] });
+    expect(applyChanges(value, [add({ parent: [0], index: 3 })])).toEqual({ tag: "err", error: [{ pointer: "/0", words: expect.stringContaining("after the end") }] });
+    expect(applyChanges(value, [{ op: "block.move", key: "latency", place: { parent: [1], index: 0 } }]).tag).toBe("err");
+    expect(nodeAt(value.layout, [0, 0, 0])).toBeUndefined();
+    expect(placeOf(value.layout, "none")).toBeUndefined();
+  });
+});
+
+describe("the other changes", () => {
+  it("sets and removes the fields of a block", () => {
+    const value = sampleValue();
+    const set = applyChanges(value, [
+      { op: "block.set", key: "picker", field: "note", value: "A note." },
+      { op: "block.set", key: "picker", field: "title" },
+    ]);
+    expect(set.tag === "ok" && set.value.blocks["picker"]).toEqual({ view: "table.rows", rows: { rows: [{ id: "api" }, { id: "web" }] }, note: "A note." });
+  });
+
+  it("sets, removes and orders the actions", () => {
+    const value = sampleValue();
+    const pick = value.actions[0] as PageAction;
+    const result = applyChanges(value, [
+      { op: "action.set", action: { ...pick, label: "Pick one" } },
+      { op: "action.set", action: { ...pick, id: "again" } },
+      { op: "action.order", ids: ["again", "load", "pick"] },
+      { op: "action.remove", id: "load" },
+    ]);
+    expect(result.tag === "ok" && result.value.actions.map((a) => `${a.id}:${a.label}`)).toEqual(["again:Pick the service", "pick:Pick one"]);
+    expect(applyChanges(value, [{ op: "action.order", ids: ["pick"] }]).tag).toBe("err");
+    expect(applyChanges(value, [{ op: "action.order", ids: ["pick", "pick"] }]).tag).toBe("err");
+  });
+
+  it("gives the change that does not fit, with its index", () => {
+    const value = sampleValue();
+    const cases: [PageChange, string][] = [
+      [{ op: "block.add", key: "picker", block: { view: "table.rows" } }, "has a block picker"],
+      [{ op: "block.remove", key: "none" }, "has no block none"],
+      [{ op: "block.move", key: "none", place: { parent: [], index: 0 } }, "has no block none"],
+      [{ op: "block.set", key: "none", field: "title", value: "x" }, "has no block none"],
+      [{ op: "binding.remove", key: "none" }, "has no binding none"],
+      [{ op: "action.remove", id: "none" }, "has no action none"],
+      [{ op: "state.remove", key: "none" }, "has no state field none"],
+    ];
+    for (const [change, words] of cases) {
+      expect(applyChanges(value, [{ op: "title.set", title: "x" }, change])).toEqual({ tag: "err", error: [{ pointer: "/1", words: expect.stringContaining(words) }] });
+    }
+  });
+
+  it("checks the page after the whole list", () => {
+    const value = sampleValue();
+    const result = applyChanges(value, [{ op: "state.remove", key: "service" }]);
+    expect(result.tag === "err" && result.error.map((p) => p.pointer)).toEqual(["/bindings/latency/source/args/service/$state", "/blocks/latency/showIf/state", "/actions/0/command/set", "/actions/1/command/call/value/service/value/2"]);
+  });
+
+  it("gives the words of each kind of change", () => {
+    const value = sampleValue();
+    const pick = value.actions[0] as PageAction;
+    const words = [
+      changeText({ op: "title.set", title: "T" }, value),
+      changeText({ op: "layout.set", layout: { column: [] } }, value),
+      changeText({ op: "block.add", key: "k", block: { view: "text.note" } }, value),
+      changeText({ op: "block.remove", key: "k" }, value),
+      changeText({ op: "block.move", key: "k", place: { parent: [], index: 0 } }, value),
+      changeText({ op: "block.set", key: "k", field: "title", value: "x" }, value),
+      changeText({ op: "block.set", key: "k", field: "title" }, value),
+      changeText({ op: "binding.set", key: "latency", binding: value.bindings["latency"] as never }, value),
+      changeText({ op: "binding.set", key: "new", binding: value.bindings["latency"] as never }, value),
+      changeText({ op: "binding.remove", key: "latency" }, value),
+      changeText({ op: "action.set", action: pick }, value),
+      changeText({ op: "action.set", action: { ...pick, id: "new" } }, value),
+      changeText({ op: "action.remove", id: "pick" }, value),
+      changeText({ op: "action.order", ids: ["load", "pick"] }, value),
+      changeText({ op: "state.set", key: "service", field: { schema: true } }, value),
+      changeText({ op: "state.set", key: "new", field: { schema: true } }, value),
+      changeText({ op: "state.remove", key: "service" }, value),
+    ];
+    expect(words).toEqual([
+      'set the title to "T"',
+      "set the layout",
+      "add the block k (text.note)",
+      "remove the block k",
+      "move the block k",
+      "set the title of the block k",
+      "remove the title of the block k",
+      "change the binding latency",
+      "add the binding new",
+      "remove the binding latency",
+      "change the action pick (Pick the service)",
+      "add the action new (Pick the service)",
+      "remove the action pick",
+      "put the actions in the order load, pick",
+      "change the state field service",
+      "add the state field new",
+      "remove the state field service",
+    ]);
+    expect(CHANGE_OPS).toHaveLength(13);
+  });
+});
+
+describe("the form of a change", () => {
+  it("refuses each change of the attack fixture that names a store key", () => {
+    for (const { change } of attackFixture().changes) {
+      expect(isPageChange(change)).toBe(false);
+      expect(applyChanges(sampleValue(), [change as unknown as PageChange]).tag).toBe("err");
+    }
+  });
+
+  it("gives the problems of a change form", () => {
+    expect(changeProblems(1, 0)[0]?.pointer).toBe("/0");
+    expect(changeProblems({ op: "x" }, 2)[0]?.pointer).toBe("/2/op");
+    expect(changeProblems({ op: "title.set" }, 0).map((p) => p.pointer)).toEqual(["/0/title", "/0/title"]);
+    expect(changeProblems({ op: "block.remove", key: 1 }, 0).map((p) => p.pointer)).toEqual(["/0/key"]);
+    expect(changeProblems({ op: "action.order", ids: [1] }, 0).map((p) => p.pointer)).toEqual(["/0/ids"]);
+    expect(changeProblems({ op: "block.move", key: "a", place: { parent: [-1], index: 0 } }, 0).map((p) => p.pointer)).toEqual(["/0/place"]);
+    expect(changeProblems({ op: "block.add", key: "a", block: 1 }, 0).map((p) => p.pointer)).toEqual(["/0/block"]);
+    expect(changeProblems({ op: "block.set", key: "a", field: "view", value: "x" }, 0)).toEqual([]);
+  });
+});
+
+describe("the versions of a page", () => {
+  /** This function gives the version steps of a chain of values: version 1 from the empty value, then each diff. */
+  const stepsOf = (values: readonly PageValue[]): VersionStep<PageChange>[] =>
+    values.map((value, i) => ({ version: i + 1, changes: i === 0 ? firstChanges(pageAlgebra, value) : diffValues(values[i - 1] as PageValue, value) }));
+
+  it("gives version n as the replay of versions 1 to n (property)", () => {
+    fc.assert(
+      fc.property(fc.array(arbValue, { minLength: 1, maxLength: 5 }), (values) => {
+        const steps = stepsOf(values);
+        values.forEach((value, i) => {
+          const replay = replayAt(pageAlgebra, steps.toReversed(), i + 1);
+          expect(replay.tag === "ok" && docEquals(replay.value, value)).toBe(true);
+        });
+      }),
+      RUNS,
+    );
+  });
+
+  it("gives the same page from a snapshot at version k and the changes after it (property)", () => {
+    fc.assert(
+      fc.property(fc.array(arbValue, { minLength: 2, maxLength: 5 }), fc.nat(), (values, pick) => {
+        const steps = stepsOf(values);
+        const k = 1 + (pick % (values.length - 1));
+        const snapshot = replayAt(pageAlgebra, steps, k);
+        if (snapshot.tag !== "ok") throw new Error("no snapshot");
+        const rest = steps.slice(k).flatMap((s) => s.changes);
+        const fromSnapshot = applyChanges(snapshot.value, rest);
+        expect(fromSnapshot.tag === "ok" && docEquals(fromSnapshot.value, values[values.length - 1])).toBe(true);
+      }),
+      RUNS,
+    );
+  });
+
+  it("makes the next stored version and keeps each store key", () => {
+    const page = { ...samplePage(), edition: 2 };
+    const next = nextStored(page, [{ op: "title.set", title: "New" }], "2026-12-12T01:00:00Z");
+    expect(next.tag === "ok" && next.value).toEqual({ ...page, version: 2, updated: "2026-12-12T01:00:00Z", value: { ...page.value, title: "New" } });
+    expect(nextStored(page, [{ op: "title.set", title: page.value.title }], "2026-12-12T01:00:00Z")).toEqual({ tag: "ok", value: page });
+    expect(nextStored(page, [], "noon").tag).toBe("err");
+    expect(nextStored(page, [{ op: "block.remove", key: "none" }], "2026-12-12T01:00:00Z").tag).toBe("err");
+  });
+
+  it("decides a proposal against the head page with the conflict rule of coeval", () => {
+    const base = sampleValue();
+    const proposal = { changes: [{ op: "title.set", title: "Kept" }, { op: "block.remove", key: "note" }] as PageChange[] };
+    expect(conflictOf(1, 2)).toEqual({ code: "CONFLICT", read: 1, head: 2 });
+    const decided = decide(pageAlgebra, base, proposal, [0]);
+    expect(decided.tag === "ok" && decided.value.doc.title).toBe("Kept");
+    expect(decided.tag === "ok" && Object.keys(decided.value.doc.blocks)).toContain("note");
+  });
+});
