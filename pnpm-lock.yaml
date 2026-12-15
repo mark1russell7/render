@@ -377,7 +377,7 @@ importers:
         version: link:../context-pool
       '@mark1russell7/splay':
         specifier: ^0.2.8
-        version: 0.2.8
+        version: 0.2.9
     devDependencies:
       '@mark1russell7/cue':
         specifier: ^2.1.4
@@ -1457,8 +1457,8 @@ packages:
     resolution: {integrity: sha512-aLvXKUwYA8qcaQeuoTMMecN90ceIBLO1ua/3dm3Ae4PXGAeV35rQxvhHXmhJBYGLg7LNh4Xq/dPQjsfT+oxi+Q==}
     engines: {node: '>=22'}
 
-  '@mark1russell7/splay@0.2.8':
-    resolution: {integrity: sha512-hbYgnf6HH6zV0cvAxa4Q0c4yEb605HoTz7VxV/gklCQ2A7yLdgpn1xXalU4IWTY5NrIQ7I+uDaBkaYSRczfO+Q==}
+  '@mark1russell7/splay@0.2.9':
+    resolution: {integrity: sha512-2i6+hUzgwG1inb4VojHGE5SSprOFihT8yzVB5XpZZWQuAR1P2hoXPqSo7BzodypmFjR4X3qB3THV/R/lKYVOuQ==}
     engines: {node: '>=22'}
 
   '@mark1russell7/ste-lint@0.12.0':
@@ -4509,7 +4509,7 @@ snapshots:
     dependencies:
       '@mark1russell7/rigor-generators': 0.2.10
 
-  '@mark1russell7/splay@0.2.8':
+  '@mark1russell7/splay@0.2.9':
     dependencies:
       '@mark1russell7/optional': 1.7.0
 
