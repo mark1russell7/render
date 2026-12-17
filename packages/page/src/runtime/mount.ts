@@ -165,7 +165,7 @@ export function blockMounter(options: MounterOptions): BlockMounter {
     let drawn: { readonly plan: BlockPart; readonly theme: Theme } | undefined;
 
     const problem = (kind: BlockProblemKind, words: string, record: ErrorRecord): void => onProblem({ kind, block, module: first.module, version: first.version, words, record });
-    const recordOf = (kind: Exclude<BlockProblemKind, LoadProblemKind>, words: string, within: Context, cause?: unknown): ErrorRecord =>
+    const reportFailure = (kind: Exclude<BlockProblemKind, LoadProblemKind>, words: string, within: Context, cause?: unknown): ErrorRecord =>
       reportBlockProblem(instruments, kind, new Error(words, cause === undefined ? {} : { cause }), first, within);
 
     const facts = (): ViewInput => {
@@ -188,7 +188,7 @@ export function blockMounter(options: MounterOptions): BlockMounter {
         made.unmount();
       } catch (error) {
         const words = `the unmount of ${name} failed`;
-        problem("unmount", words, recordOf("unmount", words, context.active(), error));
+        problem("unmount", words, reportFailure("unmount", words, context.active(), error));
       }
     };
 
@@ -231,7 +231,7 @@ export function blockMounter(options: MounterOptions): BlockMounter {
       } catch (error) {
         failed = { [ATTR_ERROR_TYPE]: "update" };
         const words = `the update of ${name} failed`;
-        const record = recordOf("update", words, within, error);
+        const record = reportFailure("update", words, within, error);
         // An event of the update can make the host unmount the block, or give it a plan that failed already.
         if (mounted === made) fail("update", words, record, within);
         else problem("update", words, record);
@@ -280,7 +280,7 @@ export function blockMounter(options: MounterOptions): BlockMounter {
         },
       };
       const failMount = (words: string, cause?: unknown): void => {
-        fail("mount", words, recordOf("mount", words, within, cause), within);
+        fail("mount", words, reportFailure("mount", words, within, cause), within);
         end("mount");
       };
       let made: unknown;
@@ -340,7 +340,7 @@ export function blockMounter(options: MounterOptions): BlockMounter {
         if (closed) return;
         if (!sameModule(first, next)) {
           const words = `the new plan of the block ${block} has another module: unmount the block and mount the plan`;
-          problem("module", words, recordOf("module", words, context.active()));
+          problem("module", words, reportFailure("module", words, context.active()));
           return;
         }
         plan = next;

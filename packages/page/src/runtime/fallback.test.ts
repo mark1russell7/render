@@ -80,7 +80,7 @@ const page = (options: { readonly table?: TableView | undefined; readonly tableM
 /** This function gives the text of each node that a reader sees, in the order of the page. */
 const texts = (node: FakeNode): string[] => [...(node.textContent === "" ? [] : [node.textContent]), ...[...(node.shadowRoot === undefined ? [] : [node.shadowRoot]), ...node.children].flatMap(texts)];
 
-const textOf = (element: HTMLElement): string[] => texts(element as unknown as FakeNode);
+const shownTexts = (element: HTMLElement): string[] => texts(element as unknown as FakeNode);
 
 const ABSENT = "The part absent.view is missing: the module /shared/absent.js, version 1.0.0, did not load (status 404).";
 const MOUNT = "The part gauge.view is missing: the mount of the block b failed (gauge has a defect).";
@@ -109,7 +109,7 @@ describe("the fallback of a block", () => {
     const block = mount(plan("b", { n: 1 }, ROWS));
     await block.ready;
     block.update(plan("b", { bad: true }, ROWS));
-    await expect.poll(() => textOf(block.element)).toEqual([UPDATE, TABLE_TEXT]);
+    await expect.poll(() => shownTexts(block.element)).toEqual([UPDATE, TABLE_TEXT]);
     expect(problems.map((p) => p.kind)).toEqual(["update"]);
   });
 
@@ -118,7 +118,7 @@ describe("the fallback of a block", () => {
     const block = mount(plan("b", { bad: true }, ROWS));
     await block.ready;
     block.update(plan("b", { n: 2 }, ROWS));
-    expect(textOf(block.element)).toEqual(["gauge 2 light"]);
+    expect(shownTexts(block.element)).toEqual(["gauge 2 light"]);
     expect(tables).toEqual({ mounts: 1, updates: 0, unmounts: 1 });
     // The style of the fallback goes with it: the theme sheet stays.
     expect((block.element as unknown as FakeNode).shadowRoot?.adoptedStyleSheets).toHaveLength(1);
@@ -135,7 +135,7 @@ describe("the fallback of a block", () => {
     block.update(plan("b", { bad: true }, ROWS));
     expect(tables).toEqual({ mounts: 1, updates: 0, unmounts: 0 });
     block.update(plan("b", { bad: true }, { rows: [] }));
-    expect(textOf(block.element)).toEqual([MOUNT, 'table {"rows":[]} light']);
+    expect(shownTexts(block.element)).toEqual([MOUNT, 'table {"rows":[]} light']);
     expect(tables).toEqual({ mounts: 1, updates: 1, unmounts: 0 });
     expect(problems).toHaveLength(3);
   });
@@ -144,13 +144,13 @@ describe("the fallback of a block", () => {
     const { mounter, mount, problems } = page();
     const block = mount(plan("b", {}, undefined, "absent"));
     await block.ready;
-    expect(textOf(block.element)).toEqual([ABSENT]);
+    expect(shownTexts(block.element)).toEqual([ABSENT]);
     block.update(plan("b", {}, ROWS, "absent"));
-    await expect.poll(() => textOf(block.element)).toEqual([ABSENT, TABLE_TEXT]);
+    await expect.poll(() => shownTexts(block.element)).toEqual([ABSENT, TABLE_TEXT]);
     mounter.setTheme(DARK);
-    expect(textOf(block.element)).toEqual([ABSENT, 'table {"rows":[{"id":"a"}]} dark']);
+    expect(shownTexts(block.element)).toEqual([ABSENT, 'table {"rows":[{"id":"a"}]} dark']);
     block.update(plan("b", {}, undefined, "absent"));
-    expect(textOf(block.element)).toEqual([ABSENT]);
+    expect(shownTexts(block.element)).toEqual([ABSENT]);
     expect(problems).toHaveLength(1);
   });
 
@@ -158,7 +158,7 @@ describe("the fallback of a block", () => {
     const { mount, problems } = page({});
     const block = mount(plan("b", {}, ROWS, "absent"));
     expect(await block.ready).toBe(false);
-    expect(textOf(block.element)).toEqual([ABSENT]);
+    expect(shownTexts(block.element)).toEqual([ABSENT]);
     expect(problems).toHaveLength(1);
   });
 
@@ -166,7 +166,7 @@ describe("the fallback of a block", () => {
     const { mount, problems } = page({ table: { view: "lost.view", ...moduleRef("lost", "1.0.0", "mount") } });
     const block = mount(plan("b", { bad: true }, ROWS));
     expect(await block.ready).toBe(false);
-    expect(textOf(block.element)).toEqual([MOUNT, "The part lost.view is missing: the module /shared/lost.js, version 1.0.0, did not load (status 404)."]);
+    expect(shownTexts(block.element)).toEqual([MOUNT, "The part lost.view is missing: the module /shared/lost.js, version 1.0.0, did not load (status 404)."]);
     expect(problems.map((p) => [p.kind, p.module.href])).toEqual([["mount", "/shared/gauge.js"], ["import", "/shared/lost.js"]]);
   });
 
@@ -181,9 +181,9 @@ describe("the fallback of a block", () => {
     });
     const block = mount(plan("b", {}, ROWS, "absent"));
     await block.ready;
-    expect(textOf(block.element)).toEqual([ABSENT, "The part table.rows is missing: the mount of the table view of the block b failed (bad rows)."]);
+    expect(shownTexts(block.element)).toEqual([ABSENT, "The part table.rows is missing: the mount of the table view of the block b failed (bad rows)."]);
     block.update(plan("b", {}, { rows: [] }, "absent"));
-    expect(textOf(block.element)).toEqual([ABSENT, "a table"]);
+    expect(shownTexts(block.element)).toEqual([ABSENT, "a table"]);
     expect(problems.map((p) => p.kind)).toEqual(["import", "mount"]);
   });
 
@@ -196,7 +196,7 @@ describe("the fallback of a block", () => {
     });
     const block = mount({ ...plan("b", {}, ROWS, "table"), view: "table.rows" });
     await block.ready;
-    expect(textOf(block.element)).toEqual(["The part table.rows is missing: the mount of the block b failed (bad rows)."]);
+    expect(shownTexts(block.element)).toEqual(["The part table.rows is missing: the mount of the block b failed (bad rows)."]);
     expect(problems).toHaveLength(1);
   });
 
@@ -220,8 +220,8 @@ describe("the fallback of a block", () => {
     });
     const block = mount(plan("b", {}, undefined, "table"));
     await block.ready;
-    expect(textOf(block.element).join()).toContain("no answer from /rows?token=");
-    expect(textOf(block.element).join()).not.toContain("abcdef0123456789");
+    expect(shownTexts(block.element).join()).toContain("no answer from /rows?token=");
+    expect(shownTexts(block.element).join()).not.toContain("abcdef0123456789");
   });
 
   it("stops the table view at the unmount, also when its load did not end", async () => {
@@ -286,7 +286,7 @@ describe("a failure in an event of the component", () => {
     await block.ready;
     block.update(plan("b", { n: 1 }, undefined, "table"));
     expect(drawn).toEqual([0, 2]);
-    expect(textOf(block.element)).toEqual([]);
+    expect(shownTexts(block.element)).toEqual([]);
     expect(made.problems.map((p) => p.kind)).toEqual(["update", "update"]);
   });
 });
