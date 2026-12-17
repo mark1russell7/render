@@ -142,6 +142,7 @@ export function blockMounter(options: MounterOptions): BlockMounter {
     const close = (): void => {
       closed = true;
       redraws.delete(redrawTheme);
+      element.remove();
     };
 
     const redraw = (reason: UpdateReason): void => {
@@ -164,11 +165,7 @@ export function blockMounter(options: MounterOptions): BlockMounter {
         span.end();
       }
     };
-    const redrawTheme = (): void => {
-      mounted?.unmount();
-      root.replaceChildren();
-      void loader.load(first).then((got) => got.tag === "ok" && draw(got.value.mount as Mount, context.active()));
-    };
+    const redrawTheme = (): void => redraw("theme");
 
     /** This function starts the mount function of the module, and it tells how the mount ended. */
     const draw = (run: Mount, within: Context): "drawn" | "failed" | "cancelled" => {
