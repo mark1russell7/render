@@ -211,8 +211,7 @@ export function blockMounter(options: MounterOptions): BlockMounter {
         clear();
         const { table } = place;
         fallback ??= blockFallback({ document, root, addStyle, ...(table === undefined || sameModule(first, table) ? {} : { mountTable: (data) => mountTable(root, first, table, data, within) }) });
-        if (kind === "mount") console.error(words);
-        if (kind === "mount") fallback.show(missingWords(first.view, words, record), plan.data);
+        fallback.show(missingWords(first.view, words, record), plan.data);
         state = "failed";
       }
       problem(kind, words, record);
