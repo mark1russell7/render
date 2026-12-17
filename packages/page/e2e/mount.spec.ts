@@ -76,6 +76,18 @@ test("a component that mounts on a dark page draws dark with no update", async (
   expect(await counts(page)).toEqual({ mounts: 1, updates: [], unmounts: 0 });
 });
 
+test("a host that waits for the page reads the theme of a late token file", async ({ page }) => {
+  await page.route("**/*.css", async (route) => {
+    await new Promise((done) => setTimeout(done, 500));
+    await route.continue();
+  });
+  await page.reload();
+  await page.waitForFunction(() => "fixture" in window);
+  await mountGauge(page);
+  expect(await color(page, "output")).toBe(INK.light);
+  expect(await counts(page)).toEqual({ mounts: 1, updates: [], unmounts: 0 });
+});
+
 test("an unmount leaves no node", async ({ page }) => {
   const before = await nodes(page);
   await mountGauge(page);

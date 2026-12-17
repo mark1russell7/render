@@ -15,6 +15,9 @@ export interface ReadThemeOptions {
  * This function reads the theme of a page from the computed style of an element, for example the root of the document.
  * It gives the names that the page does not have as the error. A page with such a gap draws a component with no color.
  *
+ * Read the theme after the style sheets of the page load. A module script can start before that, and then each token is
+ * absent.
+ *
  * The scheme comes from the property `color-scheme` of the element. When that property does not name exactly one
  * scheme, the scheme comes from the setting of the system.
  */

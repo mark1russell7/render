@@ -95,6 +95,9 @@ A page has one loader and one mounter. The host reads the theme from its own tok
 ```ts
 import { blockMounter, moduleLoader, readTheme } from "@mark1russell7/render-page/runtime";
 
+// The token file of the page must load first
+if (document.readyState !== "complete") await new Promise((done) => addEventListener("load", done, { once: true }));
+
 const theme = () => {
   const read = readTheme(document.documentElement);
   if (read.tag === "err") throw new Error(`the page has no ${read.error.join(", ")}`);
@@ -119,6 +122,7 @@ block.unmount();
 ```
 
 - `setTheme` gives each block one update, and it mounts no block again. A theme with the same values does nothing.
+- Read the theme after the style sheets of the page load. A module script can start before that, for example in WebKit.
 - A site whose token file has other names gives the map: `readTheme(element, { from: { "--ink": "--color-text" } })`.
 - `readTheme` gives the names that the page does not have as an error.
 - A host can unmount a block before the end of its load. Then the module does not mount.

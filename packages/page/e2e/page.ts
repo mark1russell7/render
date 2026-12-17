@@ -18,6 +18,9 @@ declare global {
   }
 }
 
+// A module script can start before the style sheet of the page loads, and then the page has no token yet.
+if (document.readyState !== "complete") await new Promise((done) => addEventListener("load", done, { once: true }));
+
 const theme = (): Theme => {
   const read = readTheme(document.documentElement);
   if (read.tag === "err") throw new Error(`the token file has no ${read.error.join(", ")}`);
