@@ -35,6 +35,12 @@ export const ATTR_UPDATE_REASON = "page.block.update.reason";
 /** The attribute of a mount that ended because the host unmounted the block first. */
 export const ATTR_MOUNT_CANCELLED = "page.block.mount.cancelled";
 
+/** The attribute of the table view in a block that failed. Its value is always true. */
+export const ATTR_BLOCK_FALLBACK = "page.block.fallback";
+
+/** The facts of a draw plan that the mount uses. */
+export type BlockPart = Pick<DrawPlan, "block" | "view" | "module" | "version" | "props" | "data">;
+
 /** The reason of an update: a new plan of the block, or a new theme of the page. */
 export type UpdateReason = "plan" | "theme";
 
@@ -61,7 +67,7 @@ export function blockInstruments(): BlockInstruments {
 }
 
 /** This function gives the attributes of a block for a span. */
-export function blockAttributes(plan: DrawPlan): Attributes {
+export function blockAttributes(plan: BlockPart): Attributes {
   return { [ATTR_BLOCK_ID]: plan.block, [ATTR_BLOCK_VIEW]: plan.view, ...moduleAttributes(plan) };
 }
 
@@ -69,7 +75,7 @@ export function blockAttributes(plan: DrawPlan): Attributes {
  * This function reports one problem of a block in the context `from`: an error record, its log record and the count. It
  * marks the span of `from` as failed for a mount and for an update only, because the other kinds have no span.
  */
-export function reportBlockProblem(instruments: BlockInstruments, kind: string, error: Error, plan: DrawPlan, from: Context): ErrorRecord {
+export function reportBlockProblem(instruments: BlockInstruments, kind: string, error: Error, plan: BlockPart, from: Context): ErrorRecord {
   instruments.problems.add(1, { [ATTR_ERROR_TYPE]: kind, [ATTR_BLOCK_VIEW]: plan.view }, from);
   return reportError(error, {
     logger: RUNTIME_SCOPE,

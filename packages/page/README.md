@@ -148,7 +148,7 @@ The loader imports each module and version one time, also when many blocks use i
 import { blockMounter, readTheme } from "@mark1russell7/render-page/runtime";
 
 const read = readTheme(document.documentElement); // ok: the theme, err: the tokens that the page does not have
-const mounter = blockMounter({ loader, theme: read.value, onEvent, onProblem }); // one mounter for one page
+const mounter = blockMounter({ loader, theme: read.value, onEvent, onProblem, table }); // one mounter for one page
 const block = mounter.mount(container, plan);
 await block.ready; // true when the module drew the block
 mounter.setTheme(nextTheme); // one update of each block, with no new mount
@@ -160,6 +160,7 @@ A module exports one function of the type `Mount`. The runtime makes the shadow 
 - **Style.** `addStyle(css)` adds the style of the module to its root. The blocks of a page share one style sheet for each text.
 - **Theme.** A theme has a scheme and the 16 tokens of `THEME_TOKENS`. Each root has them as custom properties.
 - **Problems.** `onProblem` gets each problem as data, with its error record. One block that fails does not stop the others.
+- **Fallback.** A block that fails names the missing part with the reason, and shows its data in the table view of the option `table`. The next plan mounts a component that threw again.
 - **Telemetry.** Each mount has the span `page.block.mount`, and each update has the span `page.block.update`. Each one has a metric of its duration.
 
 [The mount contract](https://mark1russell7.github.io/render/reference/mount/) has the types, the rules and an example of each side.

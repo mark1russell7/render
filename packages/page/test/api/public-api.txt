@@ -95,6 +95,7 @@ writeProblems: build/index.d.ts#writeProblems
 
 ## ./runtime (build/runtime.d.ts): names
 
+ATTR_BLOCK_FALLBACK: build/runtime.d.ts#ATTR_BLOCK_FALLBACK
 ATTR_BLOCK_ID: build/runtime.d.ts#ATTR_BLOCK_ID
 ATTR_BLOCK_VIEW: build/runtime.d.ts#ATTR_BLOCK_VIEW
 ATTR_MODULE_EXPORT: build/runtime.d.ts#ATTR_MODULE_EXPORT
@@ -109,12 +110,14 @@ type BlockHandle: build/runtime.d.ts#BlockHandle
 type BlockMounter: build/runtime.d.ts#BlockMounter
 type BlockProblem: build/runtime.d.ts#BlockProblem
 type BlockProblemKind: build/runtime.d.ts#BlockProblemKind
+FALLBACK_ATTRIBUTE: build/runtime.d.ts#FALLBACK_ATTRIBUTE
 LOAD_METRICS: build/runtime.d.ts#LOAD_METRICS
 LOAD_SPAN: build/runtime.d.ts#LOAD_SPAN
 type LoadProblem: build/runtime.d.ts#LoadProblem
 type LoadProblemKind: build/runtime.d.ts#LoadProblemKind
 type LoadedModule: build/runtime.d.ts#LoadedModule
 type LoaderOptions: build/runtime.d.ts#LoaderOptions
+MISSING_PART: build/runtime.d.ts#MISSING_PART
 MOUNT_SPAN: build/runtime.d.ts#MOUNT_SPAN
 type ModuleExport: build/runtime.d.ts#ModuleExport
 type ModuleLoader: build/runtime.d.ts#ModuleLoader
@@ -127,6 +130,7 @@ type PreloadLink: build/runtime.d.ts#PreloadLink
 RUNTIME_SCOPE: build/runtime.d.ts#RUNTIME_SCOPE
 type ReadThemeOptions: build/runtime.d.ts#ReadThemeOptions
 THEME_TOKENS: build/runtime.d.ts#THEME_TOKENS
+type TableView: build/runtime.d.ts#TableView
 type Theme: build/runtime.d.ts#Theme
 type ThemeToken: build/runtime.d.ts#ThemeToken
 type ThemeTokens: build/runtime.d.ts#ThemeTokens
@@ -602,6 +606,9 @@ declare function readLinkState(value: PageValue, fromLink: Readonly<Record<strin
 ### build/plan.chunk.d.ts#shows
 declare function shows(block: Block, state: Readonly<Record<string, Json>>, bound?: DrawFacts["bound"]): boolean;
 
+### build/runtime.d.ts#ATTR_BLOCK_FALLBACK
+export declare const ATTR_BLOCK_FALLBACK = "page.block.fallback";
+
 ### build/runtime.d.ts#ATTR_BLOCK_ID
 export declare const ATTR_BLOCK_ID = "page.block.id";
 
@@ -665,6 +672,9 @@ interface BlockProblem extends Omit<LoadProblem, "kind"> {
 ### build/runtime.d.ts#BlockProblemKind
 type BlockProblemKind = LoadProblemKind | "mount" | "update" | "module" | "unmount";
 
+### build/runtime.d.ts#FALLBACK_ATTRIBUTE
+export declare const FALLBACK_ATTRIBUTE = "data-page-fallback";
+
 ### build/runtime.d.ts#LOAD_METRICS
 export declare const LOAD_METRICS: {
   readonly duration: "page.module.load.duration";
@@ -696,6 +706,9 @@ interface LoadedModule {
 interface LoaderOptions extends AddressOptions {
   readonly load?: (url: string) => Promise<unknown>;
 }
+
+### build/runtime.d.ts#MISSING_PART
+export declare const MISSING_PART = "missing";
 
 ### build/runtime.d.ts#MOUNT_SPAN
 export declare const MOUNT_SPAN = "page.block.mount";
@@ -732,6 +745,7 @@ interface MounterOptions {
   readonly theme: Theme;
   readonly onEvent: (block: string, event: string, payload: unknown) => void;
   readonly onProblem: (problem: BlockProblem) => void;
+  readonly table?: TableView;
   readonly document?: Document;
 }
 
@@ -752,6 +766,12 @@ interface ReadThemeOptions {
 
 ### build/runtime.d.ts#THEME_TOKENS
 export declare const THEME_TOKENS: readonly ["--bg", "--panel", "--soft", "--line", "--ink", "--muted", "--faint", "--accent", "--accent-soft", "--on-accent", "--series-1", "--series-2", "--series-3", "--series-4", "--font-body", "--font-mono"];
+
+### build/runtime.d.ts#TableView
+interface TableView extends ModuleRef {
+  readonly view: string;
+  readonly props?: unknown;
+}
 
 ### build/runtime.d.ts#Theme
 interface Theme {

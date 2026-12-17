@@ -1,6 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
 
-/** The browser tests of the mount contract run against the production build of the fixture page, on port 5301. */
+/** The browser tests of the mount contract and of the fallback run against the production build of the fixture page, on port 5301. */
 export default defineConfig({
   testDir: "./e2e",
   fullyParallel: true,

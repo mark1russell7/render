@@ -46,6 +46,9 @@ export class FakeNode {
     child.parent = this;
     this.children.push(child);
   }
+  replaceChildren(): void {
+    for (const child of this.children) child.remove();
+  }
   remove(): void {
     if (this.parent !== undefined) this.parent.children = this.parent.children.filter((c) => c !== this);
     this.parent = undefined;
