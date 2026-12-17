@@ -57,7 +57,7 @@ export default defineConfig({
       sidebar: [
         { label: "Learn", items: ["learn/tour", "learn/nodes", "learn/expressions", "learn/classes", "learn/splay", "learn/lod"] },
         { label: "Viewer", items: ["viewer"] },
-        { label: "Reference", items: ["reference/api", "reference/extension"] },
+        { label: "Reference", items: ["reference/api", "reference/extension", "reference/mount"] },
         { label: "Design", items: ["design/architecture", "design/review", "design/decisions"] },
         { label: "About", items: ["about"] },
         // The pages of @mark1russell7/site-pages: the Pages workflow writes them at deploy time

@@ -280,3 +280,17 @@ The releases `0.5.0` to `0.6.3` of the kernel did not change render. Render has 
 - Only the span of a failed import is marked as failed. A module with no correct export does not mark the span of the page.
 
 **Why:** Two blocks of one component must not load its module two times. A bad version must not stop the other blocks of a page. The version `1.0.0` of the package waits until an app uses the runtime.
+
+## AD-49: The mount contract of a component
+
+**Question:** How does a component mount in a page, load its style and get the theme? **Decision:** A module exports one synchronous function, `Mount`. It gets a shadow root and the facts, and it gives `update` and `unmount`. The runtime makes the root, and one mounter serves a page.
+
+- The runtime owns the host element. Thus an unmount removes each node of the block, also when the `unmount` of the module throws.
+- A theme is the scheme and a fixed list of tokens. A site with other names maps them in `readTheme`.
+- All the roots of a page share one style sheet for the theme. A theme change is one write of that sheet and one update of each block.
+- The style of a module goes in with `addStyle`, as a constructed style sheet. A link element loads later, so its block has a frame with no style.
+- An update has all the facts, not a difference. Thus a component has one draw path for props, data and theme.
+- A problem has a kind and an error record, as in AD-48. The mounter draws no fallback: the page decides what a reader sees.
+- The mount has no procedure. Its input is a DOM node and its output is a handle with functions, and JSON holds none of them.
+
+**Why:** A new mount at a theme change loses the state of a component, for example the text in a box. A shadow root keeps the style of the page and of each component apart.

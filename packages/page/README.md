@@ -4,7 +4,7 @@
 
 A page document of the format `page/1`. A page has blocks, a layout, bindings, actions and state fields. Each block names a component of the catalog of [`@mark1russell7/splay`](https://www.npmjs.com/package/@mark1russell7/splay) by its id. Each action is a leaf action of the context pool, with the event of a block that starts it and one command.
 
-The package has these parts: the form of a page and its check, the typed changes and their change algebra, and the rule of actions. It also has the format path and the draw plan. The root entry does no I/O. The entry `/runtime` loads the modules of a draw plan in the browser. A host keeps the store and the procedures.
+The package has these parts: the form of a page and its check, the typed changes and their change algebra, and the rule of actions. It also has the format path and the draw plan. The root entry does no I/O. The entry `/runtime` loads the modules of a draw plan in the browser and mounts the blocks. A host keeps the store and the procedures.
 
 ```sh
 npm i @mark1russell7/render-page
@@ -141,6 +141,28 @@ The loader imports each module and version one time, also when many blocks use i
 - **A version that does not exist.** The host answers its address with an error, and the loader gives a problem. A static host can ignore the query. Such a host gives `address(module, version)`, and that function gives `undefined` for a version that the host does not serve.
 - **Problems.** `load` gives a problem as a value: `address`, `version`, `import` or `export`. Each problem has its words and an error record of [`@mark1russell7/otel-ts`](https://www.npmjs.com/package/@mark1russell7/otel-ts). The loader keeps a problem, so a new try needs a new loader.
 - **Telemetry.** Each import has the span `page.module.load` and the metric `page.module.load.duration`. Each problem adds to `page.module.problems` and gives one log record with the trace link. With no SDK in the page, these signals go nowhere. The loader writes nothing on the console.
+
+## The mount
+
+```ts
+import { blockMounter, readTheme } from "@mark1russell7/render-page/runtime";
+
+const read = readTheme(document.documentElement); // ok: the theme, err: the tokens that the page does not have
+const mounter = blockMounter({ loader, theme: read.value, onEvent, onProblem }); // one mounter for one page
+const block = mounter.mount(container, plan);
+await block.ready; // true when the module drew the block
+mounter.setTheme(nextTheme); // one update of each block, with no new mount
+block.unmount(); // no node stays
+```
+
+A module exports one function of the type `Mount`. The runtime makes the shadow root and gives it to the module. The module gives back `update` and `unmount`.
+
+- **Style.** `addStyle(css)` adds the style of the module to its root. The blocks of a page share one style sheet for each text.
+- **Theme.** A theme has a scheme and the 16 tokens of `THEME_TOKENS`. Each root has them as custom properties.
+- **Problems.** `onProblem` gets each problem as data, with its error record. One block that fails does not stop the others.
+- **Telemetry.** Each mount has the span `page.block.mount`, and each update has the span `page.block.update`. Each one has a metric of its duration.
+
+[The mount contract](https://mark1russell7.github.io/render/reference/mount/) has the types, the rules and an example of each side.
 
 ## More
 
