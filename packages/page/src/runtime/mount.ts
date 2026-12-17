@@ -1,14 +1,17 @@
 // The mount of the blocks of a page, by the mount contract. A page has one mounter. The mounter makes the shadow root of
-// each block, and it gives the root to the module. A theme change is one update of each block, with no new mount.
+// each block, and it gives the root to the module. A theme change is one update of each block, with no new mount. A block
+// that fails shows the fallback in its root, so one bad module leaves no empty space in a page.
 
 import type { ErrorRecord } from "@mark1russell7/otel-ts/error";
 import { ATTR_ERROR_TYPE } from "@mark1russell7/otel-ts/semconv";
 import { isRecord } from "@mark1russell7/optional/read";
 import { context, SpanStatusCode, trace, type Attributes, type Context, type Span } from "@opentelemetry/api";
 import type { DrawPlan } from "../plan.ts";
-import type { Mount, MountInput, Mounted, Theme, ViewInput } from "./contract.ts";
+import type { ModuleRef } from "./address.ts";
+import type { Mount, Mounted, Theme, ViewInput } from "./contract.ts";
 import type { LoadProblem, LoadProblemKind, ModuleLoader } from "./loader.ts";
-import { ATTR_BLOCK_VIEW, ATTR_MOUNT_CANCELLED, ATTR_UPDATE_REASON, blockAttributes, blockInstruments, MOUNT_SPAN, reportBlockProblem, UPDATE_SPAN, type UpdateReason } from "./block-telemetry.ts";
+import { ATTR_BLOCK_FALLBACK, ATTR_BLOCK_VIEW, ATTR_MOUNT_CANCELLED, ATTR_UPDATE_REASON, blockAttributes, blockInstruments, MOUNT_SPAN, reportBlockProblem, UPDATE_SPAN, type BlockPart, type UpdateReason } from "./block-telemetry.ts";
+import { blockFallback, FALLBACK_ATTRIBUTE, missingWords, type Fallback, type TableHandle, type TableView } from "./fallback.ts";
 import { paintTheme, sameTheme } from "./theme.ts";
 
 /** The attribute of the host element of a block. Its value is the key of the block. */
@@ -17,11 +20,14 @@ export const BLOCK_ATTRIBUTE = "data-page-block";
 /**
  * The kind of a problem of a block:
  *
- * - the kinds of a load problem: the module of the block did not load.
- * - `mount`: the function of the module threw, or it gave no `update` or no `unmount`.
- * - `update`: the update threw. The block stays, and the next plan or theme tries again.
+ * - the kinds of a load problem: the module of the block did not load. The block shows its fallback.
+ * - `mount`: the function of the module threw, or it gave no `update` or no `unmount`. The block shows its fallback, and
+ *   the next plan tries again.
+ * - `update`: the update threw. The runtime stops the component. Then the block is as after a problem of the mount.
  * - `module`: an update gave a plan with another module. Unmount the block and mount the new plan.
- * - `unmount`: the unmount threw. The runtime removed the block from the page.
+ * - `unmount`: the unmount threw. The runtime removed the component from the page.
+ *
+ * The table view of a fallback gives the same kinds. Its problem has the module of the table view.
  */
 export type BlockProblemKind = LoadProblemKind | "mount" | "update" | "module" | "unmount";
 
@@ -42,6 +48,11 @@ export interface MounterOptions {
   readonly onEvent: (block: string, event: string, payload: unknown) => void;
   /** This function gets each problem of a block, with its error record. The runtime writes nothing on the console. */
   readonly onProblem: (problem: BlockProblem) => void;
+  /**
+   * The table view for a block that fails. With no table view, such a block shows only the words of its fallback. A host
+   * takes it from the record of its catalog: `{ view: record.id, module: record.module, version: record.version }`.
+   */
+  readonly table?: TableView;
   /** The document of the page. The default is the global document. */
   readonly document?: Document;
 }
@@ -51,11 +62,14 @@ export interface BlockHandle {
   /** The host element of the block. It has the shadow root. */
   readonly element: HTMLElement;
   /**
-   * The end of the mount: true when the module drew the block. It is false after a problem, and after an unmount that
-   * came before the end of the load. The promise does not reject for a problem.
+   * The end of the mount: true when the module drew the block. It is false after a problem, when the block shows its
+   * fallback, and after an unmount that came before the end of the load. The promise does not reject for a problem.
    */
   readonly ready: Promise<boolean>;
-  /** This function draws a new plan of the same module. Before the end of the load, the plan replaces the first one. */
+  /**
+   * This function draws a new plan of the same module. Before the end of the load, the plan replaces the first one. In a
+   * block that failed, the plan mounts the component again. When the module did not load, it gives the fallback new data.
+   */
   update(plan: DrawPlan): void;
   /** This function stops the component and removes the host element. A second call does nothing. */
   unmount(): void;
@@ -75,9 +89,31 @@ export interface BlockMounter {
 /** This function tells if the result of a mount function has the two functions of the contract. */
 const isMounted = (value: unknown): value is Mounted => isRecord(value) && typeof value["update"] === "function" && typeof value["unmount"] === "function";
 
-const sameModule = (a: DrawPlan, b: DrawPlan): boolean => a.version === b.version && a.module.href === b.module.href && a.module.export === b.module.export;
+const sameModule = (a: ModuleRef, b: ModuleRef): boolean => a.version === b.version && a.module.href === b.module.href && a.module.export === b.module.export;
 
 const seconds = (start: number): number => (performance.now() - start) / 1000;
+
+/** The place of a component: the attribute of its host element, its context, and the table view for a failure. */
+interface PartPlace {
+  readonly attribute: string;
+  readonly from: Context;
+  readonly table?: TableView;
+}
+
+/** The handle of a component: a block, or the table view in a block that failed. */
+interface PartHandle extends Omit<BlockHandle, "update"> {
+  update(part: BlockPart): void;
+}
+
+/** One start of the mount function, with its span. */
+interface MountTry {
+  readonly span: Span;
+  readonly within: Context;
+  /** This function ends the span of a mount that the host cancelled. */
+  readonly cancel: () => void;
+  /** This function ends the span and records the duration. The kind is the problem of a mount that failed. */
+  readonly end: (kind?: BlockProblemKind) => void;
+}
 
 /** This function makes the mounter of one page. Make it after the start of the telemetry of the page. */
 export function blockMounter(options: MounterOptions): BlockMounter {
@@ -102,40 +138,57 @@ export function blockMounter(options: MounterOptions): BlockMounter {
     return sheet;
   };
 
-  const mount = (container: Element, first: DrawPlan): BlockHandle => {
-    const from = context.active();
+  const mountPart = (container: Element | ShadowRoot, first: BlockPart, place: PartPlace): PartHandle => {
     const { block } = first;
     const element = document.createElement("div");
-    element.setAttribute(BLOCK_ATTRIBUTE, block);
+    element.setAttribute(place.attribute, block);
     const root = element.attachShadow({ mode: "open" });
     root.adoptedStyleSheets = [themeSheet];
     container.append(element);
 
+    const isTable = place.attribute === FALLBACK_ATTRIBUTE;
+    const name = isTable ? `the table view of the block ${block}` : `the block ${block}`;
+    const inFallback: Attributes = isTable ? { [ATTR_BLOCK_FALLBACK]: true } : {};
+    const spanAttributes = { ...blockAttributes(first), ...inFallback };
+    const metricAttributes = { [ATTR_BLOCK_VIEW]: first.view, ...inFallback };
+
     let plan = first;
     let closed = false;
+    let state: "loading" | "drawing" | "drawn" | "failed" = "loading";
+    // The function of the module, after its load.
+    let run: Mount | undefined;
     let mounted: Mounted | undefined;
+    // The last start of the mount function. Its `emit` and its `addStyle` work only while the component lives.
+    let turn = { live: false };
+    let fallback: Fallback | undefined;
     // The plan and the theme of the last draw. The same two values need no new draw.
-    let drawn: { readonly plan: DrawPlan; readonly theme: Theme } | undefined;
+    let drawn: { readonly plan: BlockPart; readonly theme: Theme } | undefined;
 
     const problem = (kind: BlockProblemKind, words: string, record: ErrorRecord): void => onProblem({ kind, block, module: first.module, version: first.version, words, record });
-    const report = (kind: Exclude<BlockProblemKind, LoadProblemKind>, words: string, within: Context, cause?: unknown): void =>
-      problem(kind, words, reportBlockProblem(instruments, kind, new Error(words, cause === undefined ? {} : { cause }), first, within));
+    const recordOf = (kind: Exclude<BlockProblemKind, LoadProblemKind>, words: string, within: Context, cause?: unknown): ErrorRecord =>
+      reportBlockProblem(instruments, kind, new Error(words, cause === undefined ? {} : { cause }), first, within);
 
     const facts = (): ViewInput => {
       drawn = { plan, theme };
       return { props: plan.props, ...(plan.data === undefined ? {} : { data: plan.data }), theme };
     };
 
-    const addStyle: MountInput["addStyle"] = (css) => {
+    const addStyle = (css: string): void => {
       const sheet = styleOf(css);
       if (!root.adoptedStyleSheets.includes(sheet)) root.adoptedStyleSheets = [...root.adoptedStyleSheets, sheet];
+    };
+
+    const clear = (): void => {
+      root.replaceChildren();
+      root.adoptedStyleSheets = [themeSheet];
     };
 
     const stop = (made: Mounted): void => {
       try {
         made.unmount();
       } catch (error) {
-        report("unmount", `the unmount of the block ${block} failed`, context.active(), error);
+        const words = `the unmount of ${name} failed`;
+        problem("unmount", words, recordOf("unmount", words, context.active(), error));
       }
     };
 
@@ -143,13 +196,32 @@ export function blockMounter(options: MounterOptions): BlockMounter {
       closed = true;
       redraws.delete(redrawTheme);
       element.remove();
+      fallback?.remove();
+    };
+
+    /** This function stops the component, and it shows the fallback in the place of the component. */
+    const fail = (kind: BlockProblemKind, words: string, record: ErrorRecord, within: Context): void => {
+      const made = mounted;
+      mounted = undefined;
+      state = "drawing";
+      turn.live = false;
+      redraws.delete(redrawTheme);
+      if (made !== undefined) stop(made);
+      if (!closed) {
+        clear();
+        const { table } = place;
+        fallback ??= blockFallback({ document, root, addStyle, ...(table === undefined || sameModule(first, table) ? {} : { mountTable: (data) => mountTable(root, first, table, data, within) }) });
+        fallback.show(missingWords(first.view, words, record), plan.data);
+        state = "failed";
+      }
+      problem(kind, words, record);
     };
 
     const redraw = (reason: UpdateReason): void => {
       if (closed || mounted === undefined || (drawn?.plan === plan && drawn.theme === theme)) return;
       const made = mounted;
       const why = { [ATTR_UPDATE_REASON]: reason };
-      const span = instruments.tracer.startSpan(UPDATE_SPAN, { attributes: { ...blockAttributes(first), ...why } });
+      const span = instruments.tracer.startSpan(UPDATE_SPAN, { attributes: { ...spanAttributes, ...why } });
       // The context is a value here, because a page can have no context manager.
       const within = trace.setSpan(context.active(), span);
       const start = performance.now();
@@ -158,98 +230,150 @@ export function blockMounter(options: MounterOptions): BlockMounter {
         context.with(within, () => made.update(facts()));
       } catch (error) {
         failed = { [ATTR_ERROR_TYPE]: "update" };
-        report("update", `the update of the block ${block} failed`, within, error);
+        const words = `the update of ${name} failed`;
+        const record = recordOf("update", words, within, error);
+        // An event of the update can make the host unmount the block, or give it a plan that failed already.
+        if (mounted === made) fail("update", words, record, within);
+        else problem("update", words, record);
       } finally {
-        instruments.updateDuration.record(seconds(start), { [ATTR_BLOCK_VIEW]: first.view, ...why, ...failed }, within);
+        instruments.updateDuration.record(seconds(start), { ...metricAttributes, ...why, ...failed }, within);
         span.setAttributes(failed);
         span.end();
       }
     };
     const redrawTheme = (): void => redraw("theme");
 
-    /** This function starts the mount function of the module, and it tells how the mount ended. */
-    const draw = (run: Mount, within: Context): "drawn" | "failed" | "cancelled" => {
-      const emit: MountInput["emit"] = (event, payload) => {
-        if (!closed) onEvent(block, event, payload);
+    /** This function starts the span of one mount. */
+    const beginMount = (from: Context): MountTry => {
+      const span = instruments.tracer.startSpan(MOUNT_SPAN, { attributes: spanAttributes }, from);
+      const within = trace.setSpan(from, span);
+      const began = performance.now();
+      return {
+        span,
+        within,
+        cancel() {
+          span.setAttribute(ATTR_MOUNT_CANCELLED, true);
+          span.end();
+        },
+        end(kind) {
+          const failed: Attributes = kind === undefined ? {} : { [ATTR_ERROR_TYPE]: kind };
+          instruments.mountDuration.record(seconds(began), { ...metricAttributes, ...failed }, within);
+          span.setAttributes(failed);
+          span.end();
+        },
       };
-      const fail = (words: string, cause?: unknown): "failed" => {
-        close();
-        report("mount", words, within, cause);
-        return "failed";
+    };
+
+    /** This function starts the mount function of the module in the empty root. */
+    const draw = (start: Mount, { within, cancel, end }: MountTry): void => {
+      state = "drawing";
+      fallback?.hide();
+      clear();
+      const now = { live: true };
+      turn = now;
+      const input = {
+        emit: (event: string, payload?: unknown): void => {
+          if (!closed && now.live) onEvent(block, event, payload);
+        },
+        addStyle: (css: string): void => {
+          if (now.live) addStyle(css);
+        },
+      };
+      const failMount = (words: string, cause?: unknown): void => {
+        fail("mount", words, recordOf("mount", words, within, cause), within);
+        end("mount");
       };
       let made: unknown;
       try {
-        made = context.with(within, () => run(root, { ...facts(), emit, addStyle }));
+        made = context.with(within, () => start(root, { ...facts(), ...input }));
       } catch (error) {
-        return fail(`the mount of the block ${block} failed`, error);
+        failMount(`the mount of ${name} failed`, error);
+        return;
       }
-      if (!isMounted(made)) return fail(`the mount of the block ${block} gave no update function or no unmount function`);
+      if (!isMounted(made)) {
+        failMount(`the mount of ${name} gave no update function or no unmount function`);
+        return;
+      }
       // An event of the mount can make the host unmount the block before the mount function returns.
       if (closed) {
         stop(made);
-        return "cancelled";
+        cancel();
+        return;
       }
       mounted = made;
+      state = "drawn";
       redraws.add(redrawTheme);
-      return "drawn";
+      fallback?.remove();
+      fallback = undefined;
+      end();
+      // An event of the mount can make the host set a new plan or a new theme before the mount function returns.
+      redraw(drawn?.plan === plan ? "theme" : "plan");
     };
 
-    const start = async (span: Span): Promise<boolean> => {
-      const within = trace.setSpan(from, span);
-      const began = performance.now();
-      const cancelled = (): boolean => {
-        span.setAttribute(ATTR_MOUNT_CANCELLED, true);
-        span.end();
+    const start = async (): Promise<boolean> => {
+      const loading = beginMount(place.from);
+      const got = await context.with(loading.within, () => loader.load(first));
+      if (closed) {
+        loading.cancel();
         return false;
-      };
-      const end = (kind?: BlockProblemKind): void => {
-        const failed: Attributes = kind === undefined ? {} : { [ATTR_ERROR_TYPE]: kind };
-        instruments.mountDuration.record(seconds(began), { [ATTR_BLOCK_VIEW]: first.view, ...failed }, within);
-        span.setAttributes(failed);
-        span.end();
-      };
-      const got = await context.with(within, () => loader.load(first));
-      if (closed) return cancelled();
+      }
       if (got.tag === "err") {
         // The loader made the error record. The span of the mount gets the state only, so one problem has one record.
         const { kind, words, record } = got.error;
-        span.setStatus({ code: SpanStatusCode.ERROR, message: words });
-        end(kind);
-        close();
-        problem(kind, words, record);
-        return false;
+        loading.span.setStatus({ code: SpanStatusCode.ERROR, message: words });
+        loading.end(kind);
+        fail(kind, words, record, loading.within);
+      } else {
+        run = got.value.mount as Mount;
+        draw(run, loading);
       }
-      const drew = draw(got.value.mount as Mount, within);
-      if (drew === "cancelled") return cancelled();
-      end(drew === "failed" ? "mount" : undefined);
-      // An event of the mount can make the host set a new plan or a new theme before the mount function returns.
-      redraw(drawn?.plan === plan ? "theme" : "plan");
-      return drew === "drawn";
+      const drew = state === "drawn";
+      await fallback?.ready;
+      return drew;
     };
 
-    const ready = start(instruments.tracer.startSpan(MOUNT_SPAN, { attributes: blockAttributes(first) }, from));
+    const ready = start();
     return {
       element,
       ready,
       update(next) {
         if (closed) return;
         if (!sameModule(first, next)) {
-          report("module", `the new plan of the block ${block} has another module: unmount the block and mount the plan`, context.active());
+          const words = `the new plan of the block ${block} has another module: unmount the block and mount the plan`;
+          problem("module", words, recordOf("module", words, context.active()));
           return;
         }
         plan = next;
-        redraw("plan");
+        if (state === "drawn") redraw("plan");
+        else if (state === "failed" && run === undefined) fallback?.update(plan.data);
+        else if (state === "failed" && run !== undefined && drawn?.plan !== plan) draw(run, beginMount(context.active()));
       },
       unmount() {
         if (closed) return;
+        const made = mounted;
+        mounted = undefined;
         close();
-        if (mounted !== undefined) stop(mounted);
+        if (made !== undefined) stop(made);
+      },
+    };
+  };
+
+  const mountTable = (root: ShadowRoot, { block }: BlockPart, table: TableView, data: unknown, from: Context): TableHandle => {
+    const partOf = (rows: unknown): BlockPart => ({ block, view: table.view, module: table.module, version: table.version, props: table.props ?? {}, data: rows });
+    const handle = mountPart(root, partOf(data), { attribute: FALLBACK_ATTRIBUTE, from });
+    let last = data;
+    return {
+      ...handle,
+      update(next) {
+        if (next === last) return;
+        last = next;
+        handle.update(partOf(next));
       },
     };
   };
 
   return {
-    mount,
+    mount: (container, plan) => mountPart(container, plan, { attribute: BLOCK_ATTRIBUTE, from: context.active(), ...(options.table === undefined ? {} : { table: options.table }) }),
     setTheme(next) {
       if (sameTheme(theme, next)) return;
       theme = next;

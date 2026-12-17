@@ -246,11 +246,14 @@ describe("the problems of a block", () => {
     throw new TypeError("the module has a defect");
   };
 
-  it("gives the problem of the loader, and removes the host element", async () => {
+  /** The nodes of the root of each block. */
+  const drawn = (document: FakeDocument) => document.body.children.map((c) => c.shadowRoot?.children.map((n) => [n.attributes.get("part"), n.textContent]));
+
+  it("gives the problem of the loader, and names the missing part in the block", async () => {
     const { document, mount, problems } = page({ load: () => Promise.reject(new Error("no network")) });
     expect(await mount(plan("b")).ready).toBe(false);
     expect(only(problems)).toMatchObject({ kind: "import", block: "b", version: "1.0.0", record: { causes: [{}, { message: "no network" }] } });
-    expect(document.body.children).toEqual([]);
+    expect(drawn(document)).toEqual([[["missing", "The part gauge.level is missing: the module /shared/gauge.js, version 1.0.0, did not load (no network)."]]]);
   });
 
   it.each<[string, Mount]>([
@@ -259,35 +262,41 @@ describe("the problems of a block", () => {
     ["gives no unmount", (() => ({ update: () => undefined })) as unknown as Mount],
     ["gives no update", (() => ({ unmount: () => undefined })) as unknown as Mount],
     ["is an async function", (() => Promise.resolve({ update: () => undefined, unmount: () => undefined })) as unknown as Mount],
-  ])("gives a problem for a mount function that %s, and leaves no node", async (_, component) => {
+  ])("gives a problem for a mount function that %s, and names the missing part in the block", async (_, component) => {
     const { document, mounter, mount, problems } = page({ component });
     const block = mount(plan("b"));
     expect(await block.ready).toBe(false);
     expect(only(problems)).toMatchObject({ kind: "mount", block: "b" });
-    expect(document.body.children).toEqual([]);
-    block.update(plan("b", { max: 2 }));
+    expect(drawn(document)).toEqual([[["missing", expect.stringMatching(/^The part gauge\.level is missing: the mount of the block b /u)]]]);
     mounter.setTheme(DARK);
     block.unmount();
+    expect(document.body.children).toEqual([]);
+    block.update(plan("b", { max: 2 }));
     expect(problems).toHaveLength(1);
   });
 
-  it("keeps a block whose update threw, updates the other blocks, and tries the next plan", async () => {
-    let calls = 0;
-    const component: Mount = () => ({
-      update: ({ props }) => {
-        calls += 1;
-        if ((props as { readonly bad?: boolean }).bad === true) THROWS();
-      },
-      unmount: () => undefined,
-    });
+  it("stops a block whose update threw, updates the other blocks, and mounts the next plan", async () => {
+    const calls = { mounts: 0, updates: 0, unmounts: 0 };
+    const component: Mount = () => {
+      calls.mounts += 1;
+      return {
+        update: ({ props }) => {
+          calls.updates += 1;
+          if ((props as { readonly bad?: boolean }).bad === true) THROWS();
+        },
+        unmount: () => void (calls.unmounts += 1),
+      };
+    };
     const { document, mounter, mount, problems } = page({ component });
     const blocks = [mount(plan("a", { bad: true })), mount(plan("b"))];
     await Promise.all(blocks.map((b) => b.ready));
     mounter.setTheme(DARK);
-    expect(calls).toBe(2);
+    expect(calls).toEqual({ mounts: 2, updates: 2, unmounts: 1 });
     expect(only(problems)).toMatchObject({ kind: "update", block: "a", record: { causes: [{}, { name: "TypeError" }] } });
+    expect(drawn(document)).toEqual([[["missing", "The part gauge.level is missing: the update of the block a failed (the module has a defect)."]], []]);
     blocks[0]?.update(plan("a", {}));
-    expect(calls).toBe(3);
+    expect(calls).toEqual({ mounts: 3, updates: 2, unmounts: 1 });
+    expect(drawn(document)).toEqual([[], []]);
     expect(problems).toHaveLength(1);
     expect(document.body.children).toHaveLength(2);
   });
