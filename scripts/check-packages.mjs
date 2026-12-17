@@ -47,6 +47,7 @@ import { ViewerSession } from "@mark1russell7/render-viewer";
 import { closedPool, openPool, pushGroup, levelItems, parseSettings } from "@mark1russell7/render-context-pool";
 import { focusAfter } from "@mark1russell7/render-context-pool/dom";
 import { emptyValue, readPage, writeProblems } from "@mark1russell7/render-page";
+import { moduleLoader, preloadLinks } from "@mark1russell7/render-page/runtime";
 
 const store = nodeStore({ ops: standardOps });
 addNode(store, lit(2), "w");
@@ -86,6 +87,13 @@ if (readPage(page).tag !== "ok") throw new Error("the page check failed");
 const guest = { ...page, value: { ...emptyValue(), blocks: { b: { view: "x" } }, layout: { block: "b" }, actions: [{ id: "a", label: "A", on: { block: "b", event: "click" }, command: { call: { type: "pages.save", value: {} } } }] } };
 const facts = { catalog: [], procedures: (name) => (name === "pages.save" ? { effect: "write", page: true } : undefined) };
 if (!writeProblems(guest, facts).some((p) => p.pointer === "/value/actions/0/command/call/type")) throw new Error("the read rule of the page failed");
+const draw = { kind: "draw", block: "b", slot: [], view: "x", major: 1, version: "1.0.0", module: { href: "/shared/x.js", export: "mount" }, props: {} };
+if (preloadLinks([draw, draw]).map((l) => l.href).join() !== "/shared/x.js?v=1.0.0") throw new Error("the preload links of the page failed");
+const loaded = await moduleLoader({ load: async () => ({ mount: () => 1 }) }).load(draw);
+if (loaded.tag !== "ok" || loaded.value.mount() !== 1) throw new Error("the loader of the page failed");
+// The import of the platform: the address has no file, so the result is a typed problem
+const absent = await moduleLoader({ base: "file:///no-such-folder" }).load(draw);
+if (absent.tag !== "err" || absent.error.kind !== "import") throw new Error("a module that does not exist gave no problem");
 console.info("package check: the tarballs install, import and run");
 `,
   );
@@ -111,6 +119,7 @@ import { App, ViewerSession, type SavedSession } from "@mark1russell7/render-vie
 import { faceView, type ContextAction, type PoolState } from "@mark1russell7/render-context-pool";
 import type { MountOptions } from "@mark1russell7/render-context-pool/dom";
 import { pageAlgebra, type PageChange, type StoredPage } from "@mark1russell7/render-page";
+import type { LoadProblem, ModuleLoader } from "@mark1russell7/render-page/runtime";
 
 const ops: Ops = { ...standardOps, double: (x: number) => x * 2 };
 const store: NodeStore = nodeStore({ ops });
@@ -121,7 +130,7 @@ const x: Optional<unknown> = readValue(store, "x");
 const saved: SavedSession = new ViewerSession().save();
 const actions: readonly ContextAction[] = [{ id: "copy", label: "Copy" }];
 const pool: PoolState<string> = { open: true, target: "n", path: [] };
-export const all: readonly unknown[] = [x, saved, ref("x"), App, null as Biblo | null, null as SeatRegistry | null, faceView(actions, pool), null as MountOptions | null, pageAlgebra, null as StoredPage | null, [{ op: "title.set", title: "T" }] satisfies PageChange[]];
+export const all: readonly unknown[] = [x, saved, ref("x"), App, null as Biblo | null, null as SeatRegistry | null, faceView(actions, pool), null as MountOptions | null, pageAlgebra, null as StoredPage | null, null as ModuleLoader | null, null as LoadProblem | null, [{ op: "title.set", title: "T" }] satisfies PageChange[]];
 `,
   );
   run("pnpm", ["exec", "tsc", "-p", join(app, "tsconfig.json")], root);

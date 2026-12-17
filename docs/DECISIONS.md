@@ -267,3 +267,16 @@ The releases `0.5.0` to `0.6.3` of the kernel did not change render. Render has 
 - A newer format comes through `FormatMigration`: the package that reads `page/2` adds the step from `page/1`.
 
 **Why:** A page is data that a person or an agent writes, and other persons open it. Thus a page must not start a write as its reader. The rule fails closed, so a new procedure is refused until its host flags it. The store keys are outside the value, so no change of a page can move it to another workspace. One version model for each document type is in coeval, so the rules of a conflict and of a proposal have one set of tests.
+
+## AD-48: The loader of a draw plan
+
+**Question:** How does a page load the modules of its blocks? **Decision:** A draw plan names the module, its version, the props and the slot. The entry `/runtime` of `@mark1russell7/render-page` has a loader and the preload links. A page has one loader, and the loader imports each module and version one time.
+
+- The root entry stays free of I/O. Only `/runtime` imports modules and sends telemetry.
+- The loader and the preload links use one address function. Thus a preload link always has the address of its import.
+- The version goes into the address. A host that serves only one version gives its own address function, and it refuses each other version.
+- A plan can come from a server as JSON, and an import runs code. Thus the loader checks again that the path is under `/shared/`.
+- A problem is a value with a kind and an error record. The promise of a load does not reject for an import that fails.
+- Only the span of a failed import is marked as failed. A module with no correct export does not mark the span of the page.
+
+**Why:** Two blocks of one component must not load its module two times. A bad version must not stop the other blocks of a page. The version `1.0.0` of the package waits until an app uses the runtime.

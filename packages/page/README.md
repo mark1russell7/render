@@ -4,7 +4,7 @@
 
 A page document of the format `page/1`. A page has blocks, a layout, bindings, actions and state fields. Each block names a component of the catalog of [`@mark1russell7/splay`](https://www.npmjs.com/package/@mark1russell7/splay) by its id. Each action is a leaf action of the context pool, with the event of a block that starts it and one command.
 
-The package has these parts: the form of a page and its check, the typed changes and their change algebra, and the rule of actions. It also has the format path and the draw plan. It does no I/O. A host keeps the store, the procedures and the runtime that draws the plan.
+The package has these parts: the form of a page and its check, the typed changes and their change algebra, and the rule of actions. It also has the format path and the draw plan. The root entry does no I/O. The entry `/runtime` loads the modules of a draw plan in the browser. A host keeps the store and the procedures.
 
 ```sh
 npm i @mark1russell7/render-page
@@ -118,9 +118,29 @@ planPage(page.value, { catalog, state, bound, calls });
 
 The plan gives one item for each block, in the order of the layout:
 
-- `draw`: the module and the props of the component, the data, and the marks `reading`, `cut` (the rows shown of the total) and `call` (busy or failed).
+- `draw`: the module, its version and the props of the component, the data, and the marks `reading`, `cut` (the rows shown of the total) and `call` (busy or failed).
 - `missing`: a view that the catalog lacks, with the table of the data as the fallback, or a binding that failed.
 - `hidden`: the condition of the block hides it.
+
+Each item has its `slot`: the place of the block in the layout, as a list of indexes from the root. The `version` is the SemVer of the component record. For a module that the catalog keeps for an older major, it is that major.
+
+## The loader
+
+```ts
+import { addPreloadLinks, moduleLoader, preloadLinks } from "@mark1russell7/render-page/runtime";
+
+const host = { base: "" }; // the options of the module addresses
+addPreloadLinks(document, preloadLinks(plans, host));
+const loader = moduleLoader(host); // one loader for one page
+const got = await loader.load(plan); // ok: { url, mount }, err: a LoadProblem
+```
+
+The loader imports each module and version one time, also when many blocks use it at the same time. `preloadLinks` gives one `modulepreload` link for each of these imports. A server can put the same links in the head of the page.
+
+- **Address.** The default address is `<base><href>?v=<version>`. The loader refuses a path outside `/shared/`, because an import runs code.
+- **A version that does not exist.** The host answers its address with an error, and the loader gives a problem. A static host can ignore the query. Such a host gives `address(module, version)`, and that function gives `undefined` for a version that the host does not serve.
+- **Problems.** `load` gives a problem as a value: `address`, `version`, `import` or `export`. Each problem has its words and an error record of [`@mark1russell7/otel-ts`](https://www.npmjs.com/package/@mark1russell7/otel-ts). The loader keeps a problem, so a new try needs a new loader.
+- **Telemetry.** Each import has the span `page.module.load` and the metric `page.module.load.duration`. Each problem adds to `page.module.problems` and gives one log record with the trace link. With no SDK in the page, these signals go nowhere. The loader writes nothing on the console.
 
 ## More
 

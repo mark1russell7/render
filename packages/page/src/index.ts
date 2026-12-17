@@ -1,6 +1,6 @@
 // @mark1russell7/render-page: the page document page/1. A page is a stored coeval envelope with blocks, a layout,
 // bindings, actions and state fields. The package has the form, its check, its typed changes and their change algebra,
-// the read rule of actions and the draw plan. It does no I/O.
+// the read rule of actions and the draw plan. It does no I/O. The entry `/runtime` loads the modules of a draw plan.
 
 export {
   PAGE_FORMAT,
