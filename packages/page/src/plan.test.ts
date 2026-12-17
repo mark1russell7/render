@@ -3,6 +3,7 @@ import type { BindError, Bound } from "@mark1russell7/splay/bind";
 import { shapeById } from "@mark1russell7/splay/shapes";
 import { describe, expect, it } from "vitest";
 import { CATALOG, copyJson, sampleValue } from "../test/fixtures.ts";
+import { nodeAt } from "./changes.ts";
 import type { PageValue } from "./format.ts";
 import { cutOf, initialState, layoutOrder, linkState, planBlock, planPage, readLinkState, shows } from "./plan.ts";
 
@@ -28,12 +29,41 @@ describe("the draw plan", () => {
       block: "picker",
       view: "table.rows",
       major: 1,
+      version: "1.0.0",
+      slot: [0, 0],
       module: { href: "/shared/table.js", export: "mountTable" },
       props: {},
       data: { rows: [{ id: "api" }, { id: "web" }] },
       title: "Services",
       note: "Pick one.",
     });
+  });
+
+  it("names the version of the module: the version of the record, or the major of a kept older module", () => {
+    const value = copyJson(sampleValue()) as unknown as { blocks: Record<string, Record<string, unknown>> };
+    value.blocks["latency"] = { view: "chart.time-series" };
+    value.blocks["picker"] = { view: "chart.time-series", major: 1 };
+    const plans = planPage(value as unknown as PageValue, { catalog: CATALOG });
+    expect(plans[1]).toMatchObject({ kind: "draw", block: "latency", major: 2, version: "2.0.0", module: { href: "/shared/chart.js" } });
+    expect(plans[0]).toMatchObject({ kind: "draw", block: "picker", major: 1, version: "1", module: { href: "/shared/chart-1.js" } });
+  });
+
+  it("names the version of the record for a block that a migration moves to it", () => {
+    const value = copyJson(sampleValue()) as unknown as { blocks: Record<string, Record<string, unknown>> };
+    value.blocks["picker"] = { view: "chart.time-series", major: 1, props: { label: "ms" } };
+    const catalog = CATALOG.map((r) => {
+      if (r.id !== "chart.time-series") return r;
+      const { majors: _kept, ...record } = r;
+      return { ...record, migrations: [{ from: 1, steps: [{ op: "move" as const, from: "/label", path: "/yLabel" }] }] };
+    });
+    expect(planBlock(value as unknown as PageValue, "picker", { catalog })).toMatchObject({ version: "2.0.0", module: { href: "/shared/chart.js" }, props: { yLabel: "ms" } });
+  });
+
+  it("gives each plan the slot of its block in the layout, also for a hidden block", () => {
+    const value = sampleValue();
+    const plans = planPage(value, { catalog: CATALOG });
+    expect(plans.map((p) => p.slot)).toEqual([[0, 0], [0, 1], [1, 0], [1, 1, 0]]);
+    for (const plan of plans) expect(nodeAt(value.layout, plan.slot)).toEqual({ block: plan.block });
   });
 
   it("marks a block whose binding has no result yet as reading", () => {
@@ -59,7 +89,7 @@ describe("the draw plan", () => {
 
   it("marks a block whose binding failed as missing, with no fallback", () => {
     const plan = planBlock(sampleValue(), "errors", { catalog: CATALOG, bound: { errors: err(FAILED) } });
-    expect(plan).toEqual({ kind: "missing", block: "errors", missing: "the binding errors gave no data (source: expected rows, found a time-out)", fallback: "none" });
+    expect(plan).toEqual({ kind: "missing", block: "errors", slot: [1, 0], missing: "the binding errors gave no data (source: expected rows, found a time-out)", fallback: "none" });
   });
 
   it("marks a view that the catalog lacks as missing, with the table of the data as the fallback", () => {
@@ -67,7 +97,7 @@ describe("the draw plan", () => {
     value.blocks["picker"] = { view: "map.places", rows: { rows: [{ id: "api" }] }, title: "Places" };
     value.blocks["note"] = { view: "text.card", props: {} };
     const plan = planPage(value as unknown as PageValue, { catalog: CATALOG, bound: { errors: ok(bound("table", { rows: [{ id: 1 }] })) } });
-    expect(plan[0]).toEqual({ kind: "missing", block: "picker", missing: "the view map.places: expected the id of a component of the catalog, found map.places", fallback: "table", data: { rows: [{ id: "api" }] }, title: "Places" });
+    expect(plan[0]).toEqual({ kind: "missing", block: "picker", slot: [0, 0], missing: "the view map.places: expected the id of a component of the catalog, found map.places", fallback: "table", data: { rows: [{ id: "api" }] }, title: "Places" });
     expect(plan[3]).toMatchObject({ kind: "missing", block: "note", fallback: "none" });
   });
 
