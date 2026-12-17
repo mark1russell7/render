@@ -15,7 +15,7 @@
     "typecheck": "tsc -p tsconfig.repo.json && pnpm -r run typecheck",
     "test": "pnpm -r run test",
     "test:coverage": "vitest run --coverage",
-    "test:e2e": "pnpm --filter @mark1russell7/render-viewer run test:e2e",
+    "test:e2e": "pnpm --filter @mark1russell7/render-viewer run test:e2e && pnpm --filter @mark1russell7/render-page run test:e2e",
     "bench": "pnpm --filter @mark1russell7/render-splay run bench",
     "lint": "oxlint",
     "lint:ste": "ste-lint",
