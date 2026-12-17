@@ -290,7 +290,22 @@ The releases `0.5.0` to `0.6.3` of the kernel did not change render. Render has 
 - All the roots of a page share one style sheet for the theme. A theme change is one write of that sheet and one update of each block.
 - The style of a module goes in with `addStyle`, as a constructed style sheet. A link element loads later, so its block has a frame with no style.
 - An update has all the facts, not a difference. Thus a component has one draw path for props, data and theme.
-- A problem has a kind and an error record, as in AD-48. The mounter draws no fallback: the page decides what a reader sees.
+- A problem has a kind and an error record, as in AD-48. AD-50 adds the fallback of a block that fails.
 - The mount has no procedure. Its input is a DOM node and its output is a handle with functions, and JSON holds none of them.
 
 **Why:** A new mount at a theme change loses the state of a component, for example the text in a box. A shadow root keeps the style of the page and of each component apart.
+
+## AD-50: The fallback of a block that fails
+
+**Question:** What does a reader see when the component of a block fails? **Decision:** The block shows a fallback in its root: words that name the missing part with the reason, and the table view of the data. The error goes to `onProblem` as one error record, and nothing goes on the console.
+
+- A failure is a module that does not load, a mount that throws or an update that throws. The other blocks of the page continue.
+- The table view is a component of the catalog, and the host gives it in the option `table`. It mounts by the contract of AD-49, with the loader, the theme and the telemetry of each other component. Thus the runtime has no table of its own.
+- A component whose update threw can be in a bad state. The runtime stops it and removes its nodes, and the next plan mounts it again.
+- A theme change does not mount a failed component again. It updates only the table view.
+- The loader keeps a module that did not load (AD-48). Thus a new plan of that block gives only new data to the table view.
+- A table view that fails gives a second fallback with words only, and a second problem. No fallback has an empty space.
+- The reason comes from the error record, after its redaction of secrets.
+- The span of the mount of the table view is a child of the span that failed, with the attribute `page.block.fallback`.
+
+**Why:** A block that goes from a page gives its reader no sign that data is absent. The data of the block is there when only its component fails, so the reader gets the data. This decision replaces the rule of the first version of AD-49, which removed the block.

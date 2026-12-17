@@ -109,6 +109,7 @@ const mounter = blockMounter({
   theme: theme(),
   onEvent: (block, event, payload) => startActions(block, event, payload),
   onProblem: (problem) => showProblem(problem),
+  table: { view: table.id, module: table.module, version: table.version }, // the record of the table view in your catalog
 });
 
 const change = () => mounter.setTheme(theme());
@@ -134,13 +135,26 @@ block.unmount();
 
 | Kind | Cause | The block after it |
 | --- | --- | --- |
-| `address`, `version`, `import`, `export` | The module did not load | Removed |
-| `mount` | The function threw, or it gave no `update` or no `unmount` | Removed |
-| `update` | The update threw | Stays, and the next change tries again |
+| `address`, `version`, `import`, `export` | The module did not load | Shows its fallback |
+| `mount` | The function threw, or it gave no `update` or no `unmount` | Shows its fallback, and the next plan mounts the component again |
+| `update` | The update threw | The same as for `mount`. The runtime stops the component first |
 | `module` | The new plan has another module | Stays with its old plan |
 | `unmount` | The unmount threw | Removed |
 
-The runtime draws no fallback for a removed block.
+## The fallback
+
+A block that fails does not leave an empty space. It shows these two parts in its root:
+
+- **The words.** They name the missing part with the reason, for example: "The part chart.line is missing: the module /shared/chart.js, version 1.0.0, did not load". A page sets their style with `::part(missing)`.
+- **The table view.** It is the component of the option `table`, and it mounts by this contract. It gets the data of the block as it is, so it must take the data of each shape. With no data or no option `table`, the block shows only the words.
+
+The fallback follows the page:
+
+- A theme change updates the table view. It does not mount the failed component again.
+- The next plan mounts a component that threw again. When that mount is good, the fallback goes. When it fails, the table view stays and shows the new data.
+- The loader keeps a module that did not load. Then the next plan gives only new data to the table view.
+- A table view that fails gives a problem of its own. The block then shows the words for both parts.
+- `ready` ends with false after the mount of the table view.
 
 ## Telemetry
 
@@ -153,4 +167,4 @@ The runtime sends its signals to the OpenTelemetry providers of the page. With n
 | Count of problems | `page.block.problems` |
 | Log records | One error record for each problem, with the trace link |
 
-The span of the module load is a child of the span of the mount. An update has the attribute `page.block.update.reason`: `plan` or `theme`.
+The span of the module load is a child of the span of the mount. The span of the mount of a table view in a fallback is a child of the span that failed. It has the attribute `page.block.fallback`, and its metrics have the same attribute. An update has the attribute `page.block.update.reason`: `plan` or `theme`.
