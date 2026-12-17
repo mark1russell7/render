@@ -27,7 +27,7 @@ export const ATTR_MODULE_VERSION = "page.module.version";
 export const ATTR_MODULE_EXPORT = "page.module.export";
 
 /** The bounds of the histogram of durations, in seconds: the bounds of the HTTP metrics of the conventions. */
-const DURATION_BOUNDS = [0.005, 0.01, 0.025, 0.05, 0.075, 0.1, 0.25, 0.5, 0.75, 1, 2.5, 5, 7.5, 10];
+export const DURATION_BOUNDS: number[] = [0.005, 0.01, 0.025, 0.05, 0.075, 0.1, 0.25, 0.5, 0.75, 1, 2.5, 5, 7.5, 10];
 
 /** The instruments of one loader. */
 export interface LoadInstruments {

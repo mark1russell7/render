@@ -1,0 +1,156 @@
+---
+title: The mount contract
+description: How a component of a page mounts, loads its style and gets the theme.
+---
+
+A page draws each block with a component. The component is an ES module, and the module exports one function of the type `Mount`. The entry `/runtime` of `@mark1russell7/render-page` starts that function. The contract names no framework, so a module can use each one or none.
+
+## The types
+
+```ts
+type Mount<Props, Data> = (root: ShadowRoot, input: MountInput<Props, Data>) => Mounted<Props, Data>;
+
+interface ViewInput<Props, Data> {
+  readonly props: Props;
+  readonly data?: Data;
+  readonly theme: Theme;
+}
+
+interface MountInput<Props, Data> extends ViewInput<Props, Data> {
+  readonly emit: (event: string, payload?: unknown) => void;
+  readonly addStyle: (css: string) => void;
+}
+
+interface Mounted<Props, Data> {
+  update(input: ViewInput<Props, Data>): void;
+  unmount(): void;
+}
+
+interface Theme {
+  readonly scheme: "light" | "dark";
+  readonly tokens: ThemeTokens;
+}
+```
+
+## Who does what
+
+| Part | The runtime | The module |
+| --- | --- | --- |
+| The root | Makes one host element with one open shadow root for each block | Adds nodes only to that root |
+| The style | Gives the style of `addStyle` to the root | Gives one constant text of CSS |
+| The theme | Puts the tokens on the root, and starts `update` one time for each change | Uses the tokens, and keeps its nodes |
+| The end | Starts `unmount`, and removes the host element with all its nodes | Stops its timers, its observers and its listeners outside the root |
+
+## A component
+
+```ts
+import type { Mount } from "@mark1russell7/render-page/runtime";
+
+export const mountLevel: Mount<{ level: number }> = (root, input) => {
+  input.addStyle("output { color: var(--ink); font-family: var(--font-mono); }");
+  const output = document.createElement("output");
+  output.textContent = String(input.props.level);
+  output.addEventListener("click", () => input.emit("pick", { level: output.textContent }));
+  root.append(output);
+  return {
+    update(next) {
+      output.textContent = String(next.props.level);
+    },
+    unmount() {},
+  };
+};
+```
+
+- The function draws at once. It is not an async function, and it gives `update` and `unmount`.
+- Each update has all the facts: the props, the data and the theme. An update keeps the component and its state.
+- The field `data` is absent for a block with no data.
+- `emit` sends an event of the component record to the page. After the unmount, it does nothing.
+
+## The style
+
+The style of the page does not go into a shadow root, and the style of a component does not go out of it. `addStyle` adds the style before the first draw, so a block has no frame with no style. The blocks of a page share one style sheet for each text.
+
+- Give `addStyle` a constant text. For a value that changes, set a custom property on an element.
+- The text cannot have an `@import` rule. The browser ignores it.
+- A relative `url()` starts at the address of the page, not at the address of the module.
+
+## The theme
+
+Each theme has the same 16 tokens. They are the constant `THEME_TOKENS`.
+
+| Use | Tokens |
+| --- | --- |
+| Surfaces | `--bg`, `--panel`, `--soft`, `--line` |
+| Text | `--ink`, `--muted`, `--faint` |
+| Accent | `--accent`, `--accent-soft`, `--on-accent` |
+| Series of a chart | `--series-1`, `--series-2`, `--series-3`, `--series-4` |
+| Fonts | `--font-body`, `--font-mono` |
+
+Each root has the tokens as custom properties, so a style uses `var(--ink)`. The browser changes these colors with no code of the module. A module that draws on a canvas reads `input.theme.tokens` and draws again in `update`.
+
+## A host
+
+A page has one loader and one mounter. The host reads the theme from its own token file, and it gives each change to the mounter.
+
+```ts
+import { blockMounter, moduleLoader, readTheme } from "@mark1russell7/render-page/runtime";
+
+// The token file of the page must load first
+if (document.readyState !== "complete") await new Promise((done) => addEventListener("load", done, { once: true }));
+
+const theme = () => {
+  const read = readTheme(document.documentElement);
+  if (read.tag === "err") throw new Error(`the page has no ${read.error.join(", ")}`);
+  return read.value;
+};
+
+const mounter = blockMounter({
+  loader: moduleLoader(),
+  theme: theme(),
+  onEvent: (block, event, payload) => startActions(block, event, payload),
+  onProblem: (problem) => showProblem(problem),
+});
+
+const change = () => mounter.setTheme(theme());
+new MutationObserver(change).observe(document.documentElement, { attributeFilter: ["data-theme"] });
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", change);
+
+const block = mounter.mount(container, plan); // a draw plan of planPage
+await block.ready; // true when the module drew the block
+block.update(nextPlan);
+block.unmount();
+```
+
+- `setTheme` gives each block one update, and it mounts no block again. A theme with the same values does nothing.
+- Read the theme after the style sheets of the page load. A module script can start before that, for example in WebKit.
+- A site whose token file has other names gives the map: `readTheme(element, { from: { "--ink": "--color-text" } })`.
+- `readTheme` gives the names that the page does not have as an error.
+- A host can unmount a block before the end of its load. Then the module does not mount.
+- `update` takes a plan of the same module. For another module, unmount the block and mount the new plan.
+
+## Problems
+
+`onProblem` gets each problem of a block as data, with its words and its error record. One block that fails does not stop the others.
+
+| Kind | Cause | The block after it |
+| --- | --- | --- |
+| `address`, `version`, `import`, `export` | The module did not load | Removed |
+| `mount` | The function threw, or it gave no `update` or no `unmount` | Removed |
+| `update` | The update threw | Stays, and the next change tries again |
+| `module` | The new plan has another module | Stays with its old plan |
+| `unmount` | The unmount threw | Removed |
+
+The runtime draws no fallback for a removed block.
+
+## Telemetry
+
+The runtime sends its signals to the OpenTelemetry providers of the page. With no provider, they go nowhere. The runtime writes nothing on the console.
+
+| Signal | Name |
+| --- | --- |
+| Spans | `page.block.mount`, `page.block.update` |
+| Durations in seconds | `page.block.mount.duration`, `page.block.update.duration` |
+| Count of problems | `page.block.problems` |
+| Log records | One error record for each problem, with the trace link |
+
+The span of the module load is a child of the span of the mount. An update has the attribute `page.block.update.reason`: `plan` or `theme`.

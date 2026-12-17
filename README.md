@@ -60,7 +60,7 @@ Each package is ESM, has TypeScript declarations, and works in Node.js 22.12 or 
 | [`@mark1russell7/render-splay`](./packages/splay) | Hydrate, splay and dehydrate, the level of detail, the standard classes and the standard ops |
 | [`@mark1russell7/render-seat`](./packages/seat) | Reactive path subscriptions over plain values |
 | [`@mark1russell7/render-context-pool`](./packages/context-pool) | The action ring of a node: the action tree, the open level, the ring geometry and a small DOM shell |
-| [`@mark1russell7/render-page`](./packages/page) | The page document `page/1`: blocks, a layout, bindings, read-only actions and state fields, its check, its typed changes, its draw plan and the loader of its modules |
+| [`@mark1russell7/render-page`](./packages/page) | The page document `page/1`: blocks, a layout, bindings, read-only actions and state fields, its check, its typed changes, its draw plan, the loader of its modules and the mount of its blocks |
 | [`@mark1russell7/render-viewer`](./packages/viewer) | The React viewer: the type graph and the canvas, with summaries, formulas, undo and saved sessions |
 
 The packer of the type graph is [`@mark1russell7/packing`](https://github.com/metrograph-labs/packing). The old package `@mark1russell7/render-pack` is deprecated.
@@ -79,7 +79,7 @@ The workspace also has two private packages: [`@render/site`](./packages/site), 
 pnpm install
 pnpm dev                              # the viewer, with the dev server of Vite
 pnpm check                            # the type check, Oxlint, the coverage, the tests and ste-lint
-pnpm test:e2e                         # the browser tests of the viewer (Playwright)
+pnpm test:e2e                         # the browser tests of the viewer and of the page runtime (Playwright)
 pnpm build                            # the npm build of each package (tsdown)
 pnpm check:packages                   # pack, lint, install and run each package
 pnpm bench                            # the speed lane (report only)

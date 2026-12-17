@@ -1,0 +1,37 @@
+/* The token file of the fixture page: the tokens of the contract, light and dark. */
+:root {
+  --bg: #ffffff;
+  --panel: #f4f4f4;
+  --soft: #eeeeee;
+  --line: #cccccc;
+  --ink: #112233;
+  --muted: #445566;
+  --faint: #778899;
+  --accent: #0044aa;
+  --accent-soft: #ddeeff;
+  --on-accent: #ffffff;
+  --series-1: #0044aa;
+  --series-2: #aa4400;
+  --series-3: #00aa44;
+  --series-4: #4400aa;
+  --font-body: sans-serif;
+  --font-mono: monospace;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #112233;
+    --ink: #ddeeff;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #112233;
+  --ink: #ddeeff;
+  color-scheme: dark;
+}
+
+/* A rule of the page for each output. It must not reach the output of a component. */
+output { color: #ff0000; }

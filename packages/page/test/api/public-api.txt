@@ -95,25 +95,50 @@ writeProblems: build/index.d.ts#writeProblems
 
 ## ./runtime (build/runtime.d.ts): names
 
+ATTR_BLOCK_ID: build/runtime.d.ts#ATTR_BLOCK_ID
+ATTR_BLOCK_VIEW: build/runtime.d.ts#ATTR_BLOCK_VIEW
 ATTR_MODULE_EXPORT: build/runtime.d.ts#ATTR_MODULE_EXPORT
 ATTR_MODULE_VERSION: build/runtime.d.ts#ATTR_MODULE_VERSION
+ATTR_MOUNT_CANCELLED: build/runtime.d.ts#ATTR_MOUNT_CANCELLED
+ATTR_UPDATE_REASON: build/runtime.d.ts#ATTR_UPDATE_REASON
 type AddressOptions: build/runtime.d.ts#AddressOptions
 type AddressProblem: build/runtime.d.ts#AddressProblem
+BLOCK_ATTRIBUTE: build/runtime.d.ts#BLOCK_ATTRIBUTE
+BLOCK_METRICS: build/runtime.d.ts#BLOCK_METRICS
+type BlockHandle: build/runtime.d.ts#BlockHandle
+type BlockMounter: build/runtime.d.ts#BlockMounter
+type BlockProblem: build/runtime.d.ts#BlockProblem
+type BlockProblemKind: build/runtime.d.ts#BlockProblemKind
 LOAD_METRICS: build/runtime.d.ts#LOAD_METRICS
 LOAD_SPAN: build/runtime.d.ts#LOAD_SPAN
 type LoadProblem: build/runtime.d.ts#LoadProblem
 type LoadProblemKind: build/runtime.d.ts#LoadProblemKind
 type LoadedModule: build/runtime.d.ts#LoadedModule
 type LoaderOptions: build/runtime.d.ts#LoaderOptions
+MOUNT_SPAN: build/runtime.d.ts#MOUNT_SPAN
 type ModuleExport: build/runtime.d.ts#ModuleExport
 type ModuleLoader: build/runtime.d.ts#ModuleLoader
 type ModuleRef: build/runtime.d.ts#ModuleRef
+type Mount: build/runtime.d.ts#Mount
+type MountInput: build/runtime.d.ts#MountInput
+type Mounted: build/runtime.d.ts#Mounted
+type MounterOptions: build/runtime.d.ts#MounterOptions
 type PreloadLink: build/runtime.d.ts#PreloadLink
 RUNTIME_SCOPE: build/runtime.d.ts#RUNTIME_SCOPE
+type ReadThemeOptions: build/runtime.d.ts#ReadThemeOptions
+THEME_TOKENS: build/runtime.d.ts#THEME_TOKENS
+type Theme: build/runtime.d.ts#Theme
+type ThemeToken: build/runtime.d.ts#ThemeToken
+type ThemeTokens: build/runtime.d.ts#ThemeTokens
+type TokenName: build/runtime.d.ts#TokenName
+UPDATE_SPAN: build/runtime.d.ts#UPDATE_SPAN
+type ViewInput: build/runtime.d.ts#ViewInput
 addPreloadLinks: build/runtime.d.ts#addPreloadLinks
+blockMounter: build/runtime.d.ts#blockMounter
 moduleAddress: build/runtime.d.ts#moduleAddress
 moduleLoader: build/runtime.d.ts#moduleLoader
 preloadLinks: build/runtime.d.ts#preloadLinks
+readTheme: build/runtime.d.ts#readTheme
 
 ## Declarations
 
@@ -577,11 +602,23 @@ declare function readLinkState(value: PageValue, fromLink: Readonly<Record<strin
 ### build/plan.chunk.d.ts#shows
 declare function shows(block: Block, state: Readonly<Record<string, Json>>, bound?: DrawFacts["bound"]): boolean;
 
+### build/runtime.d.ts#ATTR_BLOCK_ID
+export declare const ATTR_BLOCK_ID = "page.block.id";
+
+### build/runtime.d.ts#ATTR_BLOCK_VIEW
+export declare const ATTR_BLOCK_VIEW = "page.block.view";
+
 ### build/runtime.d.ts#ATTR_MODULE_EXPORT
 export declare const ATTR_MODULE_EXPORT = "page.module.export";
 
 ### build/runtime.d.ts#ATTR_MODULE_VERSION
 export declare const ATTR_MODULE_VERSION = "page.module.version";
+
+### build/runtime.d.ts#ATTR_MOUNT_CANCELLED
+export declare const ATTR_MOUNT_CANCELLED = "page.block.mount.cancelled";
+
+### build/runtime.d.ts#ATTR_UPDATE_REASON
+export declare const ATTR_UPDATE_REASON = "page.block.update.reason";
 
 ### build/runtime.d.ts#AddressOptions
 interface AddressOptions {
@@ -594,6 +631,39 @@ interface AddressProblem {
   readonly kind: "address" | "version";
   readonly words: string;
 }
+
+### build/runtime.d.ts#BLOCK_ATTRIBUTE
+export declare const BLOCK_ATTRIBUTE = "data-page-block";
+
+### build/runtime.d.ts#BLOCK_METRICS
+export declare const BLOCK_METRICS: {
+  readonly mountDuration: "page.block.mount.duration";
+  readonly updateDuration: "page.block.update.duration";
+  readonly problems: "page.block.problems";
+};
+
+### build/runtime.d.ts#BlockHandle
+interface BlockHandle {
+  readonly element: HTMLElement;
+  readonly ready: Promise<boolean>;
+  update(plan: DrawPlan): void;
+  unmount(): void;
+}
+
+### build/runtime.d.ts#BlockMounter
+interface BlockMounter {
+  mount(container: Element, plan: DrawPlan): BlockHandle;
+  setTheme(theme: Theme): void;
+}
+
+### build/runtime.d.ts#BlockProblem
+interface BlockProblem extends Omit<LoadProblem, "kind"> {
+  readonly kind: BlockProblemKind;
+  readonly block: string;
+}
+
+### build/runtime.d.ts#BlockProblemKind
+type BlockProblemKind = LoadProblemKind | "mount" | "update" | "module" | "unmount";
 
 ### build/runtime.d.ts#LOAD_METRICS
 export declare const LOAD_METRICS: {
@@ -627,6 +697,9 @@ interface LoaderOptions extends AddressOptions {
   readonly load?: (url: string) => Promise<unknown>;
 }
 
+### build/runtime.d.ts#MOUNT_SPAN
+export declare const MOUNT_SPAN = "page.block.mount";
+
 ### build/runtime.d.ts#ModuleExport
 type ModuleExport = (...args: never[]) => unknown;
 
@@ -638,6 +711,30 @@ interface ModuleLoader {
 ### build/runtime.d.ts#ModuleRef
 type ModuleRef = Pick<DrawPlan, "module" | "version">;
 
+### build/runtime.d.ts#Mount
+type Mount<Props = unknown, Data = unknown> = (root: ShadowRoot, input: MountInput<Props, Data>) => Mounted<Props, Data>;
+
+### build/runtime.d.ts#MountInput
+interface MountInput<Props = unknown, Data = unknown> extends ViewInput<Props, Data> {
+  readonly emit: (event: string, payload?: unknown) => void;
+  readonly addStyle: (css: string) => void;
+}
+
+### build/runtime.d.ts#Mounted
+interface Mounted<Props = unknown, Data = unknown> {
+  update(input: ViewInput<Props, Data>): void;
+  unmount(): void;
+}
+
+### build/runtime.d.ts#MounterOptions
+interface MounterOptions {
+  readonly loader: ModuleLoader;
+  readonly theme: Theme;
+  readonly onEvent: (block: string, event: string, payload: unknown) => void;
+  readonly onProblem: (problem: BlockProblem) => void;
+  readonly document?: Document;
+}
+
 ### build/runtime.d.ts#PreloadLink
 interface PreloadLink {
   readonly rel: "modulepreload";
@@ -647,8 +744,45 @@ interface PreloadLink {
 ### build/runtime.d.ts#RUNTIME_SCOPE
 export declare const RUNTIME_SCOPE = "@mark1russell7/render-page/runtime";
 
+### build/runtime.d.ts#ReadThemeOptions
+interface ReadThemeOptions {
+  readonly from?: Readonly<Partial<Record<ThemeToken, TokenName>>>;
+  readonly more?: readonly TokenName[];
+}
+
+### build/runtime.d.ts#THEME_TOKENS
+export declare const THEME_TOKENS: readonly ["--bg", "--panel", "--soft", "--line", "--ink", "--muted", "--faint", "--accent", "--accent-soft", "--on-accent", "--series-1", "--series-2", "--series-3", "--series-4", "--font-body", "--font-mono"];
+
+### build/runtime.d.ts#Theme
+interface Theme {
+  readonly scheme: "light" | "dark";
+  readonly tokens: ThemeTokens;
+}
+
+### build/runtime.d.ts#ThemeToken
+type ThemeToken = (typeof THEME_TOKENS)[number];
+
+### build/runtime.d.ts#ThemeTokens
+type ThemeTokens = Readonly<Record<ThemeToken, string>> & Readonly<Record<TokenName, string>>;
+
+### build/runtime.d.ts#TokenName
+type TokenName = `--${string}`;
+
+### build/runtime.d.ts#UPDATE_SPAN
+export declare const UPDATE_SPAN = "page.block.update";
+
+### build/runtime.d.ts#ViewInput
+interface ViewInput<Props = unknown, Data = unknown> {
+  readonly props: Props;
+  readonly data?: Data;
+  readonly theme: Theme;
+}
+
 ### build/runtime.d.ts#addPreloadLinks
 export declare function addPreloadLinks(document: Document, links: readonly PreloadLink[]): void;
+
+### build/runtime.d.ts#blockMounter
+export declare function blockMounter(options: MounterOptions): BlockMounter;
 
 ### build/runtime.d.ts#moduleAddress
 export declare function moduleAddress(plan: ModuleRef, options?: AddressOptions): Result<string, AddressProblem>;
@@ -658,3 +792,6 @@ export declare function moduleLoader(options?: LoaderOptions): ModuleLoader;
 
 ### build/runtime.d.ts#preloadLinks
 export declare function preloadLinks(plans: readonly BlockPlan[], options?: AddressOptions): PreloadLink[];
+
+### build/runtime.d.ts#readTheme
+export declare function readTheme(element: Element, options?: ReadThemeOptions): Result<Theme, readonly TokenName[]>;
