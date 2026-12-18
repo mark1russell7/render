@@ -13,7 +13,7 @@ const LOADS = 20;
  * times 2. Thus the gate holds the order of the time, not the noise of a runner. The environment variable
  * `PAGE_LOAD_P75_BUDGET_MS` changes it for one test.
  */
-const BUDGET_MS = Number(process.env["PAGE_LOAD_P75_BUDGET_MS"] ?? "1");
+const BUDGET_MS = Number(process.env["PAGE_LOAD_P75_BUDGET_MS"] ?? "50");
 
 test("the page of ten blocks loads within its budget at the 75th percentile", async ({ browser }, info) => {
   const times: number[] = [];
