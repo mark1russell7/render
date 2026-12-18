@@ -378,6 +378,12 @@ importers:
       '@mark1russell7/render-context-pool':
         specifier: workspace:*
         version: link:../context-pool
+      '@mark1russell7/render-dsl':
+        specifier: workspace:*
+        version: link:../dsl
+      '@mark1russell7/render-node':
+        specifier: workspace:*
+        version: link:../node
       '@mark1russell7/splay':
         specifier: ^0.2.8
         version: 0.2.9

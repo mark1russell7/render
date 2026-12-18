@@ -3,7 +3,7 @@
 import { readFileSync } from "node:fs";
 import { ref } from "@mark1russell7/coeval";
 import type { Catalog, ComponentRecord } from "@mark1russell7/splay/catalog";
-import { stateRef } from "../src/args.ts";
+import { eventRef, stateRef } from "../src/args.ts";
 import type { PageValue, StoredPage } from "../src/format.ts";
 import type { ProcedureFacts, ProcedureLookup } from "../src/host.ts";
 
@@ -58,6 +58,7 @@ const FACTS: Readonly<Record<string, ProcedureFacts>> = {
   "users.list": { effect: "read", page: false },
   "pages.save": { effect: "write", page: false },
   "pages.publish": { effect: "write", page: true },
+  "items.search": { effect: "read", page: true },
 };
 
 /** The procedures of the test host. */
@@ -133,4 +134,58 @@ export interface AttackFixture {
 /** This function reads the attack fixture from its JSON file. */
 export function attackFixture(): AttackFixture {
   return JSON.parse(readFileSync(new URL("./fixtures/attack-guest-write.json", import.meta.url), "utf8")) as AttackFixture;
+}
+
+/** A text field of the catalog: it emits `change` with the text of the field. */
+export const FIELD: ComponentRecord = record({
+  id: "field.text",
+  kind: "text",
+  version: "1.0.0",
+  accepts: [],
+  props: { type: "object", properties: { label: { type: "string" } } },
+  actions: [{ event: "change", payload: { type: "object", properties: { text: { type: "string" } } }, says: "A person types in the field." }],
+  module: { href: "/shared/field.js", export: "mountField" },
+});
+
+/** The items of the read procedure `items.search` of the test host. */
+export const ITEMS: readonly { readonly id: string; readonly name: string }[] = [
+  { id: "a1", name: "apple" },
+  { id: "a2", name: "apricot" },
+  { id: "b1", name: "banana" },
+  { id: "c1", name: "cherry" },
+  { id: "g1", name: "grape" },
+];
+
+/** This function is the read procedure `items.search`: the items whose name has the text `q`. */
+export function searchItems(q: unknown): { id: string; name: string }[] {
+  const text = typeof q === "string" ? q : "";
+  return ITEMS.filter((item) => item.name.includes(text)).map((item) => ({ ...item }));
+}
+
+/**
+ * This function gives the filter page: a text field and two lists. The list `list` reads `items.search` through its
+ * binding, with the filter as its argument. The list `hits` shows the state field `found`, which a call action fills.
+ */
+export function filterValue(): PageValue {
+  return {
+    title: "Items",
+    layout: { column: [{ block: "filter" }, { row: [{ block: "list" }, { block: "hits" }] }] },
+    blocks: {
+      filter: { view: "field.text", props: { label: "Filter" } },
+      list: { view: "table.rows", bind: "items" },
+      hits: { view: "table.rows", bind: "found" },
+    },
+    bindings: {
+      items: { source: { kind: "procedure", name: "items.search", args: { q: { $state: "filter" } } }, shape: "table", map: { rows: { fields: {} } } },
+      found: { source: { kind: "state", name: "found" }, shape: "table", map: { rows: { fields: {} } } },
+    },
+    actions: [
+      { id: "type", label: "Filter the items", on: { block: "filter", event: "change" }, command: { set: "filter", value: eventRef("text") } },
+      { id: "search", label: "Search the items", on: { block: "filter", event: "change" }, command: { call: { type: "items.search", value: { q: stateRef("filter") } }, into: "found" } },
+    ],
+    state: {
+      filter: { schema: { type: "string" }, initial: "", keep: "link" },
+      found: { schema: { type: "array" }, initial: [] },
+    },
+  };
 }
