@@ -67,6 +67,8 @@
     "@mark1russell7/optional": "^1.7.0",
     "@mark1russell7/otel-ts": "^0.16.9",
     "@mark1russell7/render-context-pool": "workspace:*",
+    "@mark1russell7/render-dsl": "workspace:*",
+    "@mark1russell7/render-node": "workspace:*",
     "@mark1russell7/splay": "^0.2.8",
     "@opentelemetry/api": "^1.10.0"
   },
