@@ -33,10 +33,16 @@ export type TokenName = `--${string}`;
 /** The values of the tokens of a theme, by the name of the custom property. A host can add tokens of its own. */
 export type ThemeTokens = Readonly<Record<ThemeToken, string>> & Readonly<Record<TokenName, string>>;
 
-/** The theme of a page: the color scheme, and the values of the tokens in that scheme. */
+/** The theme of a page: the color scheme, the values of the tokens in that scheme, and the motion setting. */
 export interface Theme {
   readonly scheme: "light" | "dark";
   readonly tokens: ThemeTokens;
+  /**
+   * The motion setting of the reader. With `reduce`, a component shows each end state at once: no count-up, no
+   * transition and no animation. The runtime stops each CSS animation and transition of a block under this setting.
+   * The default is `full`.
+   */
+  readonly motion?: "full" | "reduce";
 }
 
 /** The facts that a component draws. Each update has all of them. */
@@ -54,8 +60,17 @@ export interface ViewInput<Props = unknown, Data = unknown> {
 
 /** The input of a mount: the first facts, and the two functions of the runtime. They work until the unmount. */
 export interface MountInput<Props = unknown, Data = unknown> extends ViewInput<Props, Data> {
-  /** This function sends an event of the component record to the page. After the unmount, it does nothing. */
+  /**
+   * This function sends an event of the component record to the page. After the unmount, it does nothing. Each event
+   * must have a keyboard path: send it from a button, a link or a form control, or from an element with a role, a tab
+   * stop and a key handler.
+   */
   readonly emit: (event: string, payload?: unknown) => void;
+  /**
+   * This function gives words about a live update to the polite live region of the page, for a screen reader. The region
+   * has a rate limit, so the newest words win. A page with no region ignores the words. After the unmount, it does nothing.
+   */
+  readonly announce: (words: string) => void;
   /**
    * This function adds a style to the root. The blocks of a page share one style sheet for each text. A second call
    * with the same text does nothing. Give it a constant text: a value that changes goes into a custom property.
