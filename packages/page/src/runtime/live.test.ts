@@ -3,7 +3,8 @@ import { captureTelemetry, type OwnSdkTelemetryCapture } from "@mark1russell7/ri
 import * as fc from "fast-check";
 import { fakeClock } from "@mark1russell7/algebra/clock";
 import { seedOf } from "@mark1russell7/rigor-generators";
-import { ATTR_LIVE_OUTCOME, LIVE_GAP_MS, LIVE_METRICS, liveGate } from "./live.ts";
+import { FakeDocument, type FakeNode } from "../../test/dom.ts";
+import { ATTR_LIVE_OUTCOME, LIVE_ATTRIBUTE, LIVE_GAP_MS, LIVE_METRICS, liveGate, liveRegion } from "./live.ts";
 
 /** A gate on a fake clock, with the time and the words of each write. */
 const gateOnClock = (gapMs = LIVE_GAP_MS) => {
@@ -115,5 +116,69 @@ describe("the telemetry of the live region", () => {
     gate.say("two");
     gate.stop();
     expect(await outcomes()).toEqual(["said"]);
+  });
+});
+
+describe("the live region", () => {
+  /** A region in a false document, on a fake clock, with the text of the region. */
+  const region = (parent?: FakeNode) => {
+    const document = new FakeDocument();
+    const clock = fakeClock(0);
+    const live = liveRegion({ document: document as unknown as Document, clock, gapMs: 1000, ...(parent === undefined ? {} : { parent: parent as unknown as Element }) });
+    const element = live.element as unknown as FakeNode;
+    const text = () => element.children.map((c) => `${c.tag} ${c.textContent}`);
+    return { document, clock, live, element, text };
+  };
+
+  it("is a polite status in the body, hidden from the eye by its style object", () => {
+    const { document, element } = region();
+    expect(document.body.children).toEqual([element]);
+    expect(Object.fromEntries(element.attributes)).toEqual({ [LIVE_ATTRIBUTE]: "", role: "status", "aria-live": "polite", "aria-atomic": "true" });
+    expect(element.style.cssText).toContain("clip-path: inset(50%)");
+  });
+
+  it("writes each text as a new text node, with the rate limit of its gap, and stops at its removal", () => {
+    const { document, clock, live, element, text } = region();
+    live.announce("Requests: 43");
+    const first = element.children[0];
+    expect(text()).toEqual(["#text Requests: 43"]);
+    live.announce("Requests: 44");
+    live.announce("Requests: 43");
+    clock.tick(1000);
+    expect(text()).toEqual(["#text Requests: 43"]);
+    expect(element.children[0]).not.toBe(first);
+    live.announce("Requests: 45");
+    live.remove();
+    clock.tick(5000);
+    live.announce("Requests: 46");
+    expect(document.body.children).toEqual([]);
+    expect(text()).toEqual(["#text Requests: 43"]);
+    expect(clock.pending).toBe(0);
+  });
+
+  it("goes in the parent of the options", () => {
+    const document = new FakeDocument();
+    const main = document.createElement("main");
+    const { element } = region(main);
+    expect(main.children).toEqual([element]);
+  });
+
+  it("waits on the clock of the platform when the options give no clock", async () => {
+    const writes: string[] = [];
+    const done = new Promise<void>((resolve) => {
+      const gate = liveGate((words) => {
+        writes.push(words);
+        if (words === "two") resolve();
+      }, 5);
+      gate.say("one");
+      gate.say("two");
+    });
+    const stopped = liveGate((words) => writes.push(words), 5);
+    stopped.say("three");
+    stopped.say("four");
+    stopped.stop();
+    await done;
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(writes).toEqual(["one", "three", "two"]);
   });
 });
