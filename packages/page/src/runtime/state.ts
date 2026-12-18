@@ -11,10 +11,10 @@ import { err, ok, type Result } from "@mark1russell7/optional";
 import type { Fields } from "@mark1russell7/optional/read";
 import { schemaChecker } from "@mark1russell7/optional/schema";
 import { lit, record, ref, type Expr } from "@mark1russell7/render-dsl";
-import { addNode, batch, nodeStore, readValue, setValue, type NodeId, type NodeStore } from "@mark1russell7/render-node";
+import { addNode, batch, nodeStore, readValue, setValue, type EpochStats, type Node, type NodeId, type NodeStore } from "@mark1russell7/render-node";
 import { bindErrorText, bindOnce, type Binding, type BindError, type Bound, type SourceAdapter, type SourceAdapters, type StepRunner } from "@mark1russell7/splay/bind";
 import type { Shape } from "@mark1russell7/splay/shapes";
-import { context, trace, type Context, type Span } from "@opentelemetry/api";
+import { context, SpanStatusCode, trace, type Context, type Span } from "@opentelemetry/api";
 import { readValue as readPageValue } from "../check.ts";
 import type { PageProblem, PageValue } from "../format.ts";
 import { actionsOn, callRefusal, runAction, type ProcedureLookup } from "../host.ts";
@@ -48,7 +48,10 @@ export interface CallRequest {
   readonly input: Json;
   /** The id of the action, or `binding:<key>` for the read of a binding. */
   readonly from: string;
-  /** The runtime aborts the signal when a newer call of the same action or binding starts, or at `stop`. */
+  /**
+   * The runtime aborts the signal when a newer write of the same target starts, or at `stop`. The target of a call is
+   * its field `into`, else its action. The target of a read is its binding.
+   */
   readonly signal: AbortSignal;
 }
 
@@ -109,16 +112,31 @@ export interface PageStateOptions {
   readonly onProblem?: (problem: StateProblem) => void;
 }
 
+/**
+ * The read-only view of the node store of a page. The host reads the nodes. Only the page state writes them, so each
+ * write gets its schema check and the reads of its bindings.
+ */
+export interface PageStore {
+  readonly nodes: ReadonlyMap<NodeId, Node>;
+  /** The record of the last epoch, or `null` before the first epoch. */
+  readonly epochStats: EpochStats | null;
+}
+
 /** The state of one page. */
 export interface PageState {
-  /** The node store of the page. Each state field, binding and call mark is a node. */
-  readonly store: NodeStore;
+  /** The node store of the page, read-only. Each state field, binding and call mark is a node. */
+  readonly store: PageStore;
   /** This function gives the values of the state fields that have a value. */
   values(): Record<string, Json>;
   /** This function gives the facts of a draw plan: the state, the result of each binding and the mark of each call. */
   facts(): { state: Record<string, Json>; bound: Record<string, Result<Bound, BindError>>; calls: Record<string, CallMark> };
   /** This function writes a state field, for example from the address. The value must fit the schema of the field. */
   set(field: string, value: unknown): Result<void, string>;
+  /**
+   * This function makes the writes of `fn` one epoch, for example two `set` calls. Then it reads each binding whose
+   * state changed. A write inside an outer batch of the store throws, because the bindings do not read the change.
+   */
+  batch(fn: () => void): void;
   /** This function runs the actions that an event of a block starts, in the order of the page, one after the other. */
   dispatch(block: string, event: string, payload?: unknown): Promise<ActionOutcome[]>;
   /** This function gives a promise that ends when no read of a binding runs. */
@@ -192,13 +210,22 @@ export function pageState(page: unknown, options: PageStateOptions): Result<Page
   const instruments: StateInstruments = stateInstruments();
   const store = nodeStore();
   const latest = new Map<string, { readonly seq: number; readonly controller: AbortController }>();
-  const reading = new Set<Promise<void>>();
+  /** The last read of each binding. A read that a newer read replaced is not in the map, so `settled` does not wait for it. */
+  const reading = new Map<string, Promise<void>>();
+  /** The call that owns the mark of each block: the last call that the block started. */
+  const marks = new Map<string, number>();
   let seq = 0;
   let stopped = false;
+  /** The depth of the writes in progress. A write inside a write joins the epoch of the outer write. */
+  let depth = 0;
+  let wrote = false;
 
   const put = (id: NodeId, data: unknown): void => {
-    if (store.nodes.has(id)) setValue(store, id, data);
-    else addNode(store, lit(data), id);
+    wrote = true;
+    // The expression of a node is the source of truth. A copy keeps a change in place of the caller out of the state.
+    const own = id.startsWith("state:") ? structuredClone(data) : data;
+    if (store.nodes.has(id)) setValue(store, id, own);
+    else addNode(store, lit(own), id);
   };
 
   const problem = (kind: StateProblemKind, error: Error, from: Context, about: { readonly action?: string; readonly binding?: string; readonly problems?: readonly PageProblem[] }, detail: Readonly<Record<string, string>>): StateProblem => {
@@ -209,7 +236,10 @@ export function pageState(page: unknown, options: PageStateOptions): Result<Page
     return out;
   };
 
-  /** A new token for the key: the older call or read of the key gets the abort. */
+  /**
+   * A new token for the key: the older call or read of the key gets the abort. The key of a call is `into:<field>` when
+   * the call writes a field, else `action:<id>`. A set claims `into:<field>`, so it drops a pending call into its field.
+   */
   const claim = (key: string): { readonly seq: number; readonly signal: AbortSignal } => {
     latest.get(key)?.controller.abort();
     const controller = new AbortController();
@@ -258,17 +288,36 @@ export function pageState(page: unknown, options: PageStateOptions): Result<Page
       }),
     ).finally(() => span.end());
     const tracked = run.then(() => undefined, () => undefined);
-    reading.add(tracked);
-    void tracked.finally(() => reading.delete(tracked));
+    reading.set(key, tracked);
+    void tracked.finally(() => {
+      if (reading.get(key) === tracked) reading.delete(key);
+    });
   };
 
-  /** This function makes `fn` one epoch. Then it reads each binding whose state changed, and it tells the host. */
+  /**
+   * This function makes `fn` one epoch. Then it reads each binding whose state changed, and it tells the host. A write
+   * inside a write joins the outer epoch. A write inside an outer batch of the store throws, because the bindings do not read the change.
+   */
   const write = (fn: () => void): void => {
     if (stopped) return;
+    if (depth > 0) {
+      fn();
+      return;
+    }
     const before = store.epochStats;
-    batch(store, fn);
-    // A batch with no epoch leaves the record of the last epoch: its changes are old, so they start nothing.
-    const changed = store.epochStats === before ? new Set<NodeId>() : (store.epochStats?.changed ?? new Set<NodeId>());
+    wrote = false;
+    depth += 1;
+    try {
+      batch(store, fn);
+    } finally {
+      depth -= 1;
+    }
+    // Each batch at the top ends with an epoch, and the epoch makes a new record. No new record means an outer batch.
+    if (store.epochStats === before) {
+      if (wrote) throw new Error("a write of the page state inside an outer batch of the store: the bindings do not read the change");
+      return;
+    }
+    const changed = store.epochStats?.changed ?? new Set<NodeId>();
     const change = changeOf(changed);
     for (const id of changed) if (id.startsWith("bind:")) startRead(id.slice("bind:".length));
     if (change.state.length + change.bound.length + change.calls.length > 0) options.onChange?.(change);
@@ -306,69 +355,100 @@ export function pageState(page: unknown, options: PageStateOptions): Result<Page
     return checker.value(data).tag === "ok" ? undefined : `the value does not fit the state field ${field}`;
   };
 
+  /** This function writes the call mark of a block, only for the call that owns the mark. */
+  const mark = (block: string, token: number, data: CallMark | undefined): void => {
+    if (marks.get(block) !== token) return;
+    if (data === undefined) marks.delete(block);
+    write(() => put(callNode(block), data));
+  };
+
   const runOne = async (id: string, payload: unknown): Promise<ActionOutcome> => {
     const span = instruments.tracer.startSpan(ACTION_SPAN, { attributes: { [ATTR_ACTION_ID]: id } }, context.active());
     const ctx = trace.setSpan(context.active(), span);
     const start = performance.now();
-    const end = (command: string, kind?: StateProblemKind, stale = false): void => {
+    const action = value.actions.find((a) => a.id === id);
+    let command = action !== undefined && "call" in action.command ? "call" : "set";
+    let ended = false;
+    const end = (kind?: string, stale = false): void => {
+      if (ended) return;
+      ended = true;
       instruments.actionDuration.record(seconds(start), { [ATTR_ACTION_COMMAND]: command, ...(kind === undefined ? {} : { [ATTR_ERROR_TYPE]: kind }), ...(stale ? { [ATTR_STALE]: true } : {}) }, ctx);
       if (stale) span.setAttribute(ATTR_STALE, true);
       span.end();
     };
-    const run = runAction(value, id, { event: payload as Json, state: values() }, options.procedures, shapes);
-    const action = value.actions.find((a) => a.id === id);
-    const command = action !== undefined && "call" in action.command ? "call" : "set";
     span.setAttribute(ATTR_ACTION_COMMAND, command);
-    if (run.tag === "err") {
-      const refused = run.error.some((p) => p.pointer.endsWith("/command/call/type"));
-      const kind: StateProblemKind = refused ? "refused" : "invalid";
-      const found = problem(kind, new Error(run.error.map(problemText).join("; ")), ctx, { action: id, problems: run.error }, { [ATTR_ACTION_ID]: id });
-      end(command, kind);
-      return { kind: "problem", action: id, problem: found };
-    }
-    if (run.value.kind === "set") {
-      const { field, value: data } = run.value;
-      context.with(ctx, () => write(() => put(stateNode(field), data)));
-      end("set");
-      return { kind: "set", action: id, field };
-    }
-    const { procedure, input, into } = run.value;
-    span.setAttribute(ATTR_ACTION_PROCEDURE, procedure);
-    const block = (action as { readonly on: { readonly block: string } }).on.block;
-    const token = claim(`action:${id}`);
-    context.with(ctx, () => write(() => put(callNode(block), { busy: true })));
-    let output: unknown;
     try {
-      output = await context.with(ctx, () => options.call({ procedure, input, from: id, signal: token.signal }));
-    } catch (cause) {
-      if (!isLatest(`action:${id}`, token.seq)) {
-        end("call", undefined, true);
-        return { kind: "stale", action: id };
+      if (payload !== undefined && !isJsonValue(payload)) {
+        const found = problem("invalid", new Error(`the payload of the event of the action ${id} is not JSON`), ctx, { action: id }, { [ATTR_ACTION_ID]: id });
+        end("invalid");
+        return { kind: "problem", action: id, problem: found };
       }
-      const found = problem("call", asError(cause), ctx, { action: id }, { [ATTR_ACTION_ID]: id, [ATTR_ACTION_PROCEDURE]: procedure });
-      context.with(ctx, () => write(() => put(callNode(block), { failed: found.words })));
-      end("call", "call");
-      return { kind: "problem", action: id, problem: found };
+      const run = runAction(value, id, { event: payload as Json, state: values() }, options.procedures, shapes);
+      if (run.tag === "err") {
+        const refused = run.error.some((p) => p.pointer.endsWith("/command/call/type"));
+        const kind: StateProblemKind = refused ? "refused" : "invalid";
+        const found = problem(kind, new Error(run.error.map(problemText).join("; ")), ctx, { action: id, problems: run.error }, { [ATTR_ACTION_ID]: id });
+        end(kind);
+        return { kind: "problem", action: id, problem: found };
+      }
+      if (run.value.kind === "set") {
+        command = "set";
+        const { field, value: data } = run.value;
+        // The set claims its field, so a call into the field that is pending gives no output.
+        claim(`into:${field}`);
+        context.with(ctx, () => write(() => put(stateNode(field), data)));
+        end();
+        return { kind: "set", action: id, field };
+      }
+      command = "call";
+      const { procedure, input, into } = run.value;
+      span.setAttribute(ATTR_ACTION_PROCEDURE, procedure);
+      const block = (action as { readonly on: { readonly block: string } }).on.block;
+      const key = into === undefined ? `action:${id}` : `into:${into}`;
+      const token = claim(key);
+      marks.set(block, token.seq);
+      context.with(ctx, () => write(() => put(callNode(block), { busy: true })));
+      const stale = (): ActionOutcome => {
+        context.with(ctx, () => mark(block, token.seq, undefined));
+        end(undefined, true);
+        return { kind: "stale", action: id };
+      };
+      let output: unknown;
+      try {
+        output = await context.with(ctx, () => options.call({ procedure, input, from: id, signal: token.signal }));
+      } catch (cause) {
+        if (!isLatest(key, token.seq)) return stale();
+        const found = problem("call", asError(cause), ctx, { action: id }, { [ATTR_ACTION_ID]: id, [ATTR_ACTION_PROCEDURE]: procedure });
+        context.with(ctx, () => mark(block, token.seq, { failed: found.words }));
+        end("call");
+        return { kind: "problem", action: id, problem: found };
+      }
+      if (!isLatest(key, token.seq)) return stale();
+      const misfit = into === undefined ? undefined : fits(into, output);
+      if (misfit !== undefined) {
+        const found = problem("output", new Error(`the output of ${procedure}: ${misfit}`), ctx, { action: id }, { [ATTR_ACTION_ID]: id, [ATTR_ACTION_PROCEDURE]: procedure });
+        context.with(ctx, () => mark(block, token.seq, { failed: found.words }));
+        end("output");
+        return { kind: "problem", action: id, problem: found };
+      }
+      context.with(ctx, () =>
+        write(() => {
+          if (into !== undefined) put(stateNode(into), output);
+          mark(block, token.seq, undefined);
+        }),
+      );
+      end();
+      return { kind: "call", action: id, procedure, ...(into === undefined ? {} : { into }) };
+    } catch (cause) {
+      // A callback of the host threw, or a write was inside an outer batch. The span still ends, with its duration.
+      const error = asError(cause);
+      span.recordException(error);
+      span.setStatus({ code: SpanStatusCode.ERROR, message: error.message });
+      end(error.name);
+      throw cause;
+    } finally {
+      end();
     }
-    if (!isLatest(`action:${id}`, token.seq)) {
-      end("call", undefined, true);
-      return { kind: "stale", action: id };
-    }
-    const misfit = into === undefined ? undefined : fits(into, output);
-    if (misfit !== undefined) {
-      const found = problem("output", new Error(`the output of ${procedure}: ${misfit}`), ctx, { action: id }, { [ATTR_ACTION_ID]: id, [ATTR_ACTION_PROCEDURE]: procedure });
-      context.with(ctx, () => write(() => put(callNode(block), { failed: found.words })));
-      end("call", "output");
-      return { kind: "problem", action: id, problem: found };
-    }
-    context.with(ctx, () =>
-      write(() => {
-        if (into !== undefined) put(stateNode(into), output);
-        put(callNode(block), undefined);
-      }),
-    );
-    end("call");
-    return { kind: "call", action: id, procedure, ...(into === undefined ? {} : { into }) };
   };
 
   // The nodes of the state fields come first, so the node of each binding finds its reads.
@@ -389,9 +469,12 @@ export function pageState(page: unknown, options: PageStateOptions): Result<Page
     set: (field, data) => {
       const misfit = fits(field, data);
       if (misfit !== undefined) return err(misfit);
+      // The newest write of a field wins: a call into the field that is pending gives no output.
+      claim(`into:${field}`);
       write(() => put(stateNode(field), data));
       return ok(undefined);
     },
+    batch: (fn) => write(fn),
     dispatch: async (block, event, payload) => {
       const out: ActionOutcome[] = [];
       for (const id of actionsOn(value, block, event)) {
@@ -401,11 +484,13 @@ export function pageState(page: unknown, options: PageStateOptions): Result<Page
       return out;
     },
     settled: async () => {
-      while (reading.size > 0) await Promise.all(reading);
+      while (reading.size > 0) await Promise.all(reading.values());
     },
     stop: () => {
       stopped = true;
       for (const { controller } of latest.values()) controller.abort();
+      // A read after stop changes nothing, so `settled` does not wait for it.
+      reading.clear();
     },
   });
 }

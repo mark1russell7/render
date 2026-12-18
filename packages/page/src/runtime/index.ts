@@ -25,6 +25,7 @@ export {
   type PageCaller,
   type PageState,
   type PageStateOptions,
+  type PageStore,
   type StateChange,
   type StateProblem,
   type StateProblemKind,
