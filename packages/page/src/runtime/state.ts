@@ -265,8 +265,10 @@ export function pageState(page: unknown, options: PageStateOptions): Result<Page
   /** This function makes `fn` one epoch. Then it reads each binding whose state changed, and it tells the host. */
   const write = (fn: () => void): void => {
     if (stopped) return;
+    const before = store.epochStats;
     batch(store, fn);
-    const changed = store.epochStats?.changed ?? new Set<NodeId>();
+    // A batch with no epoch leaves the record of the last epoch: its changes are old, so they start nothing.
+    const changed = store.epochStats === before ? new Set<NodeId>() : (store.epochStats?.changed ?? new Set<NodeId>());
     const change = changeOf(changed);
     for (const id of changed) if (id.startsWith("bind:")) startRead(id.slice("bind:".length));
     if (change.state.length + change.bound.length + change.calls.length > 0) options.onChange?.(change);
