@@ -182,7 +182,9 @@ The state of a page is in the node store of `@mark1russell7/render-node`, with n
 - **Nodes.** Each state field is a node. Each binding has a node of the fields that its read uses. A write of a field changes that node, and the runtime reads the binding again.
 - **Actions.** An action runs through `runAction`. A set writes a field. A call runs a read procedure with `call`, the caller of the host, and writes the output to the field `into`.
 - **The read rule.** The runtime applies the rule of actions at each run, and at each read of a binding with the source kind `procedure`. An adapter of the host does not replace that kind.
-- **Order.** A newer call of an action or a binding aborts the signal of the older call. The runtime drops the older answer, so the state follows the last event.
+- **Order.** The last write of a field wins. A newer call into the same field, or a set of that field, aborts the older call. The runtime drops the older answer.
+- **Values.** The runtime keeps a copy of each value. It refuses an event payload that is not JSON, and no action of that event starts.
+- **Writes.** The `store` is read-only for the host. Use `set`, or `batch` for many writes in one epoch. A write inside an outer batch of the store throws.
 - **Telemetry.** Each run has the span `page.action.run`, and each read of a binding has the span `page.binding.read`. The call runs in the span of its action. Each problem gives one error record to `onProblem`.
 
 ## More

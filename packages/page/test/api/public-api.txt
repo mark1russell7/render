@@ -140,6 +140,7 @@ PROCEDURE_SOURCE: build/runtime.d.ts#PROCEDURE_SOURCE
 type PageCaller: build/runtime.d.ts#PageCaller
 type PageState: build/runtime.d.ts#PageState
 type PageStateOptions: build/runtime.d.ts#PageStateOptions
+type PageStore: build/runtime.d.ts#PageStore
 type PreloadLink: build/runtime.d.ts#PreloadLink
 RUNTIME_SCOPE: build/runtime.d.ts#RUNTIME_SCOPE
 type ReadThemeOptions: build/runtime.d.ts#ReadThemeOptions
@@ -833,7 +834,7 @@ type PageCaller = (request: CallRequest) => unknown;
 
 ### build/runtime.d.ts#PageState
 interface PageState {
-  readonly store: NodeStore;
+  readonly store: PageStore;
   values(): Record<string, Json>;
   facts(): {
     state: Record<string, Json>;
@@ -841,6 +842,7 @@ interface PageState {
     calls: Record<string, CallMark>;
   };
   set(field: string, value: unknown): Result<void, string>;
+  batch(fn: () => void): void;
   dispatch(block: string, event: string, payload?: unknown): Promise<ActionOutcome[]>;
   settled(): Promise<void>;
   stop(): void;
@@ -856,6 +858,12 @@ interface PageStateOptions {
   readonly link?: Readonly<Record<string, unknown>>;
   readonly onChange?: (change: StateChange) => void;
   readonly onProblem?: (problem: StateProblem) => void;
+}
+
+### build/runtime.d.ts#PageStore
+interface PageStore {
+  readonly nodes: ReadonlyMap<NodeId, Node>;
+  readonly epochStats: EpochStats | null;
 }
 
 ### build/runtime.d.ts#PreloadLink
