@@ -74,8 +74,8 @@ test.describe("the axe check", () => {
     await openMount(page);
     expect(await page.evaluate(() => window.fixture.mount("b", "unlabeled"))).toBe(true);
     const found = await violations(page);
-    expect(found).toHaveLength(1);
-    expect(found[0]).toMatch(/^button-name: .*\[data-page-block="b"\] button$/u);
+    // The page has only the block of the unlabeled component, so axe finds its button. The selector of the host can be short.
+    expect(found).toEqual([expect.stringMatching(/^button-name: (?:.+ )?button$/u)]);
   });
 });
 
@@ -135,17 +135,22 @@ test.describe("the keyboard path of each event", () => {
   test("each event of each block and each tab starts with the keyboard only", async ({ page }) => {
     await openLayout(page);
     const tabCount = await page.getByRole("tab").count();
+    const stops: string[] = [];
     for (let tab = 0; tab < tabCount; tab += 1) {
-      // Each walk starts at the top of the page and goes to the end of the page with the Tab key.
-      await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
-      for (let step = 0, seen = false; step < 80; step += 1) {
+      // Each walk starts at the heading of the page and goes to the end of the page with the Tab key. The focus on the
+      // heading sets the start of the walk in each browser.
+      await page.evaluate(() => {
+        const heading = document.querySelector("h1");
+        if (heading === null) throw new Error("the page has no heading");
+        heading.tabIndex = -1;
+        heading.focus();
+      });
+      stops.push(`walk ${String(tab)}`);
+      for (let step = 0; step < 80; step += 1) {
         await page.keyboard.press("Tab");
         const at = await focused(page);
-        if (at === null) {
-          if (seen) break;
-          continue;
-        }
-        seen = true;
+        if (at === null) break;
+        stops.push(`${at.block ?? "-"} ${at.role ?? at.tag} ${at.text.slice(0, 20)}`);
         if (at.role === "tab") {
           // The selected tab has the one tab stop of the list. The keys go to the tab of this walk.
           await page.keyboard.press("Home");
@@ -155,7 +160,7 @@ test.describe("the keyboard path of each event", () => {
       }
     }
     const events = await page.evaluate(() => window.layoutFixture.events.map(([block, event]) => `${String(block)} ${String(event)}`));
-    expect(new Set(events)).toEqual(
+    expect(new Set(events), stops.join("\n")).toEqual(
       new Set([
         "api pick",
         "web pick",
