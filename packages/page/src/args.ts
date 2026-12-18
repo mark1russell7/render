@@ -102,8 +102,9 @@ export function plainData(value: Json): Json {
   if (value === null || typeof value !== "object") return value;
   if (isLiteral(value)) return value.value;
   if (Array.isArray(value)) {
-    const items = (value as readonly Json[]).map(plainData);
-    return items.some((item, i) => item !== value[i]) ? items : value;
+    const list: readonly Json[] = value;
+    const items = list.map(plainData);
+    return items.some((item, i) => item !== list[i]) ? items : list;
   }
   const fields: Record<string, Json> = {};
   let changed = false;
@@ -125,7 +126,8 @@ export function storedPointer(value: unknown, pointer: string): string {
   for (let i = 0; i <= steps.length; i++) {
     if (isLiteral(at)) return ["", ...steps.slice(0, i), "value", ...steps.slice(i)].join("/");
     const key = (steps[i] ?? "").replaceAll("~1", "/").replaceAll("~0", "~");
-    at = typeof at === "object" && at !== null && Object.hasOwn(at, key) ? (at as Readonly<Record<string, unknown>>)[key] : undefined;
+    if (Array.isArray(at)) at = at[Number(key)];
+    else at = isRecord(at) && Object.hasOwn(at, key) ? at[key] : undefined;
   }
   return pointer;
 }
