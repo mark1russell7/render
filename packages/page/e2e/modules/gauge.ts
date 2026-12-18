@@ -20,7 +20,7 @@ export const mountGauge: Mount<GaugeProps> = (root, input) => {
   const label = document.createElement("p");
   const level = document.createElement("output");
   const note = document.createElement("input");
-  note.setAttribute("aria-label", "note");
+  // The check of the axe gate: this input has no label for one run.
   const pick = document.createElement("button");
   pick.textContent = "Pick";
   let { props } = input;
