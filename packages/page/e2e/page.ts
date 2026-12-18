@@ -10,6 +10,7 @@ const COMPONENTS = {
   faulty: ["faulty", "mountFaulty"],
   broken: ["faulty", "mountBroken"],
   absent: ["absent", "mountAbsent"],
+  unlabeled: ["unlabeled", "mountUnlabeled"],
 } as const;
 
 type Component = keyof typeof COMPONENTS;
