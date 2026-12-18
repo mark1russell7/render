@@ -91,11 +91,11 @@ describe("the telemetry of the live region", () => {
   });
 
   /** This function gives the outcomes of the words that the metric points name, in order. */
-  const outcomes = async (): Promise<unknown[]> =>
+  const outcomes = async (): Promise<string[]> =>
     (await capture.metricPoints())
       .filter((p) => p.name === LIVE_METRICS.words)
-      .map((p) => p.attributes[ATTR_LIVE_OUTCOME])
-      .toSorted();
+      .map((p) => String(p.attributes[ATTR_LIVE_OUTCOME]))
+      .toSorted((a, b) => a.localeCompare(b));
 
   it("counts the words by their end: said at once, waited to the end of a gap, replaced, or dropped at a stop", async () => {
     const { clock, gate } = gateOnClock(1000);

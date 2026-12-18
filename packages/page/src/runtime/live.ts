@@ -14,7 +14,10 @@ export const LIVE_METRICS = {
   words: "page.live.words",
 } as const;
 
-/** The attribute of the end of the words: `said` at once, `waited` to the end of a gap, `replaced` by newer words, or `dropped` at a stop. */
+/**
+ * The attribute of the end of the words. The values are `said` at once, `waited` to the end of a gap, `replaced` by newer
+ * words, and `dropped` at a stop.
+ */
 export const ATTR_LIVE_OUTCOME = "page.live.outcome";
 
 /** The end of some words in the live region. */
@@ -63,7 +66,7 @@ export interface LiveRegion {
 
 /** The rate limit of a live region, with no DOM. */
 export interface LiveGate {
-  /** This function gives words. The gate writes them now, or at the end of the gap. */
+  /** This function gives words. The gate writes them at once, or at the end of the gap. */
   say(words: string): void;
   /** This function stops the timer. The waiting words are not written. */
   stop(): void;
@@ -78,7 +81,7 @@ const platformClock: LiveClock = {
 };
 
 /**
- * This function makes the rate limit of a live region. It calls `write` one time in each gap at most. The words that
+ * This function makes the rate limit of a live region. It starts `write` one time in each gap at most. The words that
  * come within a gap wait, and only the newest words of the gap get written at its end.
  */
 export function liveGate(write: (words: string) => void, gapMs: number = LIVE_GAP_MS, clock: LiveClock = platformClock): LiveGate {
@@ -128,8 +131,8 @@ export function liveGate(write: (words: string) => void, gapMs: number = LIVE_GA
 const HIDDEN = "position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;";
 
 /**
- * This function adds the polite live region of a page. Make it when the page starts, before the first update, because a
- * screen reader says only the changes of a region that it already knows. One page has one region.
+ * This function adds the polite live region of a page. One page has one region. Make it before the first update. A screen
+ * reader says only the changes of a region that it knows already.
  */
 export function liveRegion(options: LiveRegionOptions = {}): LiveRegion {
   const document = options.document ?? globalThis.document;

@@ -67,14 +67,17 @@ const CSS = `
 [${LAYOUT_ATTRIBUTE}] [role="tab"]:focus-visible, [${LAYOUT_ATTRIBUTE}] [role="tabpanel"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 `;
 
+/** This function gives the text of a path for an id. */
+const pathText = (path: LayoutPath): string => (path.length === 0 ? "root" : path.join("-"));
+
 /** The style sheet of the layouts of each document. */
 const sheets = new WeakMap<Document, CSSStyleSheet>();
 
 /** This function adds the style of the layout to the root of the container: the document or a shadow root. */
 const adoptStyle = (document: Document, container: Element): void => {
   const view = document.defaultView;
-  const root = container.getRootNode() as Document | ShadowRoot;
-  if (view === null || !("adoptedStyleSheets" in root)) return;
+  const root = container.getRootNode();
+  if (view === null || !(root instanceof view.Document || root instanceof view.ShadowRoot)) return;
   let sheet = sheets.get(document);
   if (sheet === undefined) {
     sheet = new view.CSSStyleSheet();
@@ -93,15 +96,14 @@ interface TabList {
 
 /**
  * This function draws the layout of a page at the end of a container, with an empty slot for each block. Each tabs
- * node shows its first tab. The tab list follows the tabs pattern of WAI-ARIA: one tab stop for the list, the arrow keys
- * and Home and End in it, and a panel with the name of its tab.
+ * node shows its first tab. The tab list follows the tabs pattern of WAI-ARIA. The list has one tab stop, and the arrow
+ * keys, Home and End move in it. Each panel has the name of its tab.
  */
 export function pageLayout(container: Element, layout: LayoutNode, options: LayoutOptions = {}): PageLayout {
   const document = options.document ?? globalThis.document;
   const prefix = options.id ?? "page";
   const slots = new Map<string, HTMLElement>();
   const lists = new Map<string, TabList>();
-  const pathText = (path: LayoutPath): string => (path.length === 0 ? "root" : path.join("-"));
 
   const show = (list: TabList, index: number): void => {
     list.selected = index;
@@ -154,11 +156,12 @@ export function pageLayout(container: Element, layout: LayoutNode, options: Layo
       if (focus) tabs[index]?.focus();
     };
     bar.addEventListener("click", (event) => {
-      const index = tabs.indexOf((event.target as Element | null)?.closest('[role="tab"]') as HTMLElement);
+      const through = event.composedPath();
+      const index = tabs.findIndex((tab) => through.includes(tab));
       if (index >= 0) pick(index, false);
     });
     bar.addEventListener("keydown", (event) => {
-      const index = tabs.indexOf(event.target as HTMLElement);
+      const index = tabs.findIndex((tab) => tab === event.target);
       const next = index < 0 ? undefined : tabKeyTarget(event.key, index, tabs.length);
       if (next === undefined) return;
       event.preventDefault();

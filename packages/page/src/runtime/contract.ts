@@ -62,8 +62,8 @@ export interface ViewInput<Props = unknown, Data = unknown> {
 export interface MountInput<Props = unknown, Data = unknown> extends ViewInput<Props, Data> {
   /**
    * This function sends an event of the component record to the page. After the unmount, it does nothing. Each event
-   * must have a keyboard path: send it from a button, a link or a form control, or from an element with a role, a tab
-   * stop and a key handler.
+   * must have a keyboard path. Send it from a button, a link or a form control. Another element needs a role, a tab stop
+   * and a key handler.
    */
   readonly emit: (event: string, payload?: unknown) => void;
   /**

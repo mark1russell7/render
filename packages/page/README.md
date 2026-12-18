@@ -165,6 +165,25 @@ A module exports one function of the type `Mount`. The runtime makes the shadow 
 
 [The mount contract](https://mark1russell7.github.io/render/reference/mount/) has the types, the rules and an example of each side.
 
+## Accessibility
+
+```ts
+import { liveRegion, pageLayout, REDUCED_MOTION } from "@mark1russell7/render-page/runtime";
+
+const live = liveRegion({ gapMs: 2000 }); // one polite live region for one page
+const layout = pageLayout(main, page.value.layout, { onTab }); // rows, columns and tabs, with one slot for each block
+const mounter = blockMounter({ loader, theme, live, onEvent, onProblem });
+mounter.mount(layout.slot("latency"), plan);
+matchMedia(REDUCED_MOTION).addEventListener("change", () => mounter.setTheme(readTheme(root).value));
+```
+
+- **Tabs.** A tabs node has the roles of a tab list: `tablist`, `tab` and `tabpanel`. The list has one tab stop. The arrow keys, Home and End move between the tabs.
+- **Reading order.** The order of the nodes is the order of the layout. A row becomes a column under 600 px, and the reading order stays the same.
+- **Events.** Each event of a component must have a keyboard path. Send it from a button, a link or a form control. Another element needs a role, a tab stop and a key handler.
+- **Live updates.** A component gives words about a live update to `announce`. The live region of the page is polite. Its rate limit writes one text in each gap, with the newest words of the gap.
+- **Motion.** `readTheme` reads the reduced motion setting into the field `motion` of the theme. Under that setting, the runtime stops each CSS animation and transition of a block. A component then shows each end value at once.
+- **Tests.** The browser tests do an axe check of three fixture pages, and they start each event with the keyboard only. A budget holds the load time of a page of ten blocks at the 75th percentile.
+
 ## The page state
 
 ```ts
