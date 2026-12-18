@@ -8,7 +8,7 @@ export { ATTR_BLOCK_FALLBACK, ATTR_BLOCK_ID, ATTR_BLOCK_VIEW, ATTR_MOUNT_CANCELL
 export { THEME_TOKENS, type Mount, type MountInput, type Mounted, type Theme, type ThemeToken, type ThemeTokens, type TokenName, type ViewInput } from "./contract.ts";
 export { FALLBACK_ATTRIBUTE, MISSING_PART, type TableView } from "./fallback.ts";
 export { LAYOUT_ATTRIBUTE, ROW_BREAK_PX, SLOT_ATTRIBUTE, pageLayout, tabKeyTarget, type LayoutOptions, type PageLayout } from "./layout.ts";
-export { LIVE_ATTRIBUTE, LIVE_GAP_MS, liveGate, liveRegion, type LiveClock, type LiveGate, type LiveRegion, type LiveRegionOptions } from "./live.ts";
+export { ATTR_LIVE_OUTCOME, LIVE_ATTRIBUTE, LIVE_GAP_MS, LIVE_METRICS, liveGate, liveRegion, type LiveClock, type LiveGate, type LiveOutcome, type LiveRegion, type LiveRegionOptions } from "./live.ts";
 export { moduleLoader, type LoadProblem, type LoadProblemKind, type LoadedModule, type LoaderOptions, type ModuleExport, type ModuleLoader } from "./loader.ts";
 export { BLOCK_ATTRIBUTE, blockMounter, type BlockHandle, type BlockMounter, type BlockProblem, type BlockProblemKind, type MounterOptions } from "./mount.ts";
 export { ACTION_SPAN, ATTR_ACTION_COMMAND, ATTR_ACTION_ID, ATTR_ACTION_PROCEDURE, ATTR_BINDING_ID, ATTR_BINDING_SOURCE, ATTR_STALE, BINDING_SPAN, STATE_METRICS } from "./action-telemetry.ts";

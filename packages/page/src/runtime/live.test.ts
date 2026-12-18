@@ -1,8 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { captureTelemetry, type OwnSdkTelemetryCapture } from "@mark1russell7/rigor-testkit/otel";
 import * as fc from "fast-check";
 import { fakeClock } from "@mark1russell7/algebra/clock";
 import { seedOf } from "@mark1russell7/rigor-generators";
-import { LIVE_GAP_MS, liveGate } from "./live.ts";
+import { ATTR_LIVE_OUTCOME, LIVE_GAP_MS, LIVE_METRICS, liveGate } from "./live.ts";
 
 /** A gate on a fake clock, with the time and the words of each write. */
 const gateOnClock = (gapMs = LIVE_GAP_MS) => {
@@ -72,5 +73,47 @@ describe("the rate limit of the live region", () => {
       }),
       { seed: seedOf("render-page: live gate"), numRuns: 300 },
     );
+  });
+});
+
+describe("the telemetry of the live region", () => {
+  let capture: OwnSdkTelemetryCapture;
+  let unregister: () => void;
+
+  beforeEach(() => {
+    capture = captureTelemetry();
+    unregister = capture.register();
+  });
+
+  afterEach(async () => {
+    unregister();
+    await capture.shutdown();
+  });
+
+  /** This function gives the outcomes of the words that the metric points name, in order. */
+  const outcomes = async (): Promise<unknown[]> =>
+    (await capture.metricPoints())
+      .filter((p) => p.name === LIVE_METRICS.words)
+      .map((p) => p.attributes[ATTR_LIVE_OUTCOME])
+      .toSorted();
+
+  it("counts the words by their end: said at once, waited to the end of a gap, replaced, or dropped at a stop", async () => {
+    const { clock, gate } = gateOnClock(1000);
+    gate.say("one");
+    gate.say("two");
+    gate.say("three");
+    clock.tick(1000);
+    gate.say("four");
+    gate.stop();
+    expect(await outcomes()).toEqual(["dropped", "replaced", "said", "waited"]);
+  });
+
+  it("counts only said words when the words come slower than the gap", async () => {
+    const { clock, gate } = gateOnClock(1000);
+    gate.say("one");
+    clock.tick(1000);
+    gate.say("two");
+    gate.stop();
+    expect(await outcomes()).toEqual(["said"]);
   });
 });

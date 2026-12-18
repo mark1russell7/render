@@ -2,8 +2,27 @@
 // when the reader stops. The region has a rate limit: it writes one text in each gap at most, and it keeps only the
 // newest words of a gap. Thus a fast source does not fill the speech queue of the reader.
 
+import { metrics, type Counter } from "@opentelemetry/api";
+import { RUNTIME_SCOPE } from "./telemetry.ts";
+
 /** The attribute of the element of the live region. */
 export const LIVE_ATTRIBUTE = "data-page-live";
+
+/** The names of the metrics of the live region. */
+export const LIVE_METRICS = {
+  /** The count of the words that a block gave, by the attribute `page.live.outcome`. */
+  words: "page.live.words",
+} as const;
+
+/** The attribute of the end of the words: `said` at once, `waited` to the end of a gap, `replaced` by newer words, or `dropped` at a stop. */
+export const ATTR_LIVE_OUTCOME = "page.live.outcome";
+
+/** The end of some words in the live region. */
+export type LiveOutcome = "said" | "waited" | "replaced" | "dropped";
+
+/** This function makes the counter of the words from the global meter provider. */
+const wordsCount = (): Counter =>
+  metrics.getMeter(RUNTIME_SCOPE).createCounter(LIVE_METRICS.words, { description: "The words that the blocks of a page gave to the live region, by their end", unit: "{words}" });
 
 /** The default gap between two texts of the live region, in milliseconds. */
 export const LIVE_GAP_MS = 2000;
@@ -64,6 +83,8 @@ const platformClock: LiveClock = {
  */
 export function liveGate(write: (words: string) => void, gapMs: number = LIVE_GAP_MS, clock: LiveClock = platformClock): LiveGate {
   if (!Number.isFinite(gapMs) || gapMs < 0) throw new RangeError(`the gap of a live region must be a finite number of 0 or more, not ${gapMs}`);
+  const words = wordsCount();
+  const count = (outcome: LiveOutcome): void => words.add(1, { [ATTR_LIVE_OUTCOME]: outcome });
   let last: number | undefined;
   let waiting: string | undefined;
   let cancel: (() => void) | undefined;
@@ -72,25 +93,29 @@ export function liveGate(write: (words: string) => void, gapMs: number = LIVE_GA
   const flush = (): void => {
     cancel = undefined;
     if (stopped || waiting === undefined) return;
-    const words = waiting;
+    const text = waiting;
     waiting = undefined;
     last = clock.now();
-    write(words);
+    count("waited");
+    write(text);
   };
 
   return {
-    say(words) {
-      if (stopped || words.trim() === "") return;
+    say(text) {
+      if (stopped || text.trim() === "") return;
       const now = clock.now();
       if (cancel === undefined && (last === undefined || now - last >= gapMs)) {
         last = now;
-        write(words);
+        count("said");
+        write(text);
         return;
       }
-      waiting = words;
+      if (waiting !== undefined) count("replaced");
+      waiting = text;
       cancel ??= clock.after(Math.max(0, (last ?? now) + gapMs - now), flush);
     },
     stop() {
+      if (!stopped && waiting !== undefined) count("dropped");
       stopped = true;
       waiting = undefined;
       cancel?.();
