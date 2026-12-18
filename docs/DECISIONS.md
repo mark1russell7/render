@@ -309,3 +309,17 @@ The releases `0.5.0` to `0.6.3` of the kernel did not change render. Render has 
 - The span of the mount of the table view is a child of the span that failed, with the attribute `page.block.fallback`.
 
 **Why:** A block that goes from a page gives its reader no sign that data is absent. The data of the block is there when only its component fails, so the reader gets the data. This decision replaces the rule of the first version of AD-49, which removed the block.
+
+## AD-51: The state of a page and the run of its actions
+
+**Question:** Where does a page keep its state, and how does an action run? **Decision:** The function `pageState` of the entry `/runtime` keeps the state in the node store of `@mark1russell7/render-node`. An action runs through `runAction`, and a call goes to the caller of the host.
+
+- Each state field is a node. Each binding has a node: a record of the fields that its read uses. A binding with steps uses each field, because a step program can read the full state.
+- The epoch of a write gives the binding nodes that changed. The runtime reads only these bindings again. A field that keeps its value starts no read.
+- The result of each binding and the call mark of each block are nodes too. `facts()` gives the facts of the draw plan from the store.
+- A set writes a field. A call runs a read procedure and writes the output to the field `into`. An output that does not fit the schema of the field is a problem, and the field keeps its value.
+- The runtime serves the source kinds `procedure` and `state`. The kind `procedure` applies the read rule of AD-47 before each read. An adapter of the host does not replace it.
+- A newer call of an action or of a binding aborts the signal of the older call, and the runtime drops the older answer.
+- The context pool of AD-47 holds the label, the icon and the flags of an action. The command stays in the page action, because the pool holds no function.
+
+**Why:** A page is data that a builder edits. A second reactive map keeps a second copy of the state of the node store. A read rule only at the write check lets a page from another store start a write, so the runtime applies it again. Without the drop of an older answer, a slow answer of an old filter replaces the list of the new filter.

@@ -165,6 +165,26 @@ A module exports one function of the type `Mount`. The runtime makes the shadow 
 
 [The mount contract](https://mark1russell7.github.io/render/reference/mount/) has the types, the rules and an example of each side.
 
+## The page state
+
+```ts
+import { pageState } from "@mark1russell7/render-page/runtime";
+
+const made = pageState(page.value, { procedures, call, onChange, onProblem }); // err: the problems of a bad page
+const state = made.value;
+await state.dispatch("filter", "change", { text: "ap" }); // the actions of the event, one after the other
+planPage(page.value, { catalog, ...state.facts() }); // the plan of each block from the state
+state.stop(); // a later answer changes nothing
+```
+
+The state of a page is in the node store of `@mark1russell7/render-node`, with no other reactive map.
+
+- **Nodes.** Each state field is a node. Each binding has a node of the fields that its read uses. A write of a field changes that node, and the runtime reads the binding again.
+- **Actions.** An action runs through `runAction`. A set writes a field. A call runs a read procedure with `call`, the caller of the host, and writes the output to the field `into`.
+- **The read rule.** The runtime applies the rule of actions at each run, and at each read of a binding with the source kind `procedure`. An adapter of the host does not replace that kind.
+- **Order.** A newer call of an action or a binding aborts the signal of the older call. The runtime drops the older answer, so the state follows the last event.
+- **Telemetry.** Each run has the span `page.action.run`, and each read of a binding has the span `page.binding.read`. The call runs in the span of its action. Each problem gives one error record to `onProblem`.
+
 ## More
 
 - [The site](https://mark1russell7.github.io/render/): the guide, live demos and the viewer.

@@ -149,8 +149,8 @@ const fieldsOfArgs = (args: unknown, out: Set<string>): void => {
 };
 
 /**
- * This function gives the state fields that the read of a binding uses: the `{ $state }` arguments, the field of a
- * `state` source, and each field for a binding with steps, because a step program can read the full state.
+ * This function gives the state fields that the read of a binding uses: the `{ $state }` arguments and the field of a
+ * `state` source. A binding with steps uses each field, because a step program can read the full state.
  */
 export function bindingReads(binding: Binding, fields: readonly string[]): string[] {
   if (binding.steps !== undefined && binding.steps.length > 0) return [...fields];
@@ -179,8 +179,8 @@ const changeOf = (changed: ReadonlySet<NodeId>): StateChange => {
 const seconds = (start: number): number => (performance.now() - start) / 1000;
 
 /**
- * This function makes the state of a page: a node for each state field with its initial value or its value from the
- * address, and a node for each binding. It starts the first read of each binding. A page that fails the form check
+ * This function makes the state of a page. Each state field gets a node with its initial value or its value from the
+ * address. Each binding gets a node. It starts the first read of each binding. A page that fails the form check
  * gives its problems, so no action of a bad page runs.
  */
 export function pageState(page: unknown, options: PageStateOptions): Result<PageState, readonly PageProblem[]> {
