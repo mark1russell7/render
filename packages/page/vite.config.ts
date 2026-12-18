@@ -12,7 +12,7 @@ export default defineConfig({
     outDir: file("dist"),
     emptyOutDir: true,
     rolldownOptions: {
-      input: { page: file("index.html"), ...Object.fromEntries(["gauge", "leaky", "faulty", "table"].map((name) => [`shared/${name}`, file(`modules/${name}.ts`)])) },
+      input: { page: file("index.html"), layout: file("layout.html"), ...Object.fromEntries(["gauge", "leaky", "faulty", "table", "counter", "unlabeled"].map((name) => [`shared/${name}`, file(`modules/${name}.ts`)])) },
       // A page imports the modules at run time, so each module keeps its exports.
       preserveEntrySignatures: "strict",
       output: { entryFileNames: (chunk) => (chunk.name.startsWith("shared/") ? "[name].js" : "assets/[name]-[hash].js") },

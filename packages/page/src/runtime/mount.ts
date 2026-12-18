@@ -12,6 +12,7 @@ import type { Mount, Mounted, Theme, ViewInput } from "./contract.ts";
 import type { LoadProblem, LoadProblemKind, ModuleLoader } from "./loader.ts";
 import { ATTR_BLOCK_FALLBACK, ATTR_BLOCK_VIEW, ATTR_MOUNT_CANCELLED, ATTR_UPDATE_REASON, blockAttributes, blockInstruments, MOUNT_SPAN, reportBlockProblem, UPDATE_SPAN, type BlockPart, type UpdateReason } from "./block-telemetry.ts";
 import { blockFallback, FALLBACK_ATTRIBUTE, missingWords, type Fallback, type TableHandle, type TableView } from "./fallback.ts";
+import type { LiveRegion } from "./live.ts";
 import { paintTheme, sameTheme } from "./theme.ts";
 
 /** The attribute of the host element of a block. Its value is the key of the block. */
@@ -55,6 +56,8 @@ export interface MounterOptions {
   readonly table?: TableView;
   /** The document of the page. The default is the global document. */
   readonly document?: Document;
+  /** The polite live region of the page (`liveRegion`). The `announce` function of each block gives words to it. */
+  readonly live?: Pick<LiveRegion, "announce">;
 }
 
 /** The handle of one block. */
@@ -277,6 +280,9 @@ export function blockMounter(options: MounterOptions): BlockMounter {
         },
         addStyle: (css: string): void => {
           if (now.live) addStyle(css);
+        },
+        announce: (words: string): void => {
+          if (!closed && now.live) options.live?.announce(words);
         },
       };
       const failMount = (words: string, cause?: unknown): void => {

@@ -3,13 +3,13 @@ import * as fc from "fast-check";
 import { seedOf } from "@mark1russell7/rigor-generators";
 import { DARK, LIGHT } from "../../test/themes.ts";
 import { THEME_TOKENS, type Theme } from "./contract.ts";
-import { readTheme, sameTheme } from "./theme.ts";
+import { readTheme, REDUCED_MOTION, sameTheme } from "./theme.ts";
 
 /** An element whose computed style has these values. */
-const element = (values: Readonly<Record<string, string>>, colorScheme: string, systemDark = false): Element => {
+const element = (values: Readonly<Record<string, string>>, colorScheme: string, systemDark = false, reduceMotion = false): Element => {
   const view = {
     getComputedStyle: () => ({ colorScheme, getPropertyValue: (name: string) => values[name] ?? "" }),
-    matchMedia: () => ({ matches: systemDark }),
+    matchMedia: (query: string) => ({ matches: query === REDUCED_MOTION ? reduceMotion : systemDark }),
   };
   return { ownerDocument: { defaultView: view } } as unknown as Element;
 };
@@ -32,6 +32,11 @@ describe("the read of the theme of a page", () => {
     expect(readTheme(element(LIGHT.tokens, colorScheme, systemDark))).toMatchObject({ tag: "ok", value: { scheme } });
   });
 
+  it("reads the reduced motion setting of the system, and gives no motion field without it", () => {
+    expect(readTheme(element(LIGHT.tokens, "light", false, true))).toEqual({ tag: "ok", value: { ...LIGHT, motion: "reduce" } });
+    expect(readTheme(element(LIGHT.tokens, "light", true, false))).toEqual({ tag: "ok", value: LIGHT });
+  });
+
   it("maps the names of another token file, and adds more tokens of the page", () => {
     const { "--ink": ink, ...rest } = LIGHT.tokens;
     const page = element({ ...rest, "--color-ink": ink, "--own": "1px" }, "light");
@@ -49,6 +54,11 @@ describe("the read of the theme of a page", () => {
 });
 
 describe("the comparison of two themes", () => {
+  it("is false for another motion setting, and the motion full is the same as no motion", () => {
+    expect(sameTheme(LIGHT, { ...LIGHT, motion: "reduce" })).toBe(false);
+    expect(sameTheme(LIGHT, { ...LIGHT, motion: "full" })).toBe(true);
+  });
+
   it("is true only for the same scheme and the same tokens", () => {
     const theme = fc.record({ scheme: fc.constantFrom("light", "dark"), name: fc.constantFrom(...THEME_TOKENS, "--own" as const), value: fc.constantFrom("#000", "#fff") });
     const made = ({ scheme, name, value }: { scheme: "light" | "dark"; name: `--${string}`; value: string }): Theme => ({ scheme, tokens: { ...LIGHT.tokens, [name]: value } });

@@ -26,7 +26,7 @@ interface Calls {
 }
 
 /** A page with a false DOM, whose one module is the mount function `component`. The default component keeps its calls. */
-const page = (options: { readonly component?: Mount; readonly load?: () => Promise<unknown>; readonly onEvent?: MounterOptions["onEvent"] } = {}) => {
+const page = (options: { readonly component?: Mount; readonly load?: () => Promise<unknown>; readonly onEvent?: MounterOptions["onEvent"]; readonly live?: MounterOptions["live"] } = {}) => {
   const document = new FakeDocument();
   const calls: Calls[] = [];
   const events: unknown[][] = [];
@@ -43,6 +43,7 @@ const page = (options: { readonly component?: Mount; readonly load?: () => Promi
     onEvent: options.onEvent ?? ((...event) => void events.push(event)),
     onProblem: (problem) => void problems.push(problem),
     document: document as unknown as Document,
+    ...(options.live === undefined ? {} : { live: options.live }),
   });
   const mount = (p: DrawPlan) => mounter.mount(document.body as unknown as Element, p);
   return { document, mounter, mount, keep, calls, events, problems };
@@ -167,6 +168,19 @@ describe("the update of a block", () => {
 });
 
 describe("the style of a block", () => {
+  it("stops the CSS motion of each block under the reduced motion setting, and a change of the setting is one update", async () => {
+    const { document, mount, mounter, calls } = page();
+    await mount(plan("b")).ready;
+    const sheet = () => document.sheets[0]?.text ?? "";
+    // With no motion in the theme, the setting of the system stops the motion.
+    expect(sheet()).toContain("@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.001ms !important;");
+    mounter.setTheme({ ...LIGHT, motion: "reduce" });
+    expect(sheet()).toMatch(/^:host \{ display: block; \} \*, \*::before, \*::after \{ animation-duration/u);
+    expect(only(calls).updates.map((u) => u.theme.motion)).toEqual(["reduce"]);
+    mounter.setTheme({ ...LIGHT, motion: "reduce" });
+    expect(only(calls).updates).toHaveLength(1);
+  });
+
   it("shares one theme sheet and one sheet for each style text between the blocks of a page", async () => {
     const css = "p { color: var(--ink); }";
     const { document, mounter, mount, calls } = page();
@@ -208,6 +222,25 @@ describe("the events of a block", () => {
     block.unmount();
     emit("pick", { id: "late" });
     expect(events).toEqual([["b", "pick", { id: "a" }], ["b", "clear", undefined]]);
+  });
+
+  it("gives the words of a block to the live region of the page, until the unmount", async () => {
+    const said: string[] = [];
+    const { mount, calls } = page({ live: { announce: (words) => void said.push(words) } });
+    const block = mount(plan("b"));
+    await block.ready;
+    const { announce } = only(calls).input;
+    announce("The load is 7.");
+    block.unmount();
+    announce("late");
+    expect(said).toEqual(["The load is 7."]);
+  });
+
+  it("ignores the words of a block on a page with no live region", async () => {
+    const { mount, calls, problems } = page();
+    await mount(plan("b")).ready;
+    expect(() => only(calls).input.announce("The load is 7.")).not.toThrow();
+    expect(problems).toEqual([]);
   });
 
   it("draws the plan and the theme that the host set during the mount", async () => {
