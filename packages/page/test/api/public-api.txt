@@ -72,6 +72,7 @@ nodeAt: build/index.d.ts#nodeAt
 pageAlgebra: build/index.d.ts#pageAlgebra
 pageProblems: build/plan.chunk.d.ts#pageProblems
 placeOf: build/index.d.ts#placeOf
+plainData: build/plan.chunk.d.ts#plainData
 planBlock: build/plan.chunk.d.ts#planBlock
 planPage: build/plan.chunk.d.ts#planPage
 problem: build/plan.chunk.d.ts#problem
@@ -602,6 +603,9 @@ declare function linkState(value: PageValue, state: Readonly<Record<string, Json
 
 ### build/plan.chunk.d.ts#pageProblems
 declare function pageProblems(data: unknown, options?: ReadOptions): PageProblem[];
+
+### build/plan.chunk.d.ts#plainData
+declare function plainData(value: Json): Json;
 
 ### build/plan.chunk.d.ts#planBlock
 declare function planBlock(value: PageValue, key: string, facts: DrawFacts): BlockPlan;

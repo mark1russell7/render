@@ -24,7 +24,7 @@ export {
   type StoredPage,
 } from "./format.ts";
 export { problem, problemText, under, type Path } from "./problem.ts";
-export { STATE_ROOT, eventRef, jsonProblems, refProblems, resolveArg, stateRef, type ArgValues } from "./args.ts";
+export { STATE_ROOT, eventRef, jsonProblems, plainData, refProblems, resolveArg, stateRef, type ArgValues } from "./args.ts";
 export { KEY_RULE, formatNumber, pageProblems, readPage, readValue, valueProblems, type ReadOptions } from "./check.ts";
 export {
   BLOCK_FIELDS,

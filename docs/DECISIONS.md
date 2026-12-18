@@ -258,7 +258,10 @@ The releases `0.5.0` to `0.6.3` of the kernel did not change render. Render has 
 **Question:** Which form does a page of blocks have in a store, and what can its actions do? **Decision:** A page is a stored coeval envelope of the type `page`, in the format `page/1`, in the package `@mark1russell7/render-page`. The store keys (`format`, `id`, `version`, `updated`, `workspace` and `edition`) are beside the envelope keys. A typed change sets only a part of the value. An action starts only a read procedure, or it writes a state field of the page.
 
 - A block names a component record of the catalog of splay by its id. The package has no registry of components.
-- `page/1` evaluates nothing. Thus the envelope has no `name` and no `own` entries, and the props and the rows of a block hold no envelope.
+- `page/1` evaluates nothing. Thus the envelope has no `name` and no `own` entries. The props, the rows and the initial values hold no envelope, except a `lit` document.
+- A `lit` document is the escape for plain data with the form of an envelope, for example a row `{ "type": "cpu", "value": 3 }`. Its value stays as it is. The draw plan, the page state and the write check use the plain data.
+- The cost: a writer must put each such record, or the full list of rows, in a `lit` document. Without it, the check refuses the data and its words name the escape.
+- The check does not read the schema of a prop to find an envelope. The form check has no catalog, so one page must have one meaning on each host.
 - An argument of a call holds JSON, `lit` documents and `ref` documents. A reference reads the root `event` or the path `names`, `state`, field. The other roots of coeval are refused. A call has no nested call.
 - The host gives the facts of each procedure: its effect and the flag for page actions. Only a procedure with the effect `read` and the flag passes. An unknown procedure is refused. `runAction` applies the rule again at run time.
 - A page has no confirm words, because no action of `page/1` writes outside the page.

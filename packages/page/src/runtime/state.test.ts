@@ -88,6 +88,12 @@ const endsSoon = (promise: Promise<unknown>): Promise<"done" | "hang"> => Promis
 const withAction = (action: unknown): PageValue => ({ ...copyJson(attackFixture().page.value), actions: [action as PageAction] });
 
 describe("the page state in the node store", () => {
+  it("starts a field with the plain data of its literal document", () => {
+    const page = filterValue();
+    const { state } = host({ ...page, state: { ...page.state, axis: { schema: { type: "object" }, initial: { type: "lit", value: { type: "time", value: 0 } } } } });
+    expect(state.facts().state["axis"]).toEqual({ type: "time", value: 0 });
+  });
+
   it("keeps each state field and the reads of each binding as nodes of render-node", async () => {
     const { state } = host(filterValue());
     await state.settled();

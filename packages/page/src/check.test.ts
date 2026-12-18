@@ -97,11 +97,40 @@ describe("the blocks", () => {
     expect(pointers(page)).toContain("/value/blocks/picker");
   });
 
-  it("refuses an envelope in props and rows: page/1 evaluates nothing", () => {
+  it("refuses an envelope in props and rows, and names the escape: page/1 evaluates nothing", () => {
     const page = data();
-    page.value.blocks["picker"] = { view: "table.rows", rows: { rows: [{ type: "ref", value: ["world", "user"] }] } };
-    page.value.blocks["note"] = { view: "text.note", props: { body: { type: "lit", value: "x" } } };
-    expect(pointers(page)).toEqual(["/value/blocks/picker/rows/rows/0", "/value/blocks/note/props/body"]);
+    page.value.blocks["picker"] = { view: "table.rows", rows: [{ type: "cpu", value: 3 }] };
+    page.value.blocks["note"] = { view: "text.note", props: { body: { type: "ref", value: ["world", "user"] } } };
+    expect(pointers(page)).toEqual(["/value/blocks/picker/rows/0", "/value/blocks/note/props/body"]);
+    expect(pageProblems(page)[0]?.words).toContain('{ "type": "lit", "value": ... }');
+  });
+
+  it("reads plain data with the form of an envelope in a literal document", () => {
+    const page = data();
+    page.value.blocks["picker"] = { view: "table.rows", rows: [{ type: "lit", value: { type: "cpu", value: 3 } }] };
+    page.value.blocks["note"] = { view: "text.note", props: { axis: { type: "lit", value: { type: "time", value: 0 } } } };
+    page.value.state["axis"] = { schema: { type: "object", required: ["type"] }, initial: { type: "lit", value: { type: "time", value: 0 } } };
+    expect(pageProblems(page)).toEqual([]);
+    // One literal document can hold all the rows, also rows with the form of a reference or of a literal document.
+    page.value.blocks["picker"] = { view: "table.rows", rows: { type: "lit", value: [{ type: "ref", value: ["event"] }, { type: "lit", value: 1 }] } };
+    expect(pageProblems(page)).toEqual([]);
+  });
+
+  it("checks the keys, the JSON and the depth of a literal document in props and rows", () => {
+    const page = data();
+    let deep: unknown = 1;
+    for (let i = 0; i < PAGE_LIMITS.jsonDepth; i++) deep = [deep];
+    page.value.blocks["picker"] = { view: "table.rows", rows: [{ type: "lit", value: 1, name: "x" }, { type: "lit", value: { n: Number.NaN } }] };
+    page.value.blocks["note"] = { view: "text.note", props: { type: "lit", value: deep } };
+    const problems = pageProblems(page);
+    expect(problems.map((p) => p.pointer).slice(0, 2)).toEqual(["/value/blocks/picker/rows/0/name", "/value/blocks/picker/rows/1/value/n"]);
+    expect(problems[2]?.words).toContain("depth");
+  });
+
+  it("gives the pointer in the stored page for an initial value in a literal document that does not fit", () => {
+    const page = data();
+    page.value.state["axis"] = { schema: { type: "object", properties: { at: { properties: { value: { type: "number" } } } } }, initial: { at: { type: "lit", value: { type: "time", value: "x" } } } };
+    expect(pointers(page)).toEqual(["/value/state/axis/initial/at/value/value"]);
   });
 
   it("refuses a key that is not safe, and too many blocks", () => {
