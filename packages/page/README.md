@@ -149,6 +149,7 @@ The loader imports each module and version one time, also when many blocks use i
 import { blockMounter, readTheme } from "@mark1russell7/render-page/runtime";
 
 const read = readTheme(document.documentElement); // ok: the theme, err: the tokens that the page does not have
+if (read.tag === "err") throw new Error(`the page has no ${read.error.join(", ")}`);
 const mounter = blockMounter({ loader, theme: read.value, onEvent, onProblem, table }); // one mounter for one page
 const block = mounter.mount(container, plan);
 await block.ready; // true when the module drew the block
@@ -169,19 +170,30 @@ A module exports one function of the type `Mount`. The runtime makes the shadow 
 ## Accessibility
 
 ```ts
-import { liveRegion, pageLayout, REDUCED_MOTION } from "@mark1russell7/render-page/runtime";
+import { blockMounter, liveRegion, pageLayout, readTheme, REDUCED_MOTION } from "@mark1russell7/render-page/runtime";
 
 const live = liveRegion({ gapMs: 2000 }); // one polite live region for one page
-const layout = pageLayout(main, page.value.layout, { onTab }); // rows, columns and tabs, with one slot for each block
+const layout = pageLayout(main, page.value.layout, { onTab, tabListName: () => ({ label: "Views" }) }); // one slot for each block
 const mounter = blockMounter({ loader, theme, live, onEvent, onProblem });
-mounter.mount(layout.slot("latency"), plan);
-matchMedia(REDUCED_MOTION).addEventListener("change", () => mounter.setTheme(readTheme(root).value));
+const slot = layout.slot("latency"); // undefined for a block that the layout does not have
+if (slot !== undefined) mounter.mount(slot, plan);
+matchMedia(REDUCED_MOTION).addEventListener("change", () => {
+  const read = readTheme(document.documentElement);
+  if (read.tag === "ok") mounter.setTheme(read.value);
+});
+live.announce("The read failed.", "error"); // a routine word does not replace it
 ```
 
 - **Tabs.** A tabs node has the roles of a tab list: `tablist`, `tab` and `tabpanel`. The list has one tab stop. The arrow keys, Home and End move between the tabs.
+- **Keys and direction.** A key with Alt, Control or Meta stays with the browser. On a page from right to left, the arrow keys go the other way.
+- **Name of a tab list.** The option `tabListName` gives `{ label }` for `aria-label`, or `{ labelledBy }` for `aria-labelledby`.
+- **Style of a layout.** A detached container gets the style when it comes into the document or into a shadow root.
+- **Telemetry of the tabs.** Each change of a tab adds to the metric `page.layout.tab.changes`, with its cause: `click`, `key` or `host`.
 - **Reading order.** The order of the nodes is the order of the layout. A row becomes a column under 600 px, and the reading order stays the same.
 - **Events.** Each event of a component must have a keyboard path. Send it from a button, a link or a form control. Another element needs a role, a tab stop and a key handler.
 - **Live updates.** A component gives words about a live update to `announce`. The live region of the page is polite. Its rate limit writes one text in each gap, with the newest words of the gap.
+- **Errors.** `announce(words, "error")` gives the words of an error. They go first, and a routine word does not replace them.
+- **Telemetry of the live region.** The metric `page.live.words` counts the announcements by their end.
 - **Motion.** `readTheme` reads the reduced motion setting into the field `motion` of the theme. Under that setting, the runtime stops each CSS animation and transition of a block. A component then shows each end value at once.
 - **Tests.** The browser tests do an axe check of three fixture pages, and they start each event with the keyboard only. A budget holds the load time of a page of ten blocks at the 75th percentile.
 

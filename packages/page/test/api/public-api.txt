@@ -110,6 +110,7 @@ ATTR_MODULE_EXPORT: build/runtime.d.ts#ATTR_MODULE_EXPORT
 ATTR_MODULE_VERSION: build/runtime.d.ts#ATTR_MODULE_VERSION
 ATTR_MOUNT_CANCELLED: build/runtime.d.ts#ATTR_MOUNT_CANCELLED
 ATTR_STALE: build/runtime.d.ts#ATTR_STALE
+ATTR_TAB_CAUSE: build/runtime.d.ts#ATTR_TAB_CAUSE
 ATTR_UPDATE_REASON: build/runtime.d.ts#ATTR_UPDATE_REASON
 type ActionOutcome: build/runtime.d.ts#ActionOutcome
 type AddressOptions: build/runtime.d.ts#AddressOptions
@@ -124,6 +125,7 @@ type BlockProblemKind: build/runtime.d.ts#BlockProblemKind
 type CallRequest: build/runtime.d.ts#CallRequest
 FALLBACK_ATTRIBUTE: build/runtime.d.ts#FALLBACK_ATTRIBUTE
 LAYOUT_ATTRIBUTE: build/runtime.d.ts#LAYOUT_ATTRIBUTE
+LAYOUT_METRICS: build/runtime.d.ts#LAYOUT_METRICS
 LIVE_ATTRIBUTE: build/runtime.d.ts#LIVE_ATTRIBUTE
 LIVE_GAP_MS: build/runtime.d.ts#LIVE_GAP_MS
 LIVE_METRICS: build/runtime.d.ts#LIVE_METRICS
@@ -133,6 +135,7 @@ type LayoutOptions: build/runtime.d.ts#LayoutOptions
 type LiveClock: build/runtime.d.ts#LiveClock
 type LiveGate: build/runtime.d.ts#LiveGate
 type LiveOutcome: build/runtime.d.ts#LiveOutcome
+type LivePriority: build/runtime.d.ts#LivePriority
 type LiveRegion: build/runtime.d.ts#LiveRegion
 type LiveRegionOptions: build/runtime.d.ts#LiveRegionOptions
 type LoadProblem: build/runtime.d.ts#LoadProblem
@@ -166,6 +169,8 @@ type StateChange: build/runtime.d.ts#StateChange
 type StateProblem: build/runtime.d.ts#StateProblem
 type StateProblemKind: build/runtime.d.ts#StateProblemKind
 THEME_TOKENS: build/runtime.d.ts#THEME_TOKENS
+type TabCause: build/runtime.d.ts#TabCause
+type TabListName: build/runtime.d.ts#TabListName
 type TableView: build/runtime.d.ts#TableView
 type Theme: build/runtime.d.ts#Theme
 type ThemeToken: build/runtime.d.ts#ThemeToken
@@ -697,6 +702,9 @@ export declare const ATTR_MOUNT_CANCELLED = "page.block.mount.cancelled";
 ### build/runtime.d.ts#ATTR_STALE
 export declare const ATTR_STALE = "page.state.stale";
 
+### build/runtime.d.ts#ATTR_TAB_CAUSE
+export declare const ATTR_TAB_CAUSE = "page.layout.tab.cause";
+
 ### build/runtime.d.ts#ATTR_UPDATE_REASON
 export declare const ATTR_UPDATE_REASON = "page.block.update.reason";
 
@@ -781,6 +789,11 @@ export declare const FALLBACK_ATTRIBUTE = "data-page-fallback";
 ### build/runtime.d.ts#LAYOUT_ATTRIBUTE
 export declare const LAYOUT_ATTRIBUTE = "data-page-layout";
 
+### build/runtime.d.ts#LAYOUT_METRICS
+export declare const LAYOUT_METRICS: {
+  readonly tabChanges: "page.layout.tab.changes";
+};
+
 ### build/runtime.d.ts#LIVE_ATTRIBUTE
 export declare const LIVE_ATTRIBUTE = "data-page-live";
 
@@ -806,6 +819,7 @@ interface LayoutOptions {
   readonly document?: Document;
   readonly id?: string;
   readonly onTab?: (path: LayoutPath, index: number) => void;
+  readonly tabListName?: (path: LayoutPath) => TabListName | undefined;
 }
 
 ### build/runtime.d.ts#LiveClock
@@ -816,17 +830,20 @@ interface LiveClock {
 
 ### build/runtime.d.ts#LiveGate
 interface LiveGate {
-  say(words: string): void;
+  say(words: string, priority?: LivePriority): void;
   stop(): void;
 }
 
 ### build/runtime.d.ts#LiveOutcome
 type LiveOutcome = "said" | "waited" | "replaced" | "dropped";
 
+### build/runtime.d.ts#LivePriority
+type LivePriority = "routine" | "error";
+
 ### build/runtime.d.ts#LiveRegion
 interface LiveRegion {
   readonly element: HTMLElement;
-  announce(words: string): void;
+  announce(words: string, priority?: LivePriority): void;
   remove(): void;
 }
 
@@ -884,7 +901,7 @@ type Mount<Props = unknown, Data = unknown> = (root: ShadowRoot, input: MountInp
 ### build/runtime.d.ts#MountInput
 interface MountInput<Props = unknown, Data = unknown> extends ViewInput<Props, Data> {
   readonly emit: (event: string, payload?: unknown) => void;
-  readonly announce: (words: string) => void;
+  readonly announce: (words: string, priority?: LivePriority) => void;
   readonly addStyle: (css: string) => void;
 }
 
@@ -1010,6 +1027,16 @@ type StateProblemKind = "refused" | "invalid" | "call" | "output" | "binding";
 ### build/runtime.d.ts#THEME_TOKENS
 export declare const THEME_TOKENS: readonly ["--bg", "--panel", "--soft", "--line", "--ink", "--muted", "--faint", "--accent", "--accent-soft", "--on-accent", "--series-1", "--series-2", "--series-3", "--series-4", "--font-body", "--font-mono"];
 
+### build/runtime.d.ts#TabCause
+type TabCause = "click" | "key" | "host";
+
+### build/runtime.d.ts#TabListName
+type TabListName = {
+  readonly label: string;
+} | {
+  readonly labelledBy: string;
+};
+
 ### build/runtime.d.ts#TableView
 interface TableView extends ModuleRef {
   readonly view: string;
@@ -1088,4 +1115,4 @@ export declare function readTheme(element: Element, options?: ReadThemeOptions):
 export declare const stateNode: (field: string) => NodeId;
 
 ### build/runtime.d.ts#tabKeyTarget
-export declare function tabKeyTarget(key: string, index: number, count: number): number | undefined;
+export declare function tabKeyTarget(key: string, index: number, count: number, rtl?: boolean): number | undefined;
