@@ -1,6 +1,8 @@
 // The mount contract: the types between the runtime of a page and the module of a component. A module exports one
 // function of the type `Mount`. It uses no framework of the page, so one module draws on each page that has the runtime.
 
+import type { LivePriority } from "./live.ts";
+
 /**
  * The names of the tokens that each theme has. A component uses these names only, so it draws on each page. The names
  * are the custom properties of the token file of a site. A site with other names maps them in `readTheme`.
@@ -68,9 +70,10 @@ export interface MountInput<Props = unknown, Data = unknown> extends ViewInput<P
   readonly emit: (event: string, payload?: unknown) => void;
   /**
    * This function gives words about a live update to the polite live region of the page, for a screen reader. The region
-   * has a rate limit, so the newest words win. A page with no region ignores the words. After the unmount, it does nothing.
+   * has a rate limit, so the newest words win. Give the priority `error` to the words of an error, so a routine word does
+   * not replace them. A page with no region ignores the words. After the unmount, it does nothing.
    */
-  readonly announce: (words: string) => void;
+  readonly announce: (words: string, priority?: LivePriority) => void;
   /**
    * This function adds a style to the root. The blocks of a page share one style sheet for each text. A second call
    * with the same text does nothing. Give it a constant text: a value that changes goes into a custom property.

@@ -226,14 +226,17 @@ describe("the events of a block", () => {
 
   it("gives the words of a block to the live region of the page, until the unmount", async () => {
     const said: string[] = [];
-    const { mount, calls } = page({ live: { announce: (words) => void said.push(words) } });
+    const priorities: unknown[] = [];
+    const { mount, calls } = page({ live: { announce: (words, priority) => void (said.push(words), priorities.push(priority)) } });
     const block = mount(plan("b"));
     await block.ready;
     const { announce } = only(calls).input;
     announce("The load is 7.");
+    announce("The read failed.", "error");
     block.unmount();
     announce("late");
-    expect(said).toEqual(["The load is 7."]);
+    expect(said).toEqual(["The load is 7.", "The read failed."]);
+    expect(priorities).toEqual([undefined, "error"]);
   });
 
   it("ignores the words of a block on a page with no live region", async () => {
