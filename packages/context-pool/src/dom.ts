@@ -343,6 +343,26 @@ export function mountContextPool(container: HTMLElement, options: MountOptions):
   };
 }
 
+/** The facts of a long press of a touch or a pen. They tell the ring from the text selection of the browser. */
+export interface TouchPress {
+  /** The press is on a character of text, not on a space or the padding of a box. */
+  readonly onText: boolean;
+  /** The press is in a link, a button or the head of a row: a control, not text to copy. */
+  readonly inControl: boolean;
+  /** The page has a text selection that is not empty. */
+  readonly selected: boolean;
+}
+
+/**
+ * This function tells if a long press of a touch or a pen opens the ring.
+ * A long press on text selects the text, as on each other page of a phone. A press on a control or off the text opens the ring.
+ * A selection that the browser started stops the ring too.
+ */
+export const touchOpensRing = (press: TouchPress): boolean => !press.selected && (press.inControl || !press.onText);
+
+/** The selector of the controls in which a long press opens the ring, also on text. */
+export const RING_CONTROLS = 'a[href],button,summary,[role="button"],[role="link"]';
+
 /** The options of `bindTrigger`. */
 export interface TriggerOptions {
   /** The time of a long press in milliseconds. The default is 650. */
