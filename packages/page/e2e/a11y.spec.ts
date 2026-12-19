@@ -82,7 +82,7 @@ test.describe("the axe check", () => {
 test.describe("the tabs of a layout", () => {
   test("have the roles of a tab list, with one tab stop and a panel with the name of its tab", async ({ page }) => {
     await openLayout(page);
-    const tabs = page.getByRole("tablist").getByRole("tab");
+    const tabs = page.getByRole("tablist", { name: "Service views" }).getByRole("tab");
     await expect(tabs).toHaveText(["Counts", "Stores", "Tables"]);
     expect(await tabs.evaluateAll((all) => all.map((t) => [t.getAttribute("aria-selected"), t.getAttribute("tabindex")]))).toEqual([
       ["true", "0"],
@@ -106,6 +106,41 @@ test.describe("the tabs of a layout", () => {
       await expect(page.getByRole("tabpanel", { name })).toBeVisible();
     }
     expect(await page.evaluate(() => window.layoutFixture.tabs)).toEqual([[[1], 1], [[1], 2], [[1], 0], [[1], 2], [[1], 0], [[1], 2]]);
+  });
+});
+
+test.describe("the keys and the style of a tab list", () => {
+  test("leaves an arrow key with Alt, Control or Meta to the browser, and does not change the tab", async ({ page }) => {
+    await openLayout(page);
+    await page.getByRole("tab", { name: "Counts" }).focus();
+    await page.keyboard.press("ArrowRight");
+    await page.evaluate(() => {
+      // The listener of the window runs after the listener of the tab list, so it sees what the list did.
+      addEventListener("keydown", (event) => {
+        if (event.key.startsWith("Arrow")) document.body.dataset["prevented"] = `${document.body.dataset["prevented"] ?? ""}${String(event.defaultPrevented)};`;
+      });
+    });
+    for (const key of ["Alt+ArrowLeft", "Control+ArrowRight", "Meta+ArrowLeft"]) await page.keyboard.press(key);
+    await expect(page.getByRole("tab", { selected: true })).toHaveText("Stores");
+    expect(await page.evaluate(() => document.body.dataset["prevented"])).toBe("false;false;false;");
+    expect(await page.evaluate(() => window.layoutFixture.tabs)).toEqual([[[1], 1]]);
+  });
+
+  test("moves the other way with the arrow keys on a page from right to left", async ({ page }) => {
+    await openLayout(page);
+    await page.evaluate(() => document.documentElement.setAttribute("dir", "rtl"));
+    await page.getByRole("tab", { name: "Counts" }).focus();
+    const selected = page.getByRole("tab", { selected: true });
+    await page.keyboard.press("ArrowLeft");
+    await expect(selected).toHaveText("Stores");
+    await page.keyboard.press("ArrowRight");
+    await expect(selected).toHaveText("Counts");
+  });
+
+  test("adds the style of a layout that comes into a shadow root after its draw", async ({ page }) => {
+    await openLayout(page);
+    await page.evaluate(() => window.layoutFixture.detached());
+    await expect(page.getByRole("tablist", { name: "Later views" })).toHaveCSS("display", "flex");
   });
 });
 

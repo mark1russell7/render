@@ -27,6 +27,10 @@ export interface FakeEvent {
   readonly key?: string;
   readonly target?: FakeNode;
   readonly path?: readonly FakeNode[];
+  readonly altKey?: boolean;
+  readonly ctrlKey?: boolean;
+  readonly metaKey?: boolean;
+  readonly shiftKey?: boolean;
   prevented?: boolean;
 }
 
@@ -95,6 +99,10 @@ export class FakeNode {
     for (const listener of this.listeners.get(type) ?? []) listener(full);
     return full;
   }
+  /** This function gives the direction of the node: the `dir` attribute of the node or of its nearest parent. */
+  direction(): string {
+    return this.attributes.get("dir") ?? this.parent?.direction() ?? "ltr";
+  }
   focus(): void {
     if (this.owner !== undefined) this.owner.activeElement = this;
   }
@@ -111,22 +119,54 @@ export class FakeShadowRoot extends FakeNode {
   }
 }
 
+/** A false resize observer. It runs its callback only when a test calls `resize` of the document. */
+export class FakeResizeObserver {
+  readonly observed: Set<FakeNode> = new Set();
+  private readonly run: () => void;
+  private readonly all: Set<FakeResizeObserver>;
+  constructor(run: () => void, all: Set<FakeResizeObserver>) {
+    this.run = run;
+    this.all = all;
+  }
+  observe(node: FakeNode): void {
+    this.observed.add(node);
+    this.all.add(this);
+  }
+  disconnect(): void {
+    this.observed.clear();
+    this.all.delete(this);
+  }
+  notify(): void {
+    this.run();
+  }
+}
+
 /** A false document, with the count of the style sheets that it made. */
 export class FakeDocument {
   readonly body: FakeNode = new FakeNode("body", this);
   readonly sheets: FakeSheet[] = [];
   adoptedStyleSheets: readonly FakeSheet[] = [];
   activeElement: FakeNode | undefined;
+  /** The resize observers that observe a node. */
+  readonly observers: Set<FakeResizeObserver> = new Set();
   readonly defaultView: {
     readonly CSSStyleSheet: new () => FakeSheet;
+    readonly ResizeObserver: new (run: () => void) => FakeResizeObserver;
+    readonly getComputedStyle: (node: FakeNode) => { readonly direction: string };
     readonly Document: typeof FakeDocument;
     readonly ShadowRoot: typeof FakeShadowRoot;
   };
   constructor() {
-    const { sheets } = this;
+    const { sheets, observers } = this;
     this.defaultView = {
       Document: FakeDocument,
       ShadowRoot: FakeShadowRoot,
+      getComputedStyle: (node) => ({ direction: node.direction() }),
+      ResizeObserver: class extends FakeResizeObserver {
+        constructor(run: () => void) {
+          super(run, observers);
+        }
+      },
       CSSStyleSheet: class extends FakeSheet {
         constructor() {
           super();
@@ -134,6 +174,10 @@ export class FakeDocument {
         }
       },
     };
+  }
+  /** This function runs each resize observer, as a browser does after a change of a box. */
+  resize(): void {
+    this.observers.forEach((observer) => observer.notify());
   }
   createElement(tag: string): FakeNode {
     return new FakeNode(tag, this);
