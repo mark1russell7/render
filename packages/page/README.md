@@ -53,7 +53,8 @@ A page is a stored [coeval](https://www.npmjs.com/package/@mark1russell7/coeval)
 The parts of the value:
 
 - **Layout.** A tree of `row`, `column`, `tabs` and `block` nodes, of depth 8 or less. Each block has exactly one place. A row becomes a column on a narrow screen.
-- **Blocks.** A block has the id of a component record (`view`), an optional `major`, `props`, and the key of a binding or inline `rows`. Props and rows are plain JSON: they hold no envelope, because `page/1` evaluates nothing.
+- **Blocks.** A block has the id of a component record (`view`), an optional `major`, `props`, and the key of a binding or inline `rows`. Props and rows are plain JSON, because `page/1` evaluates nothing.
+- **Plain data with the form of an envelope.** A record with only the keys `type` and `value` has that form, for example `{ "type": "cpu", "value": 3 }`. Write it in a literal document: `{ "type": "lit", "value": { "type": "cpu", "value": 3 } }`. One literal document can hold all the rows. This rule is for props, rows and initial values. The draw plan and the page state have the plain data, and `plainData` gives it to other readers.
 - **Bindings.** The binding documents of `@mark1russell7/splay/bind`. Each step needs its time budget (`budgetMs`). Each `{ $state }` names a state field of the page.
 - **Actions.** An action starts a read procedure (`{ call, into }`) or writes a state field (`{ set, value }`). The call is a coeval envelope: its type is the path of the procedure, and its value is the input.
 - **State fields.** Each field has a JSON Schema, an optional initial value, and `keep`: `view` (the default) or `link` (the address of the page keeps the value).

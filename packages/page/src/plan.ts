@@ -8,6 +8,7 @@ import type { Result } from "@mark1russell7/optional";
 import { schemaChecker } from "@mark1russell7/optional/schema";
 import type { BindError, Bound, StepCut } from "@mark1russell7/splay/bind";
 import { resolveMajor, type Catalog, type ModuleAddress } from "@mark1russell7/splay/catalog";
+import { plainData } from "./args.ts";
 import { placeOf } from "./changes.ts";
 import type { Block, LayoutNode, LayoutPath, PageValue } from "./format.ts";
 
@@ -109,7 +110,7 @@ export function cutOf(cuts: readonly StepCut[]): Cut | undefined {
 /** This function gives the initial value of each state field that has one. */
 export function initialState(value: PageValue): Record<string, Json> {
   const out: Record<string, Json> = {};
-  for (const [key, field] of Object.entries(value.state)) if (field.initial !== undefined) out[key] = field.initial;
+  for (const [key, field] of Object.entries(value.state)) if (field.initial !== undefined) out[key] = plainData(field.initial);
   return out;
 }
 
@@ -165,7 +166,7 @@ export function planBlock(value: PageValue, key: string, facts: DrawFacts): Bloc
   if (!shows(block, state, facts.bound)) return { kind: "hidden", block: key, slot };
   const text = { ...(block.title === undefined ? {} : { title: block.title }), ...(block.note === undefined ? {} : { note: block.note }) };
   const call = facts.calls !== undefined && Object.hasOwn(facts.calls, key) ? { call: facts.calls[key] as CallMark } : {};
-  let data: unknown = block.rows;
+  let data: unknown = block.rows === undefined ? undefined : plainData(block.rows);
   let reading = false;
   let cut: Cut | undefined;
   if (block.bind !== undefined) {
@@ -177,7 +178,7 @@ export function planBlock(value: PageValue, key: string, facts: DrawFacts): Bloc
       cut = cutOf(bound.value.cuts);
     }
   }
-  const resolved = resolveMajor(facts.catalog, block.major === undefined ? block.view : `${block.view}@${block.major}`, block.props ?? {});
+  const resolved = resolveMajor(facts.catalog, block.major === undefined ? block.view : `${block.view}@${block.major}`, plainData(block.props ?? {}));
   if (resolved.tag === "err") {
     const words = resolved.error.map((p) => p.words).join("; ");
     return { kind: "missing", block: key, slot, missing: `the view ${block.view}: ${words}`, fallback: data === undefined ? "none" : "table", ...(data === undefined ? {} : { data }), ...call, ...text };

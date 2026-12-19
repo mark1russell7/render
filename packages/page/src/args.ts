@@ -1,5 +1,6 @@
-// The JSON parts of a page: props, rows and the arguments of commands. In page/1 a page evaluates nothing. Thus props
-// and rows hold no envelope, and an argument holds only literals and reference documents.
+// The JSON parts of a page: props, rows, initial values and the arguments of commands. In page/1 a page evaluates
+// nothing. Thus props, rows and initial values hold only literals, and an argument holds only literals and reference
+// documents. A literal document is the escape for plain data that has the form of an envelope.
 
 import { isEnvelope, isRecord, ref, type Envelope, type Json } from "@mark1russell7/coeval";
 import { err, ok, type Result } from "@mark1russell7/optional";
@@ -34,8 +35,9 @@ const onlyKeys = (value: Readonly<Record<string, unknown>>, keys: readonly strin
   Object.keys(value).find((key) => !keys.includes(key));
 
 /**
- * This function gives the problems of a JSON value. With `envelopes: "none"`, an envelope is a problem (props and
- * rows). With `envelopes: "args"`, an envelope must be a reference document with a page root, or a literal document.
+ * This function gives the problems of a JSON value. With `envelopes: "none"` (props, rows and initial values), an
+ * envelope must be a literal document. With `envelopes: "args"`, it can also be a reference document with a page root.
+ * The value of a literal document is plain data, and it can have the form of an envelope.
  */
 export function jsonProblems(value: unknown, path: Path, mode: { readonly envelopes: "none" | "args"; readonly state: ReadonlySet<string> }): PageProblem[] {
   const out: PageProblem[] = [];
@@ -58,13 +60,13 @@ export function jsonProblems(value: unknown, path: Path, mode: { readonly envelo
       return;
     }
     if (!literal && isEnvelope(at)) {
-      if (mode.envelopes === "none") {
-        out.push(problem(here, "expected JSON with no envelope: page/1 evaluates nothing in props and rows"));
+      if (mode.envelopes === "none" && at.type !== "lit") {
+        out.push(problem(here, 'expected JSON with no envelope: page/1 evaluates nothing here. Plain data with the keys type and value goes in { "type": "lit", "value": ... }'));
         return;
       }
       const extra = onlyKeys(at, ["type", "value"]);
       if (extra !== undefined) {
-        out.push(problem([...here, extra], "expected a reference or a literal document with only the keys type and value"));
+        out.push(problem([...here, extra], `expected a ${mode.envelopes === "none" ? "" : "reference or a "}literal document with only the keys type and value`));
         return;
       }
       if (at.type === "lit") {
@@ -88,6 +90,46 @@ export function jsonProblems(value: unknown, path: Path, mode: { readonly envelo
   };
   walk(value, path, 1, false);
   return out;
+}
+
+const isLiteral = (value: unknown): value is Envelope => isEnvelope(value) && value.type === "lit";
+
+/**
+ * This function gives the plain data of props, rows or an initial value that passed the check: each literal document
+ * gives its value. The value of a literal document stays as it is. Data with no literal document is the same object.
+ */
+export function plainData(value: Json): Json {
+  if (value === null || typeof value !== "object") return value;
+  if (isLiteral(value)) return value.value;
+  if (Array.isArray(value)) {
+    const list: readonly Json[] = value;
+    const items = list.map(plainData);
+    return items.some((item, i) => item !== list[i]) ? items : list;
+  }
+  const fields: Record<string, Json> = {};
+  let changed = false;
+  for (const [key, item] of Object.entries(value)) {
+    const plain = plainData(item);
+    if (plain !== item) changed = true;
+    Object.defineProperty(fields, key, { value: plain, enumerable: true, writable: true, configurable: true });
+  }
+  return changed ? fields : value;
+}
+
+/**
+ * This function gives the JSON Pointer in the stored value for a pointer in its plain data. It adds the step `value`
+ * of the literal document that holds the place.
+ */
+export function storedPointer(value: unknown, pointer: string): string {
+  const steps = pointer.split("/").slice(1);
+  let at = value;
+  for (let i = 0; i <= steps.length; i++) {
+    if (isLiteral(at)) return ["", ...steps.slice(0, i), "value", ...steps.slice(i)].join("/");
+    const key = (steps[i] ?? "").replaceAll("~1", "/").replaceAll("~0", "~");
+    if (Array.isArray(at)) at = at[Number(key)];
+    else at = isRecord(at) && Object.hasOwn(at, key) ? at[key] : undefined;
+  }
+  return pointer;
 }
 
 /**

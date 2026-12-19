@@ -93,6 +93,16 @@ describe("the write check against the host", () => {
     expect(hostProblems(value as unknown as PageValue, HOST).map((p) => p.pointer)[0]).toMatch(/^\/blocks\/picker\/rows/);
   });
 
+  it("checks the plain data of a literal document, with the pointer in the stored page", () => {
+    const value = copyJson(sampleValue()) as unknown as { blocks: Record<string, unknown> };
+    value.blocks["picker"] = { view: "table.rows", props: { axis: { type: "lit", value: { type: "time", value: 0 } } }, rows: { rows: [{ type: "lit", value: { type: "cpu", value: 3 } }] } };
+    value.blocks["note"] = { view: "text.note", props: { type: "lit", value: { body: "x" } } };
+    expect(writeProblems({ ...samplePage(), value }, HOST)).toEqual([]);
+    value.blocks["note"] = { view: "text.note", props: { type: "lit", value: { body: 3 } } };
+    value.blocks["picker"] = { view: "table.rows", rows: { rows: [{ id: "a" }, { type: "lit", value: 3 }] } };
+    expect(hostProblems(value as unknown as PageValue, HOST).map((p) => p.pointer)).toEqual(["/blocks/picker/rows/rows/1/value", "/blocks/note/props/value/body"]);
+  });
+
   it("refuses a binding whose shape the view does not accept, and an event that the view does not emit", () => {
     const value = copyJson(sampleValue()) as unknown as { blocks: Record<string, unknown>; actions: { on: { event: string } }[] };
     value.blocks["errors"] = { view: "chart.time-series", bind: "errors" };

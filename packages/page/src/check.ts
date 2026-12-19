@@ -7,7 +7,7 @@ import { readTime } from "@mark1russell7/optional/read";
 import { schemaChecker } from "@mark1russell7/optional/schema";
 import { checkBinding } from "@mark1russell7/splay/bind";
 import { SHAPES, type Shape } from "@mark1russell7/splay/shapes";
-import { jsonProblems } from "./args.ts";
+import { jsonProblems, plainData, storedPointer } from "./args.ts";
 import { PAGE_FORMAT, PAGE_LIMITS, PAGE_TYPE, STORE_KEYS, type PageProblem, type PageValue, type StoredPage } from "./format.ts";
 import { foundText, problem, under, type Path } from "./problem.ts";
 
@@ -94,8 +94,9 @@ function stateProblems(state: unknown, out: PageProblem[]): Set<string> {
       out.push(...json);
       continue;
     }
-    const fits = checker.value(field["initial"]);
-    if (fits.tag === "err") for (const e of fits.error) out.push({ pointer: problem([...at, "initial"], "").pointer + e.pointer, words: `the initial value does not fit the schema (${e.keyword})` });
+    const initial = field["initial"];
+    const fits = checker.value(plainData(initial));
+    if (fits.tag === "err") for (const e of fits.error) out.push({ pointer: problem([...at, "initial"], "").pointer + storedPointer(initial, e.pointer), words: `the initial value does not fit the schema (${e.keyword})` });
   }
   return names;
 }

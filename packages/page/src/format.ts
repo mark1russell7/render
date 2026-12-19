@@ -66,11 +66,11 @@ export interface Block {
   readonly view: string;
   /** The MAJOR of the record that the block uses. With no major, the block uses the major of the record. */
   readonly major?: number;
-  /** The props of the component. JSON with no envelope. */
+  /** The props of the component: JSON. Plain data with the form of an envelope goes in a `lit` document. */
   readonly props?: Json;
   /** The key of a binding of the page. A block has a binding or inline rows, not the two. */
   readonly bind?: string;
-  /** The inline data of a shape, for a block with no source. JSON with no envelope. */
+  /** The inline data of a shape, for a block with no source: JSON, with the same `lit` rule as the props. */
   readonly rows?: Json;
   /** The title above the block. */
   readonly title?: string;
@@ -84,7 +84,7 @@ export interface Block {
  * A state field of the page, for example a picked id or a window of time.
  *
  * - `schema` is the JSON Schema of the value.
- * - `initial` is the value before the first write. It fits the schema.
+ * - `initial` is the value before the first write. It fits the schema. It has the same `lit` rule as the props.
  * - `keep` tells where the value stays: `view` (the default) until the page closes, `link` in the address of the page.
  */
 export interface StateField {

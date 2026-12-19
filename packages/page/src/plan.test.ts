@@ -39,6 +39,15 @@ describe("the draw plan", () => {
     });
   });
 
+  it("gives the component the plain data of each literal document in props, rows and initial values", () => {
+    const value = copyJson(sampleValue()) as unknown as { blocks: Record<string, unknown>; state: Record<string, unknown> };
+    value.blocks["picker"] = { view: "table.rows", props: { axis: { type: "lit", value: { type: "time", value: 0 } } }, rows: { rows: [{ type: "lit", value: { type: "cpu", value: 3 } }] } };
+    value.state["axis"] = { schema: true, initial: { type: "lit", value: { type: "lit", value: 1 } } };
+    const page = value as unknown as PageValue;
+    expect(planBlock(page, "picker", { catalog: CATALOG })).toMatchObject({ kind: "draw", props: { axis: { type: "time", value: 0 } }, data: { rows: [{ type: "cpu", value: 3 }] } });
+    expect(initialState(page)["axis"]).toEqual({ type: "lit", value: 1 });
+  });
+
   it("names the version of the module: the version of the record, or the major of a kept older module", () => {
     const value = copyJson(sampleValue()) as unknown as { blocks: Record<string, Record<string, unknown>> };
     value.blocks["latency"] = { view: "chart.time-series" };

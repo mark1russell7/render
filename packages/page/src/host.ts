@@ -7,7 +7,7 @@ import { err, ok, type Result } from "@mark1russell7/optional";
 import { schemaChecker } from "@mark1russell7/optional/schema";
 import { resolveMajor, validate, type Catalog } from "@mark1russell7/splay/catalog";
 import { SHAPES } from "@mark1russell7/splay/shapes";
-import { resolveArg, type ArgValues } from "./args.ts";
+import { plainData, resolveArg, storedPointer, type ArgValues } from "./args.ts";
 import { pageProblems, readValue, type ReadOptions } from "./check.ts";
 import type { CallCommand, PageProblem, PageValue, SetCommand, StoredPage } from "./format.ts";
 import { problem, under } from "./problem.ts";
@@ -61,7 +61,7 @@ export function hostProblems(value: PageValue, host: HostFacts): PageProblem[] {
   const events = new Map<string, ReadonlySet<string>>();
   for (const [key, block] of Object.entries(value.blocks)) {
     const at = ["blocks", key];
-    const resolved = resolveMajor(host.catalog, block.major === undefined ? block.view : `${block.view}@${block.major}`, block.props ?? {});
+    const resolved = resolveMajor(host.catalog, block.major === undefined ? block.view : `${block.view}@${block.major}`, plainData(block.props ?? {}));
     if (resolved.tag === "err") {
       for (const p of resolved.error) out.push(problem([...at, "view"], p.words));
       continue;
@@ -71,13 +71,13 @@ export function hostProblems(value: PageValue, host: HostFacts): PageProblem[] {
     const checker = schemaChecker(resolved.value.schema);
     if (checker.tag === "ok") {
       const fits = checker.value(resolved.value.props);
-      if (fits.tag === "err") for (const e of fits.error) out.push({ pointer: problem([...at, "props"], "").pointer + e.pointer, words: `the props do not fit the component ${record.id} (${e.keyword})` });
+      if (fits.tag === "err") for (const e of fits.error) out.push({ pointer: problem([...at, "props"], "").pointer + storedPointer(block.props, e.pointer), words: `the props do not fit the component ${record.id} (${e.keyword})` });
     } else {
       out.push(problem([...at, "view"], `the catalog has a bad props schema for ${record.id}`));
     }
     if (block.rows !== undefined) {
-      const rows = validate(host.catalog, record.id, resolved.value.props, block.rows, host.shapes ?? SHAPES);
-      for (const p of rows) if (p.pointer.startsWith("/rows")) out.push({ pointer: problem(at, "").pointer + p.pointer, words: p.words });
+      const rows = validate(host.catalog, record.id, resolved.value.props, plainData(block.rows), host.shapes ?? SHAPES);
+      for (const p of rows) if (p.pointer.startsWith("/rows")) out.push({ pointer: problem(at, "").pointer + storedPointer({ rows: block.rows }, p.pointer), words: p.words });
     }
     if (block.bind !== undefined) {
       const binding = value.bindings[block.bind];
