@@ -83,6 +83,27 @@ bindTrigger(card, (at) => {
 
 A host that places its own boxes, for example a canvas, uses `pillLayout`, `swellRect` and a `Room` policy in place of the DOM flow.
 
+### A long press on text
+
+On a phone, a long press on text usually selects the text. `touchOpensRing` keeps that selection. It tells if a long press of a touch or a pen opens the ring:
+
+- A press off the text opens the ring.
+- A press in a control opens the ring, also on its text. `RING_CONTROLS` is the selector of the controls: links, buttons and `summary`.
+- A press on other text does not open the ring, so the reader can copy the text.
+- A text selection that is not empty stops the ring.
+
+`bindTrigger` opens on each long press and does not use this rule. A host with text in its nodes listens for the press itself:
+
+```ts
+import { RING_CONTROLS, touchOpensRing } from "@mark1russell7/render-context-pool/dom";
+
+const opens = touchOpensRing({
+  onText, // the host finds if the point is on a character
+  inControl: target.closest(RING_CONTROLS) !== null,
+  selected: document.getSelection()?.isCollapsed === false,
+});
+```
+
 ## More
 
 - [The site](https://mark1russell7.github.io/render/): the guide, live demos and the viewer.

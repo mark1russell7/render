@@ -1,6 +1,15 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ContextAction } from "./actions.ts";
-import { SWELL_ATTRIBUTE, bindTrigger, focusAfter, mountContextPool, type MountOptions } from "./dom.ts";
+import {
+  RING_CONTROLS,
+  SWELL_ATTRIBUTE,
+  bindTrigger,
+  focusAfter,
+  mountContextPool,
+  touchOpensRing,
+  type MountOptions,
+  type TouchPress,
+} from "./dom.ts";
 
 // A small fake DOM: the shell uses only these parts of the DOM, thus the test needs no browser.
 type Listener = (event: FakeEvent) => void;
@@ -496,5 +505,27 @@ describe("the trigger of a pool", () => {
     expect(open).toHaveBeenCalledTimes(1);
     unbind();
     expect(node.count("contextmenu") + node.count("pointerdown") + node.count("pointermove")).toBe(0);
+  });
+});
+
+describe("the press rule of a touch or a pen", () => {
+  // The rule has three facts, so the eight rows are each possible press.
+  const rows: readonly (TouchPress & { readonly opens: boolean })[] = [
+    { onText: false, inControl: false, selected: false, opens: true },
+    { onText: true, inControl: false, selected: false, opens: false },
+    { onText: false, inControl: true, selected: false, opens: true },
+    { onText: true, inControl: true, selected: false, opens: true },
+    { onText: false, inControl: false, selected: true, opens: false },
+    { onText: true, inControl: false, selected: true, opens: false },
+    { onText: false, inControl: true, selected: true, opens: false },
+    { onText: true, inControl: true, selected: true, opens: false },
+  ];
+
+  it.each(rows)("text $onText, control $inControl, selection $selected: opens $opens", ({ opens, ...press }) => {
+    expect(touchOpensRing(press)).toBe(opens);
+  });
+
+  it("names links and buttons as the controls that keep the ring on their text", () => {
+    expect(RING_CONTROLS.split(",")).toEqual(["a[href]", "button", "summary", '[role="button"]', '[role="link"]']);
   });
 });

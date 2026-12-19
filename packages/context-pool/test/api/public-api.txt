@@ -111,11 +111,14 @@ zoomAfter: build/view.chunk.d.ts#zoomAfter
 
 ContextPoolHandle: build/dom.d.ts#ContextPoolHandle
 MountOptions: build/dom.d.ts#MountOptions
+RING_CONTROLS: build/dom.d.ts#RING_CONTROLS
 SWELL_ATTRIBUTE: build/dom.d.ts#SWELL_ATTRIBUTE
+TouchPress: build/dom.d.ts#TouchPress
 TriggerOptions: build/dom.d.ts#TriggerOptions
 bindTrigger: build/dom.d.ts#bindTrigger
 focusAfter: build/dom.d.ts#focusAfter
 mountContextPool: build/dom.d.ts#mountContextPool
+touchOpensRing: build/dom.d.ts#touchOpensRing
 
 ## Declarations
 
@@ -145,8 +148,18 @@ export interface MountOptions {
   readonly margin?: number;
 }
 
+### build/dom.d.ts#RING_CONTROLS
+export declare const RING_CONTROLS = "a[href],button,summary,[role=\"button\"],[role=\"link\"]";
+
 ### build/dom.d.ts#SWELL_ATTRIBUTE
 export declare const SWELL_ATTRIBUTE = "data-context-pool";
+
+### build/dom.d.ts#TouchPress
+export interface TouchPress {
+  readonly onText: boolean;
+  readonly inControl: boolean;
+  readonly selected: boolean;
+}
 
 ### build/dom.d.ts#TriggerOptions
 export interface TriggerOptions {
@@ -162,6 +175,9 @@ export declare function focusAfter(index: number, count: number, key: string): n
 
 ### build/dom.d.ts#mountContextPool
 export declare function mountContextPool(container: HTMLElement, options: MountOptions): ContextPoolHandle;
+
+### build/dom.d.ts#touchOpensRing
+export declare const touchOpensRing: (press: TouchPress) => boolean;
 
 ### build/index.d.ts#PILL_METRICS
 export declare const PILL_METRICS: PillMetrics;
