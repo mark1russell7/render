@@ -4,9 +4,7 @@
 
 import { quantile } from "@mark1russell7/rigor-statistics";
 import { expect, test } from "@playwright/test";
-
-/** The count of loads. Each load has a new browser context, so no load uses the cache of another. */
-const LOADS = 20;
+import { LOADS, loadVerdict } from "./load-budget.ts";
 
 /**
  * The budget of the 75th percentile, in milliseconds. The budget is the largest 75th percentile of the first CI runs,
@@ -26,10 +24,27 @@ test("the page of ten blocks loads within its budget at the 75th percentile", as
     expect(await page.evaluate(() => window.layoutFixture.problems)).toEqual([]);
     await context.close();
   }
-  const p75 = quantile(times, 0.75);
-  const record = { loads: LOADS, p75Ms: Math.round(p75 * 10) / 10, budgetMs: BUDGET_MS, timesMs: times.map((t) => Math.round(t * 10) / 10) };
+  const verdict = loadVerdict(times, BUDGET_MS);
+  const record = {
+    loads: LOADS,
+    p75Ms: Math.round(quantile(times, 0.75) * 10) / 10,
+    budgetMs: BUDGET_MS,
+    outcome: verdict.outcome,
+    timesMs: times.map((t) => Math.round(t * 10) / 10),
+  };
   await info.attach("page-load", { body: JSON.stringify(record), contentType: "application/json" });
   // The line in the log of the job is the record of each run of CI.
   process.stdout.write(`page-load ${JSON.stringify(record)}\n`);
-  expect(p75, `the 75th percentile of ${LOADS} loads`).toBeLessThanOrEqual(BUDGET_MS);
+  expect(verdict.outcome, verdict.reason).toBe("within");
+});
+
+/** This function gives `LOADS` times of 50 ms, with `over` of them at 51 ms. */
+const timesWith = (over: number): number[] => Array.from({ length: LOADS }, (_, i) => (i < over ? 51 : 50));
+
+// The gate of the gate, with times as data: it needs no browser.
+test("the load budget is not within for times over it, and for times that do not decide it", () => {
+  expect(loadVerdict(timesWith(0), 50).outcome).toBe("within");
+  expect(loadVerdict(timesWith(4), 50).outcome).toBe("within");
+  expect(loadVerdict(timesWith(5), 50).outcome).toBe("cannot decide");
+  expect(loadVerdict(timesWith(LOADS), 50).outcome).toBe("beyond");
 });
