@@ -142,6 +142,7 @@ The loader imports each module and version one time, also when many blocks use i
 - **A version that does not exist.** The host answers its address with an error, and the loader gives a problem. A static host can ignore the query. Such a host gives `address(module, version)`, and that function gives `undefined` for a version that the host does not serve.
 - **Problems.** `load` gives a problem as a value: `address`, `version`, `import` or `export`. Each problem has its words and an error record of [`@mark1russell7/otel-ts`](https://www.npmjs.com/package/@mark1russell7/otel-ts). The loader keeps a problem, so a new try needs a new loader.
 - **Telemetry.** Each import has the span `page.module.load` and the metric `page.module.load.duration`. Each problem adds to `page.module.problems` and gives one log record with the trace link. With no SDK in the page, these signals go nowhere. The loader writes nothing on the console.
+- **Gates.** CI holds a mutation score for the loader (`mutation.json`) and a speed gate (`bench/loader-gate.ts`). The speed gate loads a page of 200 blocks over 20 modules. It fails when a load imports more than 20 modules, or when the time to the last mount is over its budget.
 
 ## The mount
 

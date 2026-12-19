@@ -10,7 +10,7 @@ import { FIXTURE_HOST, moduleRef } from "../../test/modules.ts";
 import { planPage, type BlockPlan, type DrawPlan } from "../plan.ts";
 import { moduleLoader, type LoaderOptions } from "./loader.ts";
 import { preloadLinks } from "./preload.ts";
-import { ATTR_MODULE_EXPORT, ATTR_MODULE_VERSION, LOAD_METRICS, LOAD_SPAN, RUNTIME_SCOPE } from "./telemetry.ts";
+import { ATTR_MODULE_EXPORT, ATTR_MODULE_VERSION, DURATION_BOUNDS, LOAD_METRICS, LOAD_SPAN, RUNTIME_SCOPE } from "./telemetry.ts";
 
 const TABLE = moduleRef("table", "1.0.0", "mountTable");
 const NO_VERSION = moduleRef("chart", "9.0.0", "mountChart");
@@ -173,6 +173,26 @@ describe("the telemetry of the loader", () => {
     expect(loads[0]?.parentSpanContext?.spanId).toBe(page?.spanContext().spanId);
     expect(await capture.metricPoints()).toMatchObject([{ name: LOAD_METRICS.duration, attributes: {} }]);
     expect(await capture.logRecords()).toEqual([]);
+  });
+
+  it("records the duration in seconds, with the unit, the description and the bounds of each instrument", async () => {
+    const { loader } = countedLoader({ load: () => new Promise((resolve) => setTimeout(() => resolve({ mountTable: () => 0 }), 20)) });
+    await loader.load(TABLE);
+    await loader.load(NO_VERSION);
+    // The names are a contract of the dashboards and the queries of the sink.
+    expect([RUNTIME_SCOPE, LOAD_SPAN]).toEqual(["@mark1russell7/render-page/runtime", "page.module.load"]);
+    const { resourceMetrics } = await capture.metricReader.collect();
+    const scope = resourceMetrics.scopeMetrics.find((s) => s.scope.name === RUNTIME_SCOPE);
+    const metric = (name: string) => scope?.metrics.find((m) => m.descriptor.name === name);
+    const duration = metric(LOAD_METRICS.duration);
+    const problems = metric(LOAD_METRICS.problems);
+    expect(duration?.descriptor).toMatchObject({ unit: "s", description: "The duration of each import of a module of a page" });
+    expect(problems?.descriptor).toMatchObject({ unit: "{problem}", description: "The modules of a page that the page cannot use, by the kind of the problem" });
+    const point = duration?.dataPoints[0]?.value as { readonly buckets?: { readonly boundaries: readonly number[] }; readonly min?: number; readonly max?: number } | undefined;
+    expect(point?.buckets?.boundaries).toEqual(DURATION_BOUNDS);
+    // Each import of the fixture takes 20 ms, so each duration in seconds is from 0.01 to 5.
+    expect(point?.min).toBeGreaterThanOrEqual(0.01);
+    expect(point?.max).toBeLessThan(5);
   });
 
   it("gives a failed span, one error record and the metrics for a version that does not exist", async () => {
