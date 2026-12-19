@@ -17,6 +17,8 @@ export interface LayoutFixture {
   readonly live: string[];
   /** This function gives a counter a new value. */
   count(block: string, value: number): void;
+  /** This function draws a layout with a tab list in a detached element, then adds the element to a new shadow root. */
+  detached(): void;
 }
 
 declare global {
@@ -83,7 +85,7 @@ const theme = (): Theme => {
 };
 
 const gap = Number(query.get("gap") ?? "2000");
-const fixture: LayoutFixture = { events: [], tabs: [], problems: [], live: [], count: () => undefined };
+const fixture: LayoutFixture = { events: [], tabs: [], problems: [], live: [], count: () => undefined, detached: () => undefined };
 window.layoutFixture = fixture;
 
 const live = liveRegion({ gapMs: gap });
@@ -106,7 +108,17 @@ new MutationObserver(change).observe(document.documentElement, { attributes: tru
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", change);
 matchMedia(REDUCED_MOTION).addEventListener("change", change);
 
-const layout = pageLayout(document.querySelector("main") as HTMLElement, LAYOUT, { onTab: (path, index) => void fixture.tabs.push([path, index]) });
+const layout = pageLayout(document.querySelector("main") as HTMLElement, LAYOUT, {
+  onTab: (path, index) => void fixture.tabs.push([path, index]),
+  tabListName: () => ({ label: "Service views" }),
+});
+fixture.detached = () => {
+  const box = document.createElement("div");
+  pageLayout(box, { tabs: [{ label: "Later", node: { block: "later" } }] }, { id: "later", tabListName: () => ({ label: "Later views" }) });
+  const section = document.createElement("section");
+  document.querySelector("main")?.append(section);
+  section.attachShadow({ mode: "open" }).append(box);
+};
 const handles = new Map<string, BlockHandle>();
 for (const p of plans) {
   const slot = layout.slot(p.block);

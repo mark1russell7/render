@@ -1,9 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { captureTelemetry, type OwnSdkTelemetryCapture } from "@mark1russell7/rigor-testkit/otel";
 import * as fc from "fast-check";
 import { seedOf } from "@mark1russell7/rigor-generators";
 import { FakeDocument, type FakeNode } from "../../test/dom.ts";
 import type { LayoutNode, LayoutPath } from "../format.ts";
-import { LAYOUT_ATTRIBUTE, pageLayout, type LayoutOptions, SLOT_ATTRIBUTE, tabKeyTarget } from "./layout.ts";
+import { ATTR_TAB_CAUSE, LAYOUT_ATTRIBUTE, LAYOUT_METRICS, pageLayout, type LayoutOptions, SLOT_ATTRIBUTE, tabKeyTarget } from "./layout.ts";
 
 describe("the keys of a tab list", () => {
   it.each([
@@ -18,6 +19,17 @@ describe("the keys of a tab list", () => {
     ["ArrowRight", 0, 0, undefined],
   ])("%s from the tab %i of %i goes to %s", (key, index, count, target) => {
     expect(tabKeyTarget(key, index, count)).toBe(target);
+  });
+
+  it.each([
+    ["ArrowRight", 0, 3, 2],
+    ["ArrowLeft", 0, 3, 1],
+    ["ArrowLeft", 2, 3, 0],
+    ["Home", 2, 3, 0],
+    ["End", 0, 3, 2],
+    ["Enter", 1, 3, undefined],
+  ])("%s from the tab %i of %i goes to %s in a list that reads from right to left", (key, index, count, target) => {
+    expect(tabKeyTarget(key, index, count, true)).toBe(target);
   });
 
   it("stays in the list, and the right arrow then the left arrow comes back", () => {
@@ -129,6 +141,35 @@ describe("the layout of a page", () => {
     ]);
   });
 
+  it.each(["altKey", "ctrlKey", "metaKey"] as const)("leaves a key with %s to the browser", (modifier) => {
+    const { document, bar, tabs, changes, state } = drawn();
+    for (const k of ["ArrowLeft", "ArrowRight", "Home", "End"]) {
+      expect(bar?.dispatch("keydown", { key: k, target: tabs[0] as FakeNode, [modifier]: true }).prevented ?? false).toBe(false);
+    }
+    expect(state().selected).toEqual(["true", "false", "false"]);
+    expect(document.activeElement).toBeUndefined();
+    expect(changes).toEqual([]);
+  });
+
+  it("moves the other way with the arrow keys when the tab list reads from right to left", () => {
+    const { document, bar, tabs, state } = drawn();
+    document.body.setAttribute("dir", "rtl");
+    bar?.dispatch("keydown", { key: "ArrowLeft", target: tabs[0] as FakeNode });
+    expect(state().selected).toEqual(["false", "true", "false"]);
+    bar?.dispatch("keydown", { key: "ArrowRight", target: tabs[1] as FakeNode });
+    expect(state().selected).toEqual(["true", "false", "false"]);
+  });
+
+  it("gives a tab list the name of the host: its words, or the element with its words", () => {
+    const two: LayoutNode = { column: [{ tabs: [{ label: "One", node: { block: "a" } }] }, { tabs: [{ label: "Two", node: { block: "b" } }] }, { tabs: [{ label: "Three", node: { block: "c" } }] }] };
+    const { root } = drawn(two, { tabListName: (path) => (path[0] === 0 ? { label: "Views" } : path[0] === 1 ? { labelledBy: "title" } : undefined) });
+    expect(all(root, "role", "tablist").map((bar) => [bar.getAttribute("aria-label"), bar.getAttribute("aria-labelledby")])).toEqual([
+      ["Views", null],
+      [null, "title"],
+      [null, null],
+    ]);
+  });
+
   it("selects a tab for the host, and refuses a path or an index that the layout does not have", () => {
     const { page, changes, state } = drawn();
     expect(page.select([1], 1)).toBe(true);
@@ -145,7 +186,7 @@ describe("the layout of a page", () => {
     expect(page.select([1], 1)).toBe(false);
   });
 
-  it("adds one style sheet to the document for each layout, to a shadow root, and to no detached element", () => {
+  it("adds one style sheet to the document for each layout, and to a shadow root", () => {
     const document = new FakeDocument();
     const dom = document as unknown as Document;
     pageLayout(document.body as unknown as Element, LAYOUT, { document: dom });
@@ -160,10 +201,40 @@ describe("the layout of a page", () => {
     shadow.append(inner);
     pageLayout(inner as unknown as Element, LAYOUT, { document: dom, id: "three" });
     expect(shadow.adoptedStyleSheets).toEqual(document.sheets);
+    expect(document.observers.size).toBe(0);
+  });
+
+  it("adds the style of a layout in a detached element when the element comes into the document or a shadow root", () => {
+    const document = new FakeDocument();
+    const dom = document as unknown as Document;
     const loose = document.createElement("div");
-    pageLayout(loose as unknown as Element, LAYOUT, { document: dom, id: "four" });
-    expect(loose.adoptedStyleSheets).toEqual([]);
+    const other = document.createElement("div");
+    pageLayout(loose as unknown as Element, LAYOUT, { document: dom });
+    pageLayout(other as unknown as Element, LAYOUT, { document: dom, id: "two" });
+    // A change of a box of a detached element adds no style.
+    document.resize();
+    expect(document.sheets).toEqual([]);
+    expect(document.observers.size).toBe(2);
+    document.body.append(loose);
+    document.resize();
+    expect(document.adoptedStyleSheets).toEqual(document.sheets);
     expect(document.sheets).toHaveLength(1);
+    expect(document.observers.size).toBe(1);
+    const host = document.createElement("div");
+    document.body.append(host);
+    const shadow = host.attachShadow();
+    shadow.append(other);
+    document.resize();
+    expect(shadow.adoptedStyleSheets).toEqual(document.sheets);
+    expect(document.observers.size).toBe(0);
+  });
+
+  it("stops the wait for a detached element at the removal of the layout", () => {
+    const document = new FakeDocument();
+    const loose = document.createElement("div");
+    const page = pageLayout(loose as unknown as Element, LAYOUT, { document: document as unknown as Document });
+    page.remove();
+    expect(document.observers.size).toBe(0);
   });
 
   it("gives each block one slot, in the order of the layout, and each tab list one tab stop", () => {
@@ -196,5 +267,36 @@ describe("the layout of a page", () => {
       }),
       { seed: seedOf("render-page: layout slots") },
     );
+  });
+});
+
+describe("the telemetry of the tabs", () => {
+  let capture: OwnSdkTelemetryCapture;
+  let unregister: () => void;
+
+  beforeEach(() => {
+    capture = captureTelemetry();
+    unregister = capture.register();
+  });
+
+  afterEach(async () => {
+    unregister();
+    await capture.shutdown();
+  });
+
+  it("counts each change of a tab by its cause, and no key or click that changes nothing", async () => {
+    const { page, bar, tabs } = drawn();
+    bar?.dispatch("click", { path: [tabs[1] as FakeNode, bar] });
+    bar?.dispatch("click", { path: [tabs[1] as FakeNode, bar] });
+    bar?.dispatch("keydown", { key: "ArrowRight", target: tabs[1] as FakeNode });
+    bar?.dispatch("keydown", { key: "End", target: tabs[2] as FakeNode });
+    bar?.dispatch("keydown", { key: "ArrowLeft", target: tabs[2] as FakeNode, altKey: true });
+    page.select([1], 0);
+    page.select([1], 0);
+    page.select([1], 9);
+    const metrics = (await capture.metricReader.collect()).resourceMetrics.scopeMetrics.flatMap((scope) => scope.metrics);
+    const changed = metrics.find((metric) => metric.descriptor.name === LAYOUT_METRICS.tabChanges);
+    expect(changed?.descriptor.unit).toBe("{change}");
+    expect(Object.fromEntries((changed?.dataPoints ?? []).map((point) => [String(point.attributes[ATTR_TAB_CAUSE]), point.value]))).toEqual({ click: 1, key: 1, host: 1 });
   });
 });

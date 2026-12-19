@@ -30,6 +30,33 @@ describe("the rate limit of the live region", () => {
     expect(clock.pending).toBe(0);
   });
 
+  it("does not replace an error that waits with a routine word of the same gap, and writes the word after the error", () => {
+    const { clock, writes, gate } = gateOnClock(1000);
+    gate.say("Requests: 43");
+    gate.say("The read failed.", "error");
+    gate.say("Requests: 44");
+    gate.say("Requests: 45", "routine");
+    clock.tick(1000);
+    expect(writes.at(-1)).toEqual({ at: 1000, words: "The read failed." });
+    clock.tick(1000);
+    expect(writes).toEqual([
+      { at: 0, words: "Requests: 43" },
+      { at: 1000, words: "The read failed." },
+      { at: 2000, words: "Requests: 45" },
+    ]);
+    expect(clock.pending).toBe(0);
+  });
+
+  it("writes an error before the routine words that waited, and only the newest error of a gap", () => {
+    const { clock, writes, gate } = gateOnClock(1000);
+    gate.say("one");
+    gate.say("two");
+    gate.say("first error", "error");
+    gate.say("second error", "error");
+    clock.tick(2000);
+    expect(writes.map((w) => w.words)).toEqual(["one", "second error", "two"]);
+  });
+
   it("ignores empty words, and writes nothing after a stop", () => {
     const { clock, writes, gate } = gateOnClock(1000);
     gate.say("  ");
@@ -45,6 +72,29 @@ describe("the rate limit of the live region", () => {
   it("refuses a gap that is not a finite number of 0 or more", () => {
     expect(() => liveGate(() => undefined, -1)).toThrow(RangeError);
     expect(() => liveGate(() => undefined, Number.NaN)).toThrow(RangeError);
+  });
+
+  it("keeps the gap, and writes the newest error before a routine word that came with it", () => {
+    const step = fc.record({ wait: fc.integer({ min: 0, max: 3000 }), priority: fc.constantFrom("routine" as const, "error" as const) });
+    fc.assert(
+      fc.property(fc.integer({ min: 0, max: 2500 }), fc.array(step, { minLength: 1, maxLength: 30 }), (gapMs, steps) => {
+        const { clock, writes, gate } = gateOnClock(gapMs);
+        steps.forEach(({ wait, priority }, i) => {
+          clock.tick(wait);
+          gate.say(`${priority} ${String(i)}`, priority);
+        });
+        clock.tick(2 * gapMs + 2);
+        for (let i = 1; i < writes.length; i += 1) expect((writes[i]?.at ?? 0) - (writes[i - 1]?.at ?? 0)).toBeGreaterThanOrEqual(gapMs);
+        // The newest words of each priority are not lost: routine words do not replace an error.
+        const newest = (["error", "routine"] as const).flatMap((priority) => {
+          const at = steps.findLastIndex((s) => s.priority === priority);
+          return at < 0 ? [] : [`${priority} ${String(at)}`];
+        });
+        expect(writes.map((w) => w.words)).toEqual(expect.arrayContaining(newest));
+        expect(clock.pending).toBe(0);
+      }),
+      { seed: seedOf("render-page: live gate priority"), numRuns: 300 },
+    );
   });
 
   it("keeps the gap between two writes, writes only words that came, in order, and writes the last words", () => {
@@ -109,6 +159,17 @@ describe("the telemetry of the live region", () => {
     expect(await outcomes()).toEqual(["dropped", "replaced", "said", "waited"]);
   });
 
+  it("counts announcements, not words, and counts each one that waits at a stop", async () => {
+    const { gate } = gateOnClock(1000);
+    gate.say("three words here");
+    gate.say("an error", "error");
+    gate.say("a count");
+    gate.stop();
+    const found = (await capture.metricReader.collect()).resourceMetrics.scopeMetrics.flatMap((scope) => scope.metrics).find((metric) => metric.descriptor.name === LIVE_METRICS.words);
+    expect(found?.descriptor.unit).toBe("{announcement}");
+    expect(Object.fromEntries((found?.dataPoints ?? []).map((point) => [String(point.attributes[ATTR_LIVE_OUTCOME]), point.value]))).toEqual({ said: 1, dropped: 2 });
+  });
+
   it("counts only said words when the words come slower than the gap", async () => {
     const { clock, gate } = gateOnClock(1000);
     gate.say("one");
@@ -154,6 +215,15 @@ describe("the live region", () => {
     expect(document.body.children).toEqual([]);
     expect(text()).toEqual(["#text Requests: 43"]);
     expect(clock.pending).toBe(0);
+  });
+
+  it("keeps the priority of the words", () => {
+    const { clock, live, text } = region();
+    live.announce("Requests: 43");
+    live.announce("The read failed.", "error");
+    live.announce("Requests: 44");
+    clock.tick(1000);
+    expect(text()).toEqual(["#text The read failed."]);
   });
 
   it("goes in the parent of the options", () => {
