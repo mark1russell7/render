@@ -1,0 +1,65 @@
+{
+  "packages": {
+    "page-loader": {
+      "dir": "packages/page",
+      "mutate": [
+        "src/runtime/address.ts",
+        "src/runtime/loader.ts",
+        "src/runtime/preload.ts",
+        "src/runtime/telemetry.ts"
+      ],
+      "gate": 95,
+      "notRead": {
+        "src/args.test.ts": "it tests the root entry, and the lane mutates only src/runtime",
+        "src/changes.test.ts": "it tests the root entry, and the lane mutates only src/runtime",
+        "src/check.test.ts": "it tests the root entry, and the lane mutates only src/runtime",
+        "src/host.test.ts": "it tests the root entry, and the lane mutates only src/runtime",
+        "src/plan.test.ts": "it tests the root entry, and the lane mutates only src/runtime",
+        "src/upgrade.test.ts": "it tests the root entry, and the lane mutates only src/runtime",
+        "e2e/a11y.spec.ts": "a Playwright test of the built page, and the viewer job of CI starts it",
+        "e2e/fallback.spec.ts": "a Playwright test of the built page, and the viewer job of CI starts it",
+        "e2e/load.spec.ts": "a Playwright test of the built page, and the viewer job of CI starts it",
+        "e2e/mount.spec.ts": "a Playwright test of the built page, and the viewer job of CI starts it",
+        "src/runtime/layout.test.ts": "it imports none of the files of this selection, and the other selection starts it",
+        "src/runtime/theme.test.ts": "it imports none of the files of this selection, and the other selection starts it"
+      },
+      "computedImports": {
+        "src/runtime/loader.ts": "the loader imports the address of each plan, and loader.test.ts imports the loader by its path",
+        "src/runtime/loader.test.ts": "the test imports the fixture modules by the address that the loader gives"
+      }
+    },
+    "page-runtime": {
+      "dir": "packages/page",
+      "mutate": [
+        "src/runtime/**/*.ts",
+        "!src/runtime/**/*.test.ts",
+        "!src/runtime/index.ts",
+        "!src/runtime/address.ts",
+        "!src/runtime/loader.ts",
+        "!src/runtime/preload.ts",
+        "!src/runtime/telemetry.ts"
+      ],
+      "gate": 78,
+      "timeoutMS": 30000,
+      "notRead": {
+        "src/args.test.ts": "it tests the root entry, and the lane mutates only src/runtime",
+        "src/changes.test.ts": "it tests the root entry, and the lane mutates only src/runtime",
+        "src/check.test.ts": "it tests the root entry, and the lane mutates only src/runtime",
+        "src/host.test.ts": "it tests the root entry, and the lane mutates only src/runtime",
+        "src/plan.test.ts": "it tests the root entry, and the lane mutates only src/runtime",
+        "src/upgrade.test.ts": "it tests the root entry, and the lane mutates only src/runtime",
+        "e2e/a11y.spec.ts": "a Playwright test of the built page, and the viewer job of CI starts it",
+        "e2e/fallback.spec.ts": "a Playwright test of the built page, and the viewer job of CI starts it",
+        "e2e/load.spec.ts": "a Playwright test of the built page, and the viewer job of CI starts it",
+        "e2e/mount.spec.ts": "a Playwright test of the built page, and the viewer job of CI starts it",
+        "src/runtime/address.test.ts": "it imports none of the files of this selection, and the other selection starts it",
+        "src/runtime/loader.test.ts": "it imports none of the files of this selection, and the other selection starts it",
+        "src/runtime/preload.test.ts": "it imports none of the files of this selection, and the other selection starts it"
+      },
+      "computedImports": {
+        "src/runtime/loader.ts": "the loader imports the address of each plan, and loader.test.ts imports the loader by its path",
+        "src/runtime/loader.test.ts": "the test imports the fixture modules by the address that the loader gives"
+      }
+    }
+  }
+}
