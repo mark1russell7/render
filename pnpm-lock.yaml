@@ -400,6 +400,9 @@ importers:
       '@mark1russell7/cue':
         specifier: ^2.1.4
         version: 2.1.5
+      '@mark1russell7/rigor-bench':
+        specifier: ^0.3.36
+        version: 0.3.36(esbuild@0.28.2)
       '@mark1russell7/rigor-generators':
         specifier: ^0.2.10
         version: 0.2.10
@@ -1553,6 +1556,16 @@ packages:
     resolution: {integrity: sha512-hn2C5jjOFCGKJqFQPHt57C/Cn1l9Lb9MltVNtL71KSu+nRrfPOmg8ujYB5n3oDFFWNdNA4bE/8LLT4tG3lmrGA==}
     engines: {node: '>=22'}
 
+  '@mark1russell7/rigor-bench@0.3.36':
+    resolution: {integrity: sha512-P6QVjxFy4gbowKfk40QTtX78XH+XFIuTY9PQsTR6ocnoGRFcRdIqWyUt2diAoBnIChkdXnRnBVKCVUVbcYutzQ==}
+    engines: {node: '>=22'}
+    hasBin: true
+    peerDependencies:
+      esbuild: ^0.28.2
+    peerDependenciesMeta:
+      esbuild:
+        optional: true
+
   '@mark1russell7/rigor-generators@0.1.16':
     resolution: {integrity: sha512-C94Q4C31aZ8UXx1R0JSBV7DiQFl5tVpbFxHxHzHaSqr3dTgmCkEvLrvlUV8/0/GZqPhQYG9cbX6GOlqfRj/h4g==}
     engines: {node: '>=22'}
@@ -1575,6 +1588,10 @@ packages:
 
   '@mark1russell7/rigor-statistics@0.2.34':
     resolution: {integrity: sha512-aLvXKUwYA8qcaQeuoTMMecN90ceIBLO1ua/3dm3Ae4PXGAeV35rQxvhHXmhJBYGLg7LNh4Xq/dPQjsfT+oxi+Q==}
+    engines: {node: '>=22'}
+
+  '@mark1russell7/rigor-statistics@0.2.44':
+    resolution: {integrity: sha512-Vhc8rT8yuGbN+AniJjh0xF3BB3IwWqtfcOhZLYBuFyAgD+MfzImRHDvnH3jTn1qUEXcLYyv92TULjqQCSNSN+Q==}
     engines: {node: '>=22'}
 
   '@mark1russell7/rigor-testkit@0.2.16':
@@ -4657,6 +4674,14 @@ snapshots:
 
   '@mark1russell7/rational@0.1.2': {}
 
+  '@mark1russell7/rigor-bench@0.3.36(esbuild@0.28.2)':
+    dependencies:
+      '@mark1russell7/rigor-generators': 0.2.10
+      '@mark1russell7/rigor-statistics': 0.2.44
+      '@mark1russell7/text': 0.0.38
+    optionalDependencies:
+      esbuild: 0.28.2
+
   '@mark1russell7/rigor-generators@0.1.16': {}
 
   '@mark1russell7/rigor-generators@0.2.10': {}
@@ -4670,6 +4695,10 @@ snapshots:
       '@mark1russell7/rigor-generators': 0.1.16
 
   '@mark1russell7/rigor-statistics@0.2.34':
+    dependencies:
+      '@mark1russell7/rigor-generators': 0.2.10
+
+  '@mark1russell7/rigor-statistics@0.2.44':
     dependencies:
       '@mark1russell7/rigor-generators': 0.2.10
 
