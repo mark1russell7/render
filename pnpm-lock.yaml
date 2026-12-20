@@ -244,7 +244,7 @@ importers:
     dependencies:
       '@mark1russell7/coeval':
         specifier: ^0.39.0
-        version: 0.39.8(zod@4.6.7)
+        version: 0.39.9(zod@4.6.7)
       '@mark1russell7/render-dsl':
         specifier: workspace:*
         version: link:../dsl
@@ -306,7 +306,7 @@ importers:
     dependencies:
       '@mark1russell7/coeval':
         specifier: ^0.39.0
-        version: 0.39.8(zod@4.6.7)
+        version: 0.39.9(zod@4.6.7)
       '@mark1russell7/render-optional':
         specifier: workspace:*
         version: link:../optional
@@ -331,7 +331,7 @@ importers:
     dependencies:
       '@mark1russell7/coeval':
         specifier: ^0.39.0
-        version: 0.39.8(zod@4.6.7)
+        version: 0.39.9(zod@4.6.7)
       '@mark1russell7/render-dsl':
         specifier: workspace:*
         version: link:../dsl
@@ -377,7 +377,7 @@ importers:
     dependencies:
       '@mark1russell7/coeval':
         specifier: ^0.39.3
-        version: 0.39.8(zod@4.6.7)
+        version: 0.39.9(zod@4.6.7)
       '@mark1russell7/optional':
         specifier: ^1.7.0
         version: 1.7.0
@@ -557,7 +557,7 @@ importers:
     dependencies:
       '@mark1russell7/coeval':
         specifier: ^0.39.0
-        version: 0.39.8(zod@4.6.7)
+        version: 0.39.9(zod@4.6.7)
       '@mark1russell7/render-biblo':
         specifier: workspace:*
         version: link:../biblo
@@ -591,7 +591,7 @@ importers:
     dependencies:
       '@mark1russell7/coeval':
         specifier: ^0.39.0
-        version: 0.39.8(zod@4.6.7)
+        version: 0.39.9(zod@4.6.7)
       '@mark1russell7/packing':
         specifier: ^0.20.0
         version: 0.20.0(zod@4.6.7)
@@ -1767,8 +1767,8 @@ packages:
     resolution: {integrity: sha512-gUZF7TJ4cQRvh4V3jQNSIzRNzMpGcI8u9MdfGbrR7rE7pkiOB+xbM45b3EWwK0YXu2FQpDEHUx/JjIQIMDOIXg==}
     engines: {node: '>=22'}
 
-  '@mark1russell7/coeval@0.39.8':
-    resolution: {integrity: sha512-YB7CaDAyp8Q0xsJRfQxRbY01s11+LS2krQNAe2Ib7Z+ynBtfnFKO2DO+lSjT0d+Mee4L+PCJb1ACFg66PNT/aw==}
+  '@mark1russell7/coeval@0.39.9':
+    resolution: {integrity: sha512-D4Udbhq4X8h++6xO09LSeHEhUx/tzxpNeI9aTBLb1bv/TVTcVrPJki6tgZelwK72i3yC6qeMuoH9HQMuIiuEjQ==}
 
   '@mark1russell7/collections@0.12.0':
     resolution: {integrity: sha512-+NjFVF3LvChG2H1n24B+onQbVoETJGmQKrsvkuCGIo7vOgC5vR+8ysS4mQU8AeI/gHyWt1SZueg3o+ftdB0R2w==}
@@ -5673,7 +5673,7 @@ snapshots:
 
   '@mark1russell7/code-shape@0.0.2': {}
 
-  '@mark1russell7/coeval@0.39.8(zod@4.6.7)':
+  '@mark1russell7/coeval@0.39.9(zod@4.6.7)':
     dependencies:
       '@mark1russell7/collections': 0.12.1(zod@4.6.7)
       '@mark1russell7/optional': 1.7.0
