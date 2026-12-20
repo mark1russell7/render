@@ -193,10 +193,10 @@ importers:
         version: 3.1.0
       '@mark1russell7/api-report':
         specifier: ^0.5.0
-        version: 0.5.39
+        version: 0.5.40
       '@mark1russell7/conventions':
-        specifier: ^0.69.0
-        version: 0.69.0
+        specifier: ^0.70.0
+        version: 0.70.0
       '@mark1russell7/cue':
         specifier: ^2.1.4
         version: 2.1.5
@@ -1758,8 +1758,8 @@ packages:
       zod:
         optional: true
 
-  '@mark1russell7/api-report@0.5.39':
-    resolution: {integrity: sha512-qB/vC61vqAS2vWKx3M5ScS4MfYDPC8ZDaX/folwlwzLmGJgPLhMXmjsqPIFRbgS3GjrkqDypkLsHYaBbqI1cpQ==}
+  '@mark1russell7/api-report@0.5.40':
+    resolution: {integrity: sha512-ZQEdqdpR10+Y0foEaLdVoyrs0EWZRDFsaLIX+1tfpWwbzj7ULmsFVZXGEZ8WvLFtSbn4V9JyuiCj+6WvVePwrw==}
     engines: {node: '>=22'}
     hasBin: true
 
@@ -1778,8 +1778,8 @@ packages:
     resolution: {integrity: sha512-PlARqGiGhl3710Fz4UIlHcr9TDKBAiQn/3HrWhq++9bLR/jeOkxKYlxFULTyhBUy/7lOSxkYr2s222GRD9D2qg==}
     engines: {node: '>=22.12'}
 
-  '@mark1russell7/conventions@0.69.0':
-    resolution: {integrity: sha512-TvyqHvf7SyqfXB2HFYfMCTmRzwN9hIdgFplItrtz52t6rrTz13Tog928lC/rIhIVqW6rd4aluLGEwauGTowa0Q==}
+  '@mark1russell7/conventions@0.70.0':
+    resolution: {integrity: sha512-co2dnnGBi2D+mC1nfUjdBGf72vc7TmdIfnOlCyWWV3nwSoGiTA7CJ7OzCdLNkpHj0MoqUWQepe0kI7IxPo7ZRg==}
     engines: {node: '>=22'}
     hasBin: true
 
@@ -2006,8 +2006,8 @@ packages:
     resolution: {integrity: sha512-1iXFIYdYebBE5x9YcmEIbCLzX39hfA8awqiR9LaMFYJEN2qWd4Nyy0+x+Q7KYAvKHR15wqCgpWHl54kjMymKAg==}
     engines: {node: '>=22.12'}
 
-  '@mark1russell7/text@0.0.39':
-    resolution: {integrity: sha512-M/z7uBlAtOVNuBym/FLT6CUfun+09qH/c1pOBV/PZIBEYPvhhqG/ivCGzYK2qKDXdWILp6zsslJPVmsCCZ6mXg==}
+  '@mark1russell7/text@0.0.40':
+    resolution: {integrity: sha512-YwqEX0rKmUx0FZxwn3iXZ1N9VLdpnnix8VTYAaRowHGalpP39bYttUARkUDxWepuI3tN6kmUa2IUwLfz5lXO2g==}
     engines: {node: '>=22.12'}
 
   '@mark1russell7/typeset@0.8.1':
@@ -5667,9 +5667,9 @@ snapshots:
     optionalDependencies:
       zod: 4.6.7
 
-  '@mark1russell7/api-report@0.5.39':
+  '@mark1russell7/api-report@0.5.40':
     dependencies:
-      '@mark1russell7/conventions': 0.69.0
+      '@mark1russell7/conventions': 0.70.0
 
   '@mark1russell7/code-shape@0.0.2': {}
 
@@ -5699,10 +5699,10 @@ snapshots:
     transitivePeerDependencies:
       - zod
 
-  '@mark1russell7/conventions@0.69.0':
+  '@mark1russell7/conventions@0.70.0':
     dependencies:
       '@mark1russell7/code-shape': 0.0.2
-      '@mark1russell7/text': 0.0.39
+      '@mark1russell7/text': 0.0.40
       acorn: 8.19.2
       yaml: 2.9.1
 
@@ -5833,7 +5833,7 @@ snapshots:
 
   '@mark1russell7/text@0.0.38': {}
 
-  '@mark1russell7/text@0.0.39': {}
+  '@mark1russell7/text@0.0.40': {}
 
   '@mark1russell7/typeset@0.8.1(zod@4.6.7)':
     dependencies:
