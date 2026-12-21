@@ -260,8 +260,9 @@ describe("applyChanges never throws for changes that pass the form check (proper
         const result = applyChanges(value, list as PageChange[]);
         expect(result.tag === "ok" || result.tag === "err").toBe(true);
         expect(value).toEqual(before);
-        if (result.tag === "ok") expect(pageAlgebra.read(result.value).tag).toBe("ok");
-        else expect(result.error.length).toBeGreaterThan(0);
+        // An `ok` page passes the check, and an `err` has one problem or more.
+        const holds = result.tag === "ok" ? pageAlgebra.read(result.value).tag === "ok" : result.error.length > 0;
+        expect(holds).toBe(true);
       }),
       { ...RUNS, numRuns: 400, maxSkipsPerRun: 20000 },
     );
