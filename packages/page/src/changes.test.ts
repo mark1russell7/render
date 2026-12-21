@@ -177,7 +177,7 @@ describe("the changes of the layout", () => {
 });
 
 describe("a layout.set with a layout that is not a layout", () => {
-  const BAD_LAYOUTS: readonly unknown[] = [{}, null, [], "row", 3, { row: null }, { column: {} }, { tabs: [] }, { tabs: [{}] }, { tabs: [{ label: "A", node: null }] }, { block: 5 }, { row: [], column: [] }];
+  const BAD_LAYOUTS: readonly unknown[] = [{}, null, [], "row", 3, { row: null }, { column: {} }, { tabs: [] }, { tabs: [{}] }, { tabs: [{ label: "A", node: null }] }, { block: 5 }, { row: [], column: [] }, { row: new Array(1) }, { column: new Array(1) }, { tabs: new Array(1) }];
 
   it("gives the problems of the layout and not a throw (the failure of the review)", () => {
     const value = sampleValue();

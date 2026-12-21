@@ -202,13 +202,14 @@ function layoutProblems(layout: unknown, blocks: ReadonlySet<string> | undefined
     const inner = node[kind];
     if (kind === "row" || kind === "column") {
       if (!Array.isArray(inner)) out.push(problem([...path, kind], "expected a list of layout nodes"));
-      else inner.forEach((child, i) => walk(child, [...path, kind, i], depth + 1));
+      // `Array.from` gives `undefined` for a hole. `forEach` skips a hole, and the JSON copy of a change makes it `null`.
+      else Array.from(inner).forEach((child, i) => walk(child, [...path, kind, i], depth + 1));
     } else if (kind === "tabs") {
       if (!Array.isArray(inner) || inner.length === 0) {
         out.push(problem([...path, kind], "expected a list of one tab or more"));
         return;
       }
-      inner.forEach((tab: unknown, i) => {
+      Array.from(inner).forEach((tab: unknown, i) => {
         const at = [...path, kind, i];
         if (!isRecord(tab)) {
           out.push(problem(at, "expected a tab: { label, node }"));
