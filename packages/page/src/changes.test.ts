@@ -177,7 +177,14 @@ describe("the changes of the layout", () => {
 });
 
 describe("a layout.set with a layout that is not a layout", () => {
-  const BAD_LAYOUTS: readonly unknown[] = [{}, null, [], "row", 3, { row: null }, { column: {} }, { tabs: [] }, { tabs: [{}] }, { tabs: [{ label: "A", node: null }] }, { block: 5 }, { row: [], column: [] }, { row: new Array(1) }, { column: new Array(1) }, { tabs: new Array(1) }];
+  // A list with a hole and no item. JSON cannot hold it, but a list that code builds can.
+  const listWithHole = (): unknown[] => {
+    const list: unknown[] = [];
+    list.length = 1;
+    return list;
+  };
+
+  const BAD_LAYOUTS: readonly unknown[] = [{}, null, [], "row", 3, { row: null }, { column: {} }, { tabs: [] }, { tabs: [{}] }, { tabs: [{ label: "A", node: null }] }, { block: 5 }, { row: [], column: [] }, { row: listWithHole() }, { column: listWithHole() }, { tabs: listWithHole() }];
 
   it("gives the problems of the layout and not a throw (the failure of the review)", () => {
     const value = sampleValue();
