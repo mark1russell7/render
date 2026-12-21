@@ -110,7 +110,7 @@ if (made.tag === "err") problems.append(errorView(made.error.record));
 - `onProblem` also gets the kind `view`: the catalog does not have the view of a block. The block shows the reason and its data.
 - A change of the state updates only the blocks that depend on it.
 - The page follows the theme of the document. With the option `theme`, the host gives each change to `setTheme`.
-- Start `mountPage` after the style sheets of the page load, and after the start of the telemetry. Do not wait for the `load` event of the window: it also waits for each preload link, so the reads of the page start late.
+- Start `mountPage` after the style sheets of the page load, and after the start of the telemetry.
 
 ## A host of single blocks
 

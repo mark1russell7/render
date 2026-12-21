@@ -339,6 +339,7 @@ The releases `0.5.0` to `0.6.3` of the kernel did not change render. Render has 
 - A source that can push its changes stays open (`bindLive` of splay). `pageState` keeps one read as its default, so its hosts see no change.
 - The runtime follows the theme with `followTheme`. A host that has its own theme gives the option `theme` and starts `setTheme`.
 - The load gate compares pairs of loads: a page document against a hand-written page with the same components and data. The network is slow, because the cost of a document is the code of its runtime.
+- The first runs do not pass that gate. The 75th percentile of the ratio is 1.198 (the interval has the limit in it) and 1.218, and the limit is 1.2. The difference is about 35 to 40 ms. The evaluator of coeval is about 40 % of the compressed runtime, and `page/1` evaluates no formula. A page document must not replace a page of code until the gate passes.
 - `mountPage` has no procedure. Its input is a DOM node and functions, and JSON holds none of them.
 
 **Why:** Each host wrote the same join of the parts by hand: the plans, the marks, the theme and the problems. A second host with a different join gives a different page for the same document.
