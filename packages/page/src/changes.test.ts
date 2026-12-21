@@ -4,7 +4,7 @@ import { seedOf } from "@mark1russell7/rigor-generators";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { attackFixture, copyJson, samplePage, sampleValue } from "../test/fixtures.ts";
-import { CHANGE_OPS, applyChanges, changeProblems, changeText, diffValues, isPageChange, nextStored, nodeAt, pageAlgebra, placeOf, type PageChange } from "./changes.ts";
+import { BLOCK_FIELDS, CHANGE_OPS, applyChanges, changeProblems, changeText, diffValues, isPageChange, nextStored, nodeAt, pageAlgebra, placeOf, type PageChange } from "./changes.ts";
 import { STORE_KEYS, emptyValue, type Block, type LayoutNode, type PageAction, type PageValue } from "./format.ts";
 
 const RUNS = { seed: seedOf("render-page/changes"), numRuns: 150 };
@@ -173,6 +173,119 @@ describe("the changes of the layout", () => {
     expect(applyChanges(value, [{ op: "block.move", key: "latency", place: { parent: [1], index: 0 } }]).tag).toBe("err");
     expect(nodeAt(value.layout, [0, 0, 0])).toBeUndefined();
     expect(placeOf(value.layout, "none")).toBeUndefined();
+  });
+});
+
+describe("a layout.set with a layout that is not a layout", () => {
+  // A list with a hole and no item. JSON cannot hold it, but a list that code builds can.
+  const listWithHole = (): unknown[] => {
+    const list: unknown[] = [];
+    list.length = 1;
+    return list;
+  };
+
+  const BAD_LAYOUTS: readonly unknown[] = [{}, null, [], "row", 3, { row: null }, { column: {} }, { tabs: [] }, { tabs: [{}] }, { tabs: [{ label: "A", node: null }] }, { block: 5 }, { row: [], column: [] }, { row: listWithHole() }, { column: listWithHole() }, { tabs: listWithHole() }];
+
+  it("gives the problems of the layout and not a throw (the failure of the review)", () => {
+    const value = sampleValue();
+    for (const layout of BAD_LAYOUTS) {
+      const change = { op: "layout.set", layout };
+      expect(changeProblems(change, 3).length).toBeGreaterThan(0);
+      expect(changeProblems(change, 3).every((p) => p.pointer.startsWith("/3/layout"))).toBe(true);
+      expect(isPageChange(change)).toBe(false);
+      const result = applyChanges(value, [change as PageChange, { op: "block.remove", key: "latency" }]);
+      expect(result).toEqual({ tag: "err", error: expect.arrayContaining([{ pointer: expect.stringMatching(/^\/0\/layout/), words: expect.any(String) }]) });
+      const added = applyChanges(value, [change as PageChange, { op: "block.add", key: "more", block: { view: "table.rows" }, place: { parent: [], index: 0 } }]);
+      expect(added.tag).toBe("err");
+    }
+  });
+
+  it("gives the same words for a layout of a page and for a layout of a change", () => {
+    expect(changeProblems({ op: "layout.set", layout: { row: null } }, 0)).toEqual([{ pointer: "/0/layout/row", words: "expected a list of layout nodes" }]);
+    expect(changeProblems({ op: "layout.set", layout: { tabs: [] } }, 0)).toEqual([{ pointer: "/0/layout/tabs", words: "expected a list of one tab or more" }]);
+  });
+
+  it("refuses a layout that is deeper than the limit, and accepts a layout that has a key of another block", () => {
+    let deep: unknown = { block: "a" };
+    for (let i = 0; i < 20; i++) deep = { column: [deep] };
+    expect(changeProblems({ op: "layout.set", layout: deep }, 0).length).toBeGreaterThan(0);
+    // The check of the page after the changes finds a key that names no block.
+    const change: PageChange = { op: "layout.set", layout: { block: "nothing" } };
+    expect(isPageChange(change)).toBe(true);
+    expect(applyChanges(sampleValue(), [change]).tag).toBe("err");
+  });
+
+  it("refuses a place in a layout that is not a record, with no throw", () => {
+    const broken = { ...sampleValue(), layout: null } as unknown as PageValue;
+    const add: PageChange = { op: "block.add", key: "more", block: { view: "table.rows" }, place: { parent: [], index: 0 } };
+    expect(applyChanges(broken, [add]).tag).toBe("err");
+  });
+});
+
+/** Layouts that are near the form: a node of each kind, with bad parts and bad kinds among the good ones. */
+const arbLayoutish: fc.Arbitrary<unknown> = fc.letrec((tie) => ({
+  node: fc.oneof(
+    { depthSize: "small", withCrossShrink: true },
+    fc.constantFrom(...BLOCK_KEYS, "nothing").map((block) => ({ block })),
+    fc.array(tie("node"), { maxLength: 3 }).map((row) => ({ row })),
+    fc.array(tie("node"), { maxLength: 3 }).map((column) => ({ column })),
+    fc.array(fc.record({ label: fc.constantFrom("A", "B"), node: tie("node") }), { maxLength: 3 }).map((tabs) => ({ tabs })),
+    fc.constantFrom<unknown>({}, null, [], { row: null }, { tabs: [] }, { tabs: [{}] }, { block: 5 }, { row: [], column: [] }),
+    fc.jsonValue(),
+  ),
+})).node;
+
+const arbPlace = fc.record({ parent: fc.array(fc.nat({ max: 3 }), { maxLength: 3 }), index: fc.nat({ max: 4 }) });
+const arbKey = fc.constantFrom(...BLOCK_KEYS, "latency", "picker", "__proto__");
+const arbRecord = fc.dictionary(fc.constantFrom("view", "label", "id", "source", "shape"), fc.jsonValue(), { maxKeys: 3 });
+
+/** Changes of each kind. The form is often right and the inner parts are often wrong. */
+const arbChange: fc.Arbitrary<unknown> = fc.oneof(
+  fc.record({ op: fc.constant("title.set"), title: fc.string({ maxLength: 8 }) }),
+  fc.record({ op: fc.constant("layout.set"), layout: arbLayoutish }),
+  fc.record({ op: fc.constant("block.add"), key: arbKey, block: arbRecord }),
+  fc.record({ op: fc.constant("block.add"), key: arbKey, block: arbRecord, place: arbPlace }),
+  fc.record({ op: fc.constant("block.remove"), key: arbKey }),
+  fc.record({ op: fc.constant("block.move"), key: arbKey, place: arbPlace }),
+  fc.record({ op: fc.constant("block.set"), key: arbKey, field: fc.constantFrom(...BLOCK_FIELDS), value: fc.option(fc.jsonValue(), { nil: undefined }) }),
+  fc.record({ op: fc.constant("binding.set"), key: fc.constantFrom("b1", "__proto__"), binding: arbRecord }),
+  fc.record({ op: fc.constant("binding.remove"), key: fc.constantFrom("b1", "b2") }),
+  fc.record({ op: fc.constant("action.set"), action: arbRecord }),
+  fc.record({ op: fc.constant("action.remove"), id: fc.constantFrom("x1", "x2", "load") }),
+  fc.record({ op: fc.constant("action.order"), ids: fc.array(fc.constantFrom("x1", "x2", "x3", "load", "pick"), { maxLength: 4 }) }),
+  fc.record({ op: fc.constant("state.set"), key: fc.constantFrom("s1", "__proto__"), field: arbRecord }),
+  fc.record({ op: fc.constant("state.remove"), key: fc.constantFrom("s1", "s2") }),
+  fc.jsonValue(),
+);
+
+describe("applyChanges never throws for changes that pass the form check (property)", () => {
+  it("gives ok or err for each list of changes that changeProblems accepts", () => {
+    fc.assert(
+      fc.property(arbValue, fc.array(arbChange, { maxLength: 6 }), (value, list) => {
+        fc.pre(list.every((change, i) => changeProblems(change, i).length === 0));
+        const before = copyJson(value);
+        const result = applyChanges(value, list as PageChange[]);
+        expect(result.tag === "ok" || result.tag === "err").toBe(true);
+        expect(value).toEqual(before);
+        // An `ok` page passes the check, and an `err` has one problem or more.
+        const holds = result.tag === "ok" ? pageAlgebra.read(result.value).tag === "ok" : result.error.length > 0;
+        expect(holds).toBe(true);
+      }),
+      { ...RUNS, numRuns: 400, maxSkipsPerRun: 20000 },
+    );
+  });
+
+  it("finds a list that changes the layout and then removes or adds a block (the sample of the failure)", () => {
+    fc.assert(
+      fc.property(arbValue, arbLayoutish, arbKey, arbPlace, (value, layout, key, place) => {
+        const set: unknown = { op: "layout.set", layout };
+        fc.pre(isPageChange(set));
+        for (const next of [{ op: "block.remove", key }, { op: "block.move", key, place }, { op: "block.add", key: "zz", block: { view: "table.rows" }, place }] as PageChange[]) {
+          expect(["ok", "err"]).toContain(applyChanges(value, [set as PageChange, next]).tag);
+        }
+      }),
+      { ...RUNS, numRuns: 300, maxSkipsPerRun: 20000 },
+    );
   });
 });
 
