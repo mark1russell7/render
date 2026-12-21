@@ -375,3 +375,36 @@ Three gates hold the result. A unit test holds the size of the files before the 
 Each fixture page of the load gate has a build of its own. One build of the two pages splits their shared code into more files, and that makes the page of code slower.
 
 **Why:** A smaller runtime alone is not sufficient, by an estimate from its bytes. No run measured it. A page of code starts its reads after 8 kB of code. A page document can do almost the same, because its reads are data.
+
+## AD-54: A component of a catalog in a page
+
+**Question:** The catalog of splay and this runtime have two contracts of a component. How does one chart draw in both? **Decision:** The contract of the catalog is the one contract of a shared component. The runtime has one adapter, `mountPlan`, that turns such a component into the mount of a block.
+
+- The host tells which modules need the adapter, with the option `adapt`. The two contracts are functions with the same count of parameters, so the runtime cannot see the difference.
+- The component draws into an element of its own in the shadow root. Its style sheet comes as the text `css`, because a style of the page does not go into that root.
+- The contract gives the color scheme at the mount only. Thus a new scheme destroys the component and mounts it again with the last facts. New tokens of the same scheme need no call.
+- An event of a destroyed component does nothing.
+- The types of the contract are in this package until the release of splay that exports the type `Mount`. The tests use two charts with the form of a chart package, because no such package is a dependency.
+- `mountPlan` has no procedure, for the reason of AD-52: its input and its result are functions.
+
+**Why:** A chart with code for each host needs a new release for each new host. An adapter in each site gives a different result for the same chart.
+
+## AD-55: The load tests run one at a time
+
+**Question:** The time of the page of ten blocks came near its budget of 50 ms, and two runs did not decide. What made the load slower? **Decision:** The project `load` of the browser tests has one worker.
+
+This file got a second load test for the ratio of AD-52. CI has two workers, so the two tests operated at the same time and shared the processors. Before the second test, five results had a 75th percentile between 22.7 and 32.6 ms.
+
+The table has the results of CI on 2026-12-21, with 40 loads in each result:
+
+| The two load tests | 75th percentile | Result with the budget of 50 ms |
+| --- | --- | --- |
+| At the same time | 52.3 ms | Not decided |
+| One at a time | 38.7 ms | Within |
+
+- The budget and the count of loads stay the same.
+- A unit test holds the setting of one worker.
+- The log line `page-load-work` gives the parts of a load: the scripts, the styles, the layout and the modules.
+- The runtime writes the style sheets of a new root one time, and not two times. A unit test counts the writes.
+
+**Why:** A budget in milliseconds measures the page only when no other test uses the processors.

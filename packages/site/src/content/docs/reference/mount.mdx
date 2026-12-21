@@ -66,6 +66,32 @@ export const mountLevel: Mount<{ level: number }> = (root, input) => {
 - The field `data` is absent for a block with no data.
 - `emit` sends an event of the component record to the page. After the unmount, it does nothing.
 
+## A component of a catalog
+
+The catalog of `@mark1russell7/splay` has one contract for each component. Its function gets an element, and it gives `update(rows, props)` and `destroy()`. The adapter `mountPlan` turns such a function into the mount of a block. The option `adapt` of `mountPage`, `startPage` and `blockMounter` tells the runtime which modules need the adapter.
+
+```ts
+import { mountPage, mountPlan } from "@mark1russell7/render-page/runtime";
+
+const mounted = mountPage(container, page, {
+  ...options,
+  adapt: (mount, { view }) => (view.startsWith("chart.") ? mountPlan(mount, { css, logger }) : mount),
+});
+```
+
+| The runtime | The component of the catalog |
+| --- | --- |
+| The mount of the block | Its function, with `rows`, `props`, `theme`, `emit`, `logger` and `telemetry` |
+| New props or new data | One `update(rows, props)` |
+| New tokens of the same scheme | No call. The custom properties of the root have the new values |
+| A new scheme | `destroy()`, and then its function again. The component loses its own state |
+| The unmount of the block | `destroy()` |
+
+- `css` is the text of the style sheet of the component. The blocks share one style sheet for each text.
+- `logger` and `telemetry` are optional. The default sends the signals to the OpenTelemetry providers of the page.
+- A component that throws, or that gives no `update` or no `destroy`, is a problem of its block.
+- `adapt` gets the module of the table view too.
+
 ## The style
 
 The style of the page does not go into a shadow root, and the style of a component does not go out of it. `addStyle` adds the style before the first draw, so a block has no frame with no style. The blocks of a page share one style sheet for each text.

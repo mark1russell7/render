@@ -60,7 +60,9 @@ export class FakeNode {
   children: FakeNode[] = [];
   parent: FakeNode | undefined;
   shadowRoot: FakeNode | undefined;
-  adoptedStyleSheets: readonly FakeSheet[] = [];
+  /** The count of the writes to `adoptedStyleSheets`. In a browser, each write starts a new style calculation of the root. */
+  sheetWrites = 0;
+  private sheets: readonly FakeSheet[] = [];
   textContent = "";
   id = "";
   type = "";
@@ -72,6 +74,13 @@ export class FakeNode {
   }
   get ownerDocument(): FakeDocument | undefined {
     return this.owner;
+  }
+  get adoptedStyleSheets(): readonly FakeSheet[] {
+    return this.sheets;
+  }
+  set adoptedStyleSheets(sheets: readonly FakeSheet[]) {
+    this.sheets = sheets;
+    this.sheetWrites += 1;
   }
   setAttribute(name: string, value: string): void {
     this.attributes.set(name, value);

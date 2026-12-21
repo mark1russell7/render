@@ -17,7 +17,7 @@ import { blockFrame, type BlockFrame } from "./frame.ts";
 import { pageLayout, type LayoutOptions, type PageLayout } from "./layout.ts";
 import { liveRegion, type LiveRegionOptions } from "./live.ts";
 import { moduleLoader, type LoaderOptions } from "./loader.ts";
-import { blockMounter, type BlockProblem } from "./mount.ts";
+import { blockMounter, type AdaptMount, type BlockProblem } from "./mount.ts";
 import { ATTR_PAGE_BLOCKS, ATTR_PAGE_CANCELLED, PAGE_SPAN, pageInstruments, reportPageProblem } from "./page-telemetry.ts";
 import { addPreloadLinks, preloadLinks } from "./preload.ts";
 import { checkedState, type PageState, type PageStateOptions, type StateChange, type StateProblem } from "./state.ts";
@@ -60,6 +60,11 @@ export interface MountPageOptions extends Pick<PageStateOptions, "procedures" | 
    * missing. It must take the data of each shape. With no such component, the block shows only the reason.
    */
   readonly table?: string;
+  /**
+   * The adapter of the modules of the catalog that do not have the type `Mount` of this runtime. For a component of the
+   * contract of the entry `/catalog` of splay, use `mountPlan`. The default takes each module as a `Mount`.
+   */
+  readonly adapt?: AdaptMount;
   /**
    * The theme of the page. The host then gives each change to `setTheme`. With no theme, the runtime reads the theme of
    * the root element of the document and follows it (`followTheme`). Start such a page after its style sheets load.
@@ -222,6 +227,7 @@ export function mountPage(container: Element, page: unknown, options: MountPageO
     onEvent: (block, event, payload) => void state.dispatch(block, event, payload),
     onProblem: (problem) => onProblem?.(problem),
     ...(tableView === undefined ? {} : { table: tableView }),
+    ...(options.adapt === undefined ? {} : { adapt: options.adapt }),
   });
   const tablePlan =
     table === undefined || tableView === undefined

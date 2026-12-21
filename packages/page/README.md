@@ -216,6 +216,25 @@ A module exports one function of the type `Mount`. The runtime makes the shadow 
 
 [The mount contract](https://mark1russell7.github.io/render/reference/mount/) has the types, the rules and an example of each side.
 
+## The components of a catalog
+
+```ts
+import { mountPage, mountPlan } from "@mark1russell7/render-page/runtime";
+
+const mounted = mountPage(container, page, {
+  ...options,
+  // A chart has the contract of the catalog, and each other module has the type Mount
+  adapt: (mount, { view }) => (view.startsWith("chart.") ? mountPlan(mount, { css, logger }) : mount),
+});
+```
+
+The catalog of `@mark1russell7/splay` has one contract for each component: `(element, { rows, props, theme, emit, logger, telemetry })` gives `update(rows, props)` and `destroy()`. `mountPlan` turns such a function into the mount of a block. A chart then needs no code for this runtime.
+
+- **Style.** The option `css` is the text of the style sheet of the component. A style of the page does not go into the root of a block.
+- **Updates.** New props or new data give one `update`. New tokens of the same scheme give none.
+- **Scheme.** The contract gives the scheme only at the mount. Thus a new scheme destroys the component and mounts it again. The component then loses its own state.
+- **Telemetry.** By default, the warnings, the spans and the metrics of the component go to the OpenTelemetry providers of the page.
+
 ## Accessibility
 
 ```ts

@@ -5,14 +5,15 @@
 // has the polite live region of the page. The root entry stays free of I/O.
 
 export { moduleAddress, type AddressOptions, type AddressProblem, type ModuleRef } from "./address.ts";
-export { ATTR_BLOCK_FALLBACK, ATTR_BLOCK_ID, ATTR_BLOCK_VIEW, ATTR_MOUNT_CANCELLED, ATTR_UPDATE_REASON, BLOCK_METRICS, MOUNT_SPAN, UPDATE_SPAN } from "./block-telemetry.ts";
+export { ATTR_BLOCK_FALLBACK, ATTR_BLOCK_ID, ATTR_BLOCK_VIEW, ATTR_MOUNT_CANCELLED, ATTR_UPDATE_REASON, BLOCK_METRICS, MOUNT_SPAN, UPDATE_SPAN, type BlockPart } from "./block-telemetry.ts";
+export { mountPlan, type ComponentInput, type ComponentLogger, type ComponentMount, type ComponentTelemetry, type MountPlanOptions, type MountedComponent } from "./component.ts";
 export { THEME_TOKENS, type Mount, type MountInput, type Mounted, type Theme, type ThemeToken, type ThemeTokens, type TokenName, type ViewInput } from "./contract.ts";
 export { FALLBACK_ATTRIBUTE, MISSING_PART, type TableView } from "./fallback.ts";
 export { MARK_ATTRIBUTE, MISSING_ATTRIBUTE, NOTE_ATTRIBUTE, TITLE_ATTRIBUTE, planMarks, type MarkKind, type PlanMark } from "./frame.ts";
 export { ATTR_TAB_CAUSE, LAYOUT_ATTRIBUTE, LAYOUT_METRICS, ROW_BREAK_PX, SLOT_ATTRIBUTE, pageLayout, tabKeyTarget, type LayoutOptions, type PageLayout, type TabCause, type TabListName } from "./layout.ts";
 export { ATTR_LIVE_OUTCOME, LIVE_ATTRIBUTE, LIVE_GAP_MS, LIVE_METRICS, liveGate, liveRegion, type LiveClock, type LiveGate, type LiveOutcome, type LivePriority, type LiveRegion, type LiveRegionOptions } from "./live.ts";
 export { moduleLoader, type LoadProblem, type LoadProblemKind, type LoadedModule, type LoaderOptions, type ModuleExport, type ModuleLoader } from "./loader.ts";
-export { BLOCK_ATTRIBUTE, blockMounter, type BlockHandle, type BlockMounter, type BlockProblem, type BlockProblemKind, type MounterOptions } from "./mount.ts";
+export { BLOCK_ATTRIBUTE, blockMounter, type AdaptMount, type BlockHandle, type BlockMounter, type BlockProblem, type BlockProblemKind, type MounterOptions } from "./mount.ts";
 export { ACTION_SPAN, ATTR_ACTION_COMMAND, ATTR_ACTION_ID, ATTR_ACTION_PROCEDURE, ATTR_BINDING_ID, ATTR_BINDING_SOURCE, ATTR_STALE, BINDING_SPAN, STATE_METRICS } from "./action-telemetry.ts";
 export { ATTR_PAGE_BLOCKS, ATTR_PAGE_CANCELLED, PAGE_METRICS, PAGE_SPAN } from "./page-telemetry.ts";
 export { mountPage, type MountPageOptions, type MountedPage, type PageMountProblem, type PageMountProblemKind, type RuntimeProblem } from "./page.ts";

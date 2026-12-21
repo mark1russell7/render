@@ -61,6 +61,23 @@ test("a theme change is one update, with no new mount", async ({ page }) => {
   await expect(page.getByLabel("note")).toHaveValue("keep this text");
 });
 
+test("a chart of a catalog draws in its root, sends its event and starts again for a new scheme", async ({ page }) => {
+  const rows = { items: [{ name: "Build", value: 12 }, { name: "Test", value: 30 }] };
+  expect(await page.evaluate((data) => window.fixture.mount("b", "bars", { label: "Jobs" }, data), rows)).toBe(true);
+  const figure = page.getByRole("figure", { name: "Jobs" });
+  await expect(figure.getByRole("button")).toHaveText(["Build 12", "Test 30"]);
+  await expect(figure).toHaveAttribute("data-theme", "light");
+  expect(await color(page, "figure button >> nth=0")).toBe(INK.light);
+  await page.evaluate((data) => window.fixture.update("b", "bars", { label: "Jobs", limit: 1 }, data), rows);
+  await expect(figure.getByRole("button")).toHaveText(["Build 12"]);
+  await page.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"));
+  await expect(figure).toHaveAttribute("data-theme", "dark");
+  await expect(figure.getByRole("button")).toHaveText(["Build 12"]);
+  expect(await color(page, "figure button")).toBe(INK.dark);
+  await figure.getByRole("button").click();
+  expect(await page.evaluate(() => [window.fixture.events, window.fixture.problems])).toEqual([[["b", "pick", { names: ["Build"] }]], []]);
+});
+
 test("a change of the system setting is one update for each block", async ({ page }) => {
   await mountGauge(page, "a");
   await mountGauge(page, "b");

@@ -102,29 +102,35 @@ ATTR_ACTION_ID: build/runtime.d.ts#ATTR_ACTION_ID
 ATTR_ACTION_PROCEDURE: build/runtime.d.ts#ATTR_ACTION_PROCEDURE
 ATTR_BINDING_ID: build/runtime.d.ts#ATTR_BINDING_ID
 ATTR_BINDING_SOURCE: build/runtime.d.ts#ATTR_BINDING_SOURCE
-ATTR_BLOCK_FALLBACK: build/runtime.d.ts#ATTR_BLOCK_FALLBACK
-ATTR_BLOCK_ID: build/runtime.d.ts#ATTR_BLOCK_ID
-ATTR_BLOCK_VIEW: build/runtime.d.ts#ATTR_BLOCK_VIEW
+ATTR_BLOCK_FALLBACK: build/page.chunk.d.ts#ATTR_BLOCK_FALLBACK
+ATTR_BLOCK_ID: build/page.chunk.d.ts#ATTR_BLOCK_ID
+ATTR_BLOCK_VIEW: build/page.chunk.d.ts#ATTR_BLOCK_VIEW
 ATTR_LIVE_OUTCOME: build/page.chunk.d.ts#ATTR_LIVE_OUTCOME
 ATTR_MODULE_EXPORT: build/runtime.d.ts#ATTR_MODULE_EXPORT
 ATTR_MODULE_VERSION: build/runtime.d.ts#ATTR_MODULE_VERSION
-ATTR_MOUNT_CANCELLED: build/runtime.d.ts#ATTR_MOUNT_CANCELLED
+ATTR_MOUNT_CANCELLED: build/page.chunk.d.ts#ATTR_MOUNT_CANCELLED
 ATTR_PAGE_BLOCKS: build/runtime.d.ts#ATTR_PAGE_BLOCKS
 ATTR_PAGE_CANCELLED: build/runtime.d.ts#ATTR_PAGE_CANCELLED
 ATTR_STALE: build/runtime.d.ts#ATTR_STALE
 ATTR_TAB_CAUSE: build/page.chunk.d.ts#ATTR_TAB_CAUSE
-ATTR_UPDATE_REASON: build/runtime.d.ts#ATTR_UPDATE_REASON
+ATTR_UPDATE_REASON: build/page.chunk.d.ts#ATTR_UPDATE_REASON
 type ActionOutcome: build/page.chunk.d.ts#ActionOutcome
+type AdaptMount: build/page.chunk.d.ts#AdaptMount
 type AddressOptions: build/page.chunk.d.ts#AddressOptions
 type AddressProblem: build/page.chunk.d.ts#AddressProblem
 BINDING_SPAN: build/runtime.d.ts#BINDING_SPAN
 BLOCK_ATTRIBUTE: build/page.chunk.d.ts#BLOCK_ATTRIBUTE
-BLOCK_METRICS: build/runtime.d.ts#BLOCK_METRICS
+BLOCK_METRICS: build/page.chunk.d.ts#BLOCK_METRICS
 type BlockHandle: build/page.chunk.d.ts#BlockHandle
 type BlockMounter: build/page.chunk.d.ts#BlockMounter
+type BlockPart: build/page.chunk.d.ts#BlockPart
 type BlockProblem: build/page.chunk.d.ts#BlockProblem
 type BlockProblemKind: build/page.chunk.d.ts#BlockProblemKind
 type CallRequest: build/page.chunk.d.ts#CallRequest
+type ComponentInput: build/page.chunk.d.ts#ComponentInput
+type ComponentLogger: build/page.chunk.d.ts#ComponentLogger
+type ComponentMount: build/page.chunk.d.ts#ComponentMount
+type ComponentTelemetry: build/page.chunk.d.ts#ComponentTelemetry
 FALLBACK_ATTRIBUTE: build/page.chunk.d.ts#FALLBACK_ATTRIBUTE
 type FollowedTheme: build/page.chunk.d.ts#FollowedTheme
 LAYOUT_ATTRIBUTE: build/page.chunk.d.ts#LAYOUT_ATTRIBUTE
@@ -148,7 +154,7 @@ type LoaderOptions: build/page.chunk.d.ts#LoaderOptions
 MARK_ATTRIBUTE: build/runtime.d.ts#MARK_ATTRIBUTE
 MISSING_ATTRIBUTE: build/runtime.d.ts#MISSING_ATTRIBUTE
 MISSING_PART: build/page.chunk.d.ts#MISSING_PART
-MOUNT_SPAN: build/runtime.d.ts#MOUNT_SPAN
+MOUNT_SPAN: build/page.chunk.d.ts#MOUNT_SPAN
 type MarkKind: build/runtime.d.ts#MarkKind
 type ModuleExport: build/page.chunk.d.ts#ModuleExport
 type ModuleLoader: build/page.chunk.d.ts#ModuleLoader
@@ -156,7 +162,9 @@ type ModuleRef: build/page.chunk.d.ts#ModuleRef
 type Mount: build/page.chunk.d.ts#Mount
 type MountInput: build/page.chunk.d.ts#MountInput
 type MountPageOptions: build/page.chunk.d.ts#MountPageOptions
+type MountPlanOptions: build/page.chunk.d.ts#MountPlanOptions
 type Mounted: build/page.chunk.d.ts#Mounted
+type MountedComponent: build/page.chunk.d.ts#MountedComponent
 type MountedPage: build/page.chunk.d.ts#MountedPage
 type MounterOptions: build/page.chunk.d.ts#MounterOptions
 NOTE_ATTRIBUTE: build/runtime.d.ts#NOTE_ATTRIBUTE
@@ -192,7 +200,7 @@ type Theme: build/page.chunk.d.ts#Theme
 type ThemeToken: build/page.chunk.d.ts#ThemeToken
 type ThemeTokens: build/page.chunk.d.ts#ThemeTokens
 type TokenName: build/page.chunk.d.ts#TokenName
-UPDATE_SPAN: build/runtime.d.ts#UPDATE_SPAN
+UPDATE_SPAN: build/page.chunk.d.ts#UPDATE_SPAN
 type ViewInput: build/page.chunk.d.ts#ViewInput
 addPreloadLinks: build/runtime.d.ts#addPreloadLinks
 bindNode: build/page.chunk.d.ts#bindNode
@@ -206,6 +214,7 @@ liveRegion: build/page.chunk.d.ts#liveRegion
 moduleAddress: build/page.chunk.d.ts#moduleAddress
 moduleLoader: build/page.chunk.d.ts#moduleLoader
 mountPage: build/page.chunk.d.ts#mountPage
+mountPlan: build/page.chunk.d.ts#mountPlan
 pageLayout: build/page.chunk.d.ts#pageLayout
 pageState: build/page.chunk.d.ts#pageState
 planMarks: build/runtime.d.ts#planMarks
@@ -377,11 +386,26 @@ export declare function upgradeFormat(data: unknown, options?: ReadOptions & {
 ### build/index.d.ts#upgradeShipped
 export declare function upgradeShipped(page: StoredPage, upgrade: ShippedUpgrade, at: string): Result<UpgradeResult, readonly PageProblem[]>;
 
+### build/page.chunk.d.ts#ATTR_BLOCK_FALLBACK
+declare const ATTR_BLOCK_FALLBACK = "page.block.fallback";
+
+### build/page.chunk.d.ts#ATTR_BLOCK_ID
+declare const ATTR_BLOCK_ID = "page.block.id";
+
+### build/page.chunk.d.ts#ATTR_BLOCK_VIEW
+declare const ATTR_BLOCK_VIEW = "page.block.view";
+
 ### build/page.chunk.d.ts#ATTR_LIVE_OUTCOME
 declare const ATTR_LIVE_OUTCOME = "page.live.outcome";
 
+### build/page.chunk.d.ts#ATTR_MOUNT_CANCELLED
+declare const ATTR_MOUNT_CANCELLED = "page.block.mount.cancelled";
+
 ### build/page.chunk.d.ts#ATTR_TAB_CAUSE
 declare const ATTR_TAB_CAUSE = "page.layout.tab.cause";
+
+### build/page.chunk.d.ts#ATTR_UPDATE_REASON
+declare const ATTR_UPDATE_REASON = "page.block.update.reason";
 
 ### build/page.chunk.d.ts#ActionOutcome
 type ActionOutcome = {
@@ -402,6 +426,9 @@ type ActionOutcome = {
   readonly problem: StateProblem;
 };
 
+### build/page.chunk.d.ts#AdaptMount
+type AdaptMount = (mount: Mount & ComponentMount, plan: BlockPart) => Mount;
+
 ### build/page.chunk.d.ts#AddressOptions
 interface AddressOptions {
   readonly base?: string;
@@ -417,6 +444,13 @@ interface AddressProblem {
 ### build/page.chunk.d.ts#BLOCK_ATTRIBUTE
 declare const BLOCK_ATTRIBUTE = "data-page-block";
 
+### build/page.chunk.d.ts#BLOCK_METRICS
+declare const BLOCK_METRICS: {
+  readonly mountDuration: "page.block.mount.duration";
+  readonly updateDuration: "page.block.update.duration";
+  readonly problems: "page.block.problems";
+};
+
 ### build/page.chunk.d.ts#BlockHandle
 interface BlockHandle {
   readonly element: HTMLElement;
@@ -430,6 +464,9 @@ interface BlockMounter {
   mount(container: Element, plan: DrawPlan): BlockHandle;
   setTheme(theme: Theme): void;
 }
+
+### build/page.chunk.d.ts#BlockPart
+type BlockPart = Pick<DrawPlan, "block" | "view" | "module" | "version" | "props" | "data">;
 
 ### build/page.chunk.d.ts#BlockProblem
 interface BlockProblem extends Omit<LoadProblem, "kind"> {
@@ -446,6 +483,30 @@ interface CallRequest {
   readonly input: Json;
   readonly from: string;
   readonly signal: AbortSignal;
+}
+
+### build/page.chunk.d.ts#ComponentInput
+interface ComponentInput<Props = unknown, Rows = unknown> {
+  readonly props?: Props | null | undefined;
+  readonly rows?: Rows | null | undefined;
+  readonly emit: (event: string, payload?: unknown) => void;
+  readonly theme: Theme["scheme"];
+  readonly logger?: ComponentLogger | undefined;
+  readonly telemetry?: ComponentTelemetry | undefined;
+}
+
+### build/page.chunk.d.ts#ComponentLogger
+interface ComponentLogger {
+  warn(message: string, attributes: Readonly<Record<string, string>>): void;
+}
+
+### build/page.chunk.d.ts#ComponentMount
+type ComponentMount<Props = unknown, Rows = unknown> = (element: HTMLElement, input: ComponentInput<Props, Rows>) => MountedComponent<Props, Rows>;
+
+### build/page.chunk.d.ts#ComponentTelemetry
+interface ComponentTelemetry {
+  readonly tracer?: Tracer | undefined;
+  readonly meter?: Meter | undefined;
 }
 
 ### build/page.chunk.d.ts#FALLBACK_ATTRIBUTE
@@ -543,6 +604,9 @@ interface LoaderOptions extends AddressOptions {
 ### build/page.chunk.d.ts#MISSING_PART
 declare const MISSING_PART = "missing";
 
+### build/page.chunk.d.ts#MOUNT_SPAN
+declare const MOUNT_SPAN = "page.block.mount";
+
 ### build/page.chunk.d.ts#ModuleExport
 type ModuleExport = (...args: never[]) => unknown;
 
@@ -569,6 +633,7 @@ interface MountPageOptions extends Pick<PageStateOptions, "procedures" | "call" 
   readonly catalog: Catalog;
   readonly onLink?: (link: Record<string, Json>) => void;
   readonly table?: string;
+  readonly adapt?: AdaptMount;
   readonly theme?: Theme;
   readonly readTheme?: ReadThemeOptions;
   readonly modules?: LoaderOptions;
@@ -579,10 +644,23 @@ interface MountPageOptions extends Pick<PageStateOptions, "procedures" | "call" 
   readonly onProblem?: (problem: RuntimeProblem) => void;
 }
 
+### build/page.chunk.d.ts#MountPlanOptions
+interface MountPlanOptions {
+  readonly css?: string;
+  readonly logger?: ComponentLogger;
+  readonly telemetry?: ComponentTelemetry;
+}
+
 ### build/page.chunk.d.ts#Mounted
 interface Mounted<Props = unknown, Data = unknown> {
   update(input: ViewInput<Props, Data>): void;
   unmount(): void;
+}
+
+### build/page.chunk.d.ts#MountedComponent
+interface MountedComponent<Props = unknown, Rows = unknown> {
+  update(rows: Rows | null | undefined, props?: Props | null): void;
+  destroy(): void;
 }
 
 ### build/page.chunk.d.ts#MountedPage
@@ -601,6 +679,7 @@ interface MounterOptions {
   readonly onEvent: (block: string, event: string, payload: unknown) => void;
   readonly onProblem: (problem: BlockProblem) => void;
   readonly table?: TableView;
+  readonly adapt?: AdaptMount;
   readonly document?: Document;
   readonly live?: Pick<LiveRegion, "announce">;
 }
@@ -742,6 +821,9 @@ type ThemeTokens = Readonly<Record<ThemeToken, string>> & Readonly<Record<TokenN
 ### build/page.chunk.d.ts#TokenName
 type TokenName = `--${string}`;
 
+### build/page.chunk.d.ts#UPDATE_SPAN
+declare const UPDATE_SPAN = "page.block.update";
+
 ### build/page.chunk.d.ts#ViewInput
 interface ViewInput<Props = unknown, Data = unknown> {
   readonly props: Props;
@@ -781,6 +863,9 @@ declare function moduleLoader(options?: LoaderOptions): ModuleLoader;
 
 ### build/page.chunk.d.ts#mountPage
 declare function mountPage(container: Element, page: unknown, options: MountPageOptions): Result<MountedPage, PageMountProblem>;
+
+### build/page.chunk.d.ts#mountPlan
+declare function mountPlan<Props = unknown, Rows = unknown>(mount: ComponentMount<Props, Rows>, options?: MountPlanOptions): Mount<Props, Rows>;
 
 ### build/page.chunk.d.ts#pageLayout
 declare function pageLayout(container: Element, layout: LayoutNode, options?: LayoutOptions): PageLayout;
@@ -1133,23 +1218,11 @@ export declare const ATTR_BINDING_ID = "page.binding.id";
 ### build/runtime.d.ts#ATTR_BINDING_SOURCE
 export declare const ATTR_BINDING_SOURCE = "page.binding.source";
 
-### build/runtime.d.ts#ATTR_BLOCK_FALLBACK
-export declare const ATTR_BLOCK_FALLBACK = "page.block.fallback";
-
-### build/runtime.d.ts#ATTR_BLOCK_ID
-export declare const ATTR_BLOCK_ID = "page.block.id";
-
-### build/runtime.d.ts#ATTR_BLOCK_VIEW
-export declare const ATTR_BLOCK_VIEW = "page.block.view";
-
 ### build/runtime.d.ts#ATTR_MODULE_EXPORT
 export declare const ATTR_MODULE_EXPORT = "page.module.export";
 
 ### build/runtime.d.ts#ATTR_MODULE_VERSION
 export declare const ATTR_MODULE_VERSION = "page.module.version";
-
-### build/runtime.d.ts#ATTR_MOUNT_CANCELLED
-export declare const ATTR_MOUNT_CANCELLED = "page.block.mount.cancelled";
 
 ### build/runtime.d.ts#ATTR_PAGE_BLOCKS
 export declare const ATTR_PAGE_BLOCKS = "page.blocks";
@@ -1160,18 +1233,8 @@ export declare const ATTR_PAGE_CANCELLED = "page.mount.cancelled";
 ### build/runtime.d.ts#ATTR_STALE
 export declare const ATTR_STALE = "page.state.stale";
 
-### build/runtime.d.ts#ATTR_UPDATE_REASON
-export declare const ATTR_UPDATE_REASON = "page.block.update.reason";
-
 ### build/runtime.d.ts#BINDING_SPAN
 export declare const BINDING_SPAN = "page.binding.read";
-
-### build/runtime.d.ts#BLOCK_METRICS
-export declare const BLOCK_METRICS: {
-  readonly mountDuration: "page.block.mount.duration";
-  readonly updateDuration: "page.block.update.duration";
-  readonly problems: "page.block.problems";
-};
 
 ### build/runtime.d.ts#LOAD_METRICS
 export declare const LOAD_METRICS: {
@@ -1187,9 +1250,6 @@ export declare const MARK_ATTRIBUTE = "data-page-mark";
 
 ### build/runtime.d.ts#MISSING_ATTRIBUTE
 export declare const MISSING_ATTRIBUTE = "data-page-missing";
-
-### build/runtime.d.ts#MOUNT_SPAN
-export declare const MOUNT_SPAN = "page.block.mount";
 
 ### build/runtime.d.ts#MarkKind
 type MarkKind = "reading" | "cut" | "busy" | "failed";
@@ -1230,9 +1290,6 @@ export declare const STATE_METRICS: {
 
 ### build/runtime.d.ts#TITLE_ATTRIBUTE
 export declare const TITLE_ATTRIBUTE = "data-page-title";
-
-### build/runtime.d.ts#UPDATE_SPAN
-export declare const UPDATE_SPAN = "page.block.update";
 
 ### build/runtime.d.ts#addPreloadLinks
 export declare function addPreloadLinks(document: Document, links: readonly PreloadLink[]): void;
