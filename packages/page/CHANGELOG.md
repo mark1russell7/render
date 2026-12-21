@@ -1,5 +1,33 @@
 # @mark1russell7/render-page
 
+## 0.4.5
+
+### Patch Changes
+
+- 12ae878: A page document loads faster.
+  
+  - `@mark1russell7/render-page/start` has `startPage`. It starts the first read of each binding while the runtime loads, and then it mounts the page as `mountPage` does.
+  - `@mark1russell7/render-node/plain` has `plainStore`: the node store for literals, references and records, with no evaluator. The page state uses it.
+  - `mountPage` checks the page one time, and not two times.
+  - A bundler can drop the evaluator from a page that uses only the builders of `@mark1russell7/render-dsl`.
+  
+  PATCH: new entries only, before 1.0.0.
+- 12ae878: A page draws the components of a catalog. `mountPlan` of the entry `/runtime` turns a component with the contract of `@mark1russell7/splay/catalog` into the mount of a block. The new option `adapt` of `mountPage`, `startPage` and `blockMounter` tells which modules need it.
+  
+  A block also writes the style sheets of its new root one time, and not two times.
+  
+  PATCH: new exports and an optional option only, before 1.0.0.
+- 12ae878: The entry `/runtime` has `mountPage`: one function draws a page document and keeps it current. It joins the page state, the draw plans, the loader, the mounter, the layout, the live region and the theme. A change of the state draws only the blocks that depend on it.
+  
+  - `followTheme` gives the theme of a page and each change of it.
+  - `pageState` has the option `follow`: a binding follows an adapter that has `subscribe`. The default stays one read.
+  - The mark of a failed call has the words of the error record, after the redaction of secrets.
+  
+  PATCH: new exports and optional options only, before 1.0.0.
+- Updated dependencies [12ae878]
+  - @mark1russell7/render-node@0.7.3
+  - @mark1russell7/render-dsl@0.7.2
+
 ## 0.4.4
 
 ### Patch Changes

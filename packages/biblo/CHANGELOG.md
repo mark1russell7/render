@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.3
+
+### Patch Changes
+
+- Updated dependencies [12ae878]
+  - @mark1russell7/render-node@0.7.3
+  - @mark1russell7/render-dsl@0.7.2
+
 ## 0.7.2
 
 ### Patch Changes
