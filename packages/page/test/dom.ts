@@ -22,6 +22,22 @@ export class FakeSheet {
   }
 }
 
+/** A false media query. A test sets `matches` and sends the event `change`. */
+export class FakeMedia {
+  matches = false;
+  readonly listeners: Set<() => void> = new Set();
+  addEventListener(_type: string, listener: () => void): void {
+    this.listeners.add(listener);
+  }
+  removeEventListener(_type: string, listener: () => void): void {
+    this.listeners.delete(listener);
+  }
+  change(matches: boolean): void {
+    this.matches = matches;
+    for (const listener of this.listeners) listener();
+  }
+}
+
 /** A false event: only the parts that the runtime reads. */
 export interface FakeEvent {
   readonly key?: string;
@@ -54,8 +70,15 @@ export class FakeNode {
     this.tag = tag;
     this.owner = owner;
   }
+  get ownerDocument(): FakeDocument | undefined {
+    return this.owner;
+  }
   setAttribute(name: string, value: string): void {
     this.attributes.set(name, value);
+  }
+  /** This function gives the preload links of the head. It is the one query of the runtime. */
+  querySelectorAll(_selector: string): FakeNode[] {
+    return this.children.filter((child) => child.tag === "link");
   }
   getAttribute(name: string): string | null {
     return this.attributes.get(name) ?? null;
@@ -143,7 +166,15 @@ export class FakeResizeObserver {
 
 /** A false document, with the count of the style sheets that it made. */
 export class FakeDocument {
+  readonly documentElement: FakeNode = new FakeNode("html", this);
+  readonly head: FakeNode = new FakeNode("head", this);
   readonly body: FakeNode = new FakeNode("body", this);
+  /** The custom properties of the page, and its `color-scheme`. */
+  readonly tokens: Map<string, string> = new Map();
+  colorScheme = "light";
+  readonly media: Map<string, FakeMedia> = new Map();
+  /** The mutation observers that observe a node. A test runs them after a change of an attribute. */
+  readonly mutations: Set<() => void> = new Set();
   readonly sheets: FakeSheet[] = [];
   adoptedStyleSheets: readonly FakeSheet[] = [];
   activeElement: FakeNode | undefined;
@@ -152,16 +183,36 @@ export class FakeDocument {
   readonly defaultView: {
     readonly CSSStyleSheet: new () => FakeSheet;
     readonly ResizeObserver: new (run: () => void) => FakeResizeObserver;
-    readonly getComputedStyle: (node: FakeNode) => { readonly direction: string };
+    readonly MutationObserver: new (run: () => void) => { observe(): void; disconnect(): void };
+    readonly matchMedia: (query: string) => FakeMedia;
+    readonly getComputedStyle: (node: FakeNode) => { readonly direction: string; readonly colorScheme: string; getPropertyValue(name: string): string };
     readonly Document: typeof FakeDocument;
     readonly ShadowRoot: typeof FakeShadowRoot;
   };
   constructor() {
-    const { sheets, observers } = this;
+    const { sheets, observers, mutations, media, tokens } = this;
+    const colorScheme = (): string => this.colorScheme;
     this.defaultView = {
       Document: FakeDocument,
       ShadowRoot: FakeShadowRoot,
-      getComputedStyle: (node) => ({ direction: node.direction() }),
+      getComputedStyle: (node) => ({ direction: node.direction(), colorScheme: colorScheme(), getPropertyValue: (name) => tokens.get(name) ?? "" }),
+      matchMedia: (query) => {
+        const found = media.get(query) ?? new FakeMedia();
+        media.set(query, found);
+        return found;
+      },
+      MutationObserver: class {
+        private readonly run: () => void;
+        constructor(run: () => void) {
+          this.run = run;
+        }
+        observe(): void {
+          mutations.add(this.run);
+        }
+        disconnect(): void {
+          mutations.delete(this.run);
+        }
+      },
       ResizeObserver: class extends FakeResizeObserver {
         constructor(run: () => void) {
           super(run, observers);

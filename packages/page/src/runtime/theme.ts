@@ -49,6 +49,49 @@ export function readTheme(element: Element, options: ReadThemeOptions = {}): Res
   return ok({ scheme, tokens: tokens as ThemeTokens, ...(reduce ? { motion: "reduce" as const } : {}) });
 }
 
+/** A theme that follows the page, from `followTheme`. */
+export interface FollowedTheme {
+  /** The theme at the start of the follow. */
+  readonly theme: Theme;
+  /** This function stops the follow: it removes each listener. */
+  stop(): void;
+}
+
+/** The attributes of an element that change the theme of a page: the choice of the reader is one of them. */
+const THEME_ATTRIBUTES = ["class", "data-theme", "style"];
+
+/**
+ * This function reads the theme of a page, and it gives each change of the theme to `onTheme`. A change comes from the
+ * attributes `class`, `data-theme` and `style` of the element, from the color scheme of the system or from its reduced
+ * motion setting. A change that gives the same values, or a page that then lacks a token, gives no call.
+ *
+ * As with `readTheme`, the error is the names that the page does not have.
+ */
+export function followTheme(element: Element, onTheme: (theme: Theme) => void, options: ReadThemeOptions = {}): Result<FollowedTheme, readonly TokenName[]> {
+  const first = readTheme(element, options);
+  if (first.tag === "err") return first;
+  // `readTheme` refuses an element with no window.
+  const view = element.ownerDocument.defaultView as NonNullable<Document["defaultView"]>;
+  let last = first.value;
+  const read = (): void => {
+    const next = readTheme(element, options);
+    if (next.tag === "err" || sameTheme(last, next.value)) return;
+    last = next.value;
+    onTheme(last);
+  };
+  const observer = new view.MutationObserver(read);
+  observer.observe(element, { attributes: true, attributeFilter: THEME_ATTRIBUTES });
+  const settings = ["(prefers-color-scheme: dark)", REDUCED_MOTION].map((query) => view.matchMedia(query));
+  for (const setting of settings) setting.addEventListener("change", read);
+  return ok({
+    theme: last,
+    stop() {
+      observer.disconnect();
+      for (const setting of settings) setting.removeEventListener("change", read);
+    },
+  });
+}
+
 /** This function tells if two themes give the same style. */
 export function sameTheme(a: Theme, b: Theme): boolean {
   const names = Object.keys(a.tokens) as TokenName[];

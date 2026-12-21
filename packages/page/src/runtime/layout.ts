@@ -4,6 +4,7 @@
 
 import { metrics, type Counter } from "@opentelemetry/api";
 import type { LayoutNode, LayoutPath } from "../format.ts";
+import { MARK_ATTRIBUTE, MISSING_ATTRIBUTE, NOTE_ATTRIBUTE, TITLE_ATTRIBUTE } from "./frame.ts";
 import { RUNTIME_SCOPE } from "./telemetry.ts";
 
 /** The attribute of the root element of a layout. */
@@ -87,6 +88,10 @@ const CSS = `
 [${LAYOUT_ATTRIBUTE}] [role="tablist"] { display: flex; flex-wrap: wrap; gap: 0.25rem; border-bottom: 1px solid var(--line); }
 [${LAYOUT_ATTRIBUTE}] [role="tab"] { font: inherit; color: var(--ink); background: var(--bg); border: 0; border-bottom: 3px solid transparent; padding: 0.5em 0.75em; cursor: pointer; }
 [${LAYOUT_ATTRIBUTE}] [role="tab"][aria-selected="true"] { border-bottom-color: var(--accent); }
+[${LAYOUT_ATTRIBUTE}] [${TITLE_ATTRIBUTE}] { margin: 0 0 0.5rem; font-size: 1.125rem; }
+[${LAYOUT_ATTRIBUTE}] [${NOTE_ATTRIBUTE}], [${LAYOUT_ATTRIBUTE}] [${MARK_ATTRIBUTE}] { margin: 0.5rem 0 0; color: var(--muted); }
+[${LAYOUT_ATTRIBUTE}] [${MARK_ATTRIBUTE}="failed"] { color: var(--ink); }
+[${LAYOUT_ATTRIBUTE}] [${MISSING_ATTRIBUTE}] { margin: 0 0 0.5rem; padding: 0.5em 0.75em; border: 1px solid var(--line); background: var(--soft); color: var(--ink); overflow-wrap: anywhere; }
 [${LAYOUT_ATTRIBUTE}] [role="tab"]:focus-visible, [${LAYOUT_ATTRIBUTE}] [role="tabpanel"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 `;
 
