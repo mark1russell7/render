@@ -49,8 +49,20 @@ test("the page of ten blocks loads within its budget at the 75th percentile", as
   expect(verdict.outcome, verdict.reason).toBe("within");
 });
 
-/** This function gives the time of one load on the slow network, in a new browser context with an empty cache. */
-const timeOf = async (browser: Browser, name: "document" | "code"): Promise<number> => {
+/** The parts of one load: where its time goes. The times are in milliseconds from the start of the navigation. */
+interface LoadParts {
+  readonly readyMs: number;
+  /** The end of the last script. */
+  readonly scriptsMs: number;
+  /** The start of the first read of data, and the end of the last one. */
+  readonly readStartMs: number;
+  readonly readEndMs: number;
+  readonly scriptKb: number;
+  readonly requests: number;
+}
+
+/** This function gives the parts of one load on the slow network, in a new browser context with an empty cache. */
+const loadOf = async (browser: Browser, name: "document" | "code"): Promise<LoadParts> => {
   const context = await browser.newContext();
   const page = await context.newPage();
   const session = await context.newCDPSession(page);
@@ -62,16 +74,34 @@ const timeOf = async (browser: Browser, name: "document" | "code"): Promise<numb
   // A page with an uncaught error did not do the same work, so its time does not count.
   expect(errors, `the errors of the page ${name}`).toEqual([]);
   await expect(page.locator("table")).toHaveCount(2);
+  const parts = await page.evaluate(() => {
+    const all = performance.getEntriesByType("resource") as PerformanceResourceTiming[];
+    const scripts = all.filter((e) => new URL(e.name).pathname.endsWith(".js"));
+    const reads = all.filter((e) => new URL(e.name).pathname.startsWith("/data/"));
+    return {
+      scriptsMs: Math.max(...scripts.map((e) => e.responseEnd)),
+      readStartMs: Math.min(...reads.map((e) => e.startTime)),
+      readEndMs: Math.max(...reads.map((e) => e.responseEnd)),
+      scriptKb: scripts.reduce((sum, e) => sum + e.encodedBodySize, 0) / 1000,
+      requests: all.length,
+    };
+  });
   await context.close();
-  return readyMs ?? Number.NaN;
+  return { readyMs: readyMs ?? Number.NaN, ...parts };
 };
 
 test("the page of a document loads at most 20 % slower than its page of code at the 75th percentile", async ({ browser }, info) => {
   test.setTimeout(300_000);
   const rounds: Record<"document" | "code" | "codeAgain", number>[] = [];
+  const loads: Record<"document" | "code", LoadParts[]> = { document: [], code: [] };
   for (let i = 0; i < LOADS; i += 1) {
     const times = { document: 0, code: 0, codeAgain: 0 };
-    for (const arm of armOrder(["document", "code", "codeAgain"] as const, i)) times[arm] = await timeOf(browser, arm === "document" ? "document" : "code");
+    for (const arm of armOrder(["document", "code", "codeAgain"] as const, i)) {
+      const page = arm === "document" ? "document" : "code";
+      const load = await loadOf(browser, page);
+      loads[page].push(load);
+      times[arm] = load.readyMs;
+    }
     rounds.push(times);
   }
   const ratios = rounds.map((r) => r.document / r.code);
@@ -87,6 +117,10 @@ test("the page of a document loads at most 20 % slower than its page of code at 
     outcome: verdict.outcome,
     timesMs: rounds.map((r) => [round(r.document), round(r.code), round(r.codeAgain)]),
   });
+  // The middle load of each page, part by part: it shows where the time of a slow page goes.
+  const middle = (list: readonly LoadParts[]): Record<string, number> =>
+    Object.fromEntries((Object.keys(list[0] ?? {}) as (keyof LoadParts)[]).map((part) => [part, round(quantile(list.map((l) => l[part]), 0.5))]));
+  await report(info, "page-load-parts", { document: middle(loads.document), code: middle(loads.code) });
   expect(verdict.outcome, verdict.reason).toBe("within");
 });
 

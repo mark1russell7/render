@@ -46,6 +46,26 @@ test("loads each module one time, from the preload links in the head of the page
   expect(await page.locator('link[rel="modulepreload"][href*="?v="]').count()).toBe(3);
 });
 
+test("reads its data before the runtime is there, and each read goes out one time", async ({ page }) => {
+  const reads: string[] = [];
+  const both = new Promise<void>((done) => {
+    page.on("request", (request) => {
+      const { pathname } = new URL(request.url());
+      if (pathname.startsWith("/data/") && reads.push(pathname) === 2) done();
+    });
+  });
+  // The runtime waits for the reads. A page whose reads wait for the runtime never gets ready.
+  await page.route(/\/assets\/runtime-[^/]+\.js$/u, async (route) => {
+    await both;
+    await route.continue();
+  });
+  await open(page);
+  await expect(slot(page, "services").locator("tbody tr")).toHaveCount(3);
+  await expect(slot(page, "hosts").locator("tbody tr")).toHaveCount(2);
+  expect(reads).toHaveLength(2);
+  expect(new Set(reads)).toEqual(new Set(["/data/hosts.json", "/data/services.json"]));
+});
+
 test("starts an action with the keyboard, and only the block that depends on it changes", async ({ page }) => {
   await open(page);
   await slot(page, "web").getByRole("textbox").fill("kept");

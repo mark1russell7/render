@@ -3,7 +3,7 @@
 // a server does.
 
 import type { Catalog, ComponentRecord } from "@mark1russell7/splay/catalog";
-import { eventRef, type PageValue, type ProcedureLookup } from "../src/index.ts";
+import type { PageValue, ProcedureLookup } from "../src/index.ts";
 
 const component = (fields: Pick<ComponentRecord, "id" | "kind" | "accepts" | "module"> & Partial<ComponentRecord>): ComponentRecord => ({
   version: "1.0.0",
@@ -49,7 +49,7 @@ const counter = (label: string, value: number) => ({ view: "fixture.counter", pr
 const rows = { rows: { fields: {} } };
 
 /**
- * The page of ten blocks. The table of the services reads its rows with the field `least`, and an event of the first
+ * The page of ten blocks. It is data only, as a page from a store. The table of the services reads its rows with the field `least`, and an event of the first
  * gauge writes that field.
  */
 export const SERVICE_PAGE: PageValue = {
@@ -82,7 +82,7 @@ export const SERVICE_PAGE: PageValue = {
     services: { source: { kind: "procedure", name: "services.list", args: { least: { $state: "least" } } }, shape: "table", map: rows },
     hosts: { source: { kind: "procedure", name: "hosts.list" }, shape: "table", map: rows },
   },
-  actions: [{ id: "least", label: "Keep the services with this load", on: { block: "api", event: "pick" }, command: { set: "least", value: eventRef("level") } }],
+  actions: [{ id: "least", label: "Keep the services with this load", on: { block: "api", event: "pick" }, command: { set: "least", value: { type: "ref", value: ["event", "level"] } } }],
   state: { least: { schema: { type: "number" }, initial: 0, keep: "link" } },
 };
 

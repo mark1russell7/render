@@ -1,6 +1,6 @@
-// The host of a page document: one call of `mountPage`. The query `page=faults` gives the page with the blocks that fail.
+// The host of a page document: one call of `startPage`. The query `page=faults` gives the page with the blocks that fail.
 
-import { mountPage, type MountedPage, type RuntimeProblem } from "../src/runtime/index.ts";
+import { startPage, type MountedPage, type RuntimeProblem } from "../src/start/index.ts";
 import { readRows, startLoad, styled } from "./load-fixture.ts";
 import { FAULT_PAGE, SERVICE_CATALOG, SERVICE_PAGE, SERVICE_PROCEDURES } from "./service-page.ts";
 
@@ -23,7 +23,7 @@ await styled();
 
 const problems: RuntimeProblem[] = [];
 const links: unknown[] = [];
-const made = mountPage(document.querySelector("main") as HTMLElement, location.search === "?page=faults" ? FAULT_PAGE : SERVICE_PAGE, {
+const made = await startPage(document.querySelector("main") as HTMLElement, location.search === "?page=faults" ? FAULT_PAGE : SERVICE_PAGE, {
   catalog: SERVICE_CATALOG,
   procedures: SERVICE_PROCEDURES,
   async call({ procedure, input, signal }) {
