@@ -308,8 +308,10 @@ describe("the problems of a mounted page", () => {
   it("shows the reason and the table view for a view that the catalog lacks, and gives one problem", async () => {
     const page = liveValue();
     const feed = driven();
-    const { mounted, slot, problems } = host({ ...page, blocks: { ...page.blocks, list: { ...page.blocks["list"]!, view: "map.places" } } }, { adapters: { feed: feed.adapter }, table: "table.rows" });
+    const { mounted, slot, problems, liveWords } = host({ ...page, blocks: { ...page.blocks, list: { ...page.blocks["list"]!, view: "map.places" } } }, { adapters: { feed: feed.adapter }, table: "table.rows" });
     expect(await mounted().ready).toBe(false);
+    // A reader finds the words of the first draw in the page, so the live region does not say them.
+    expect(liveWords()).toEqual([]);
     feed.emit([{ id: "a" }]);
     await settle();
     feed.emit([{ id: "b" }]);

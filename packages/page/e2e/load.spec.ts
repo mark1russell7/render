@@ -1,10 +1,11 @@
-// The load budget of the page of ten blocks: the time from the start of the navigation to the end of the mount of each
-// block, at the 75th percentile of the loads. The project `load` runs this file after the other browser tests, so no
-// other test shares the computer.
+// The load budgets of the page of ten blocks at the 75th percentile of the loads. The first budget is a time. The second
+// budget is a ratio: the page of a document against the page of code with the same blocks. The project `load` runs this
+// file after the other browser tests, so no other test shares the computer.
 
+import { armOrder } from "@mark1russell7/rigor-bench";
 import { quantile } from "@mark1russell7/rigor-statistics";
-import { expect, test } from "@playwright/test";
-import { LOADS, loadVerdict } from "./load-budget.ts";
+import { expect, test, type Browser, type TestInfo } from "@playwright/test";
+import { LOADS, loadVerdict, ratioVerdict } from "./load-budget.ts";
 
 /**
  * The budget of the 75th percentile, in milliseconds. The budget is the largest 75th percentile of the first CI runs,
@@ -12,6 +13,25 @@ import { LOADS, loadVerdict } from "./load-budget.ts";
  * `PAGE_LOAD_P75_BUDGET_MS` changes it for one test.
  */
 const BUDGET_MS = Number(process.env["PAGE_LOAD_P75_BUDGET_MS"] ?? "50");
+
+/**
+ * The largest 75th percentile of the ratio. A page of a document that is more than 20 % slower than its page of code
+ * must not replace it. The environment variable `PAGE_LOAD_RATIO_LIMIT` changes the limit for one test.
+ */
+const RATIO_LIMIT = Number(process.env["PAGE_LOAD_RATIO_LIMIT"] ?? "1.2");
+
+/** The network of the paired loads: the round trip and the rate of a good mobile connection. */
+const NETWORK = { offline: false, latency: 40, downloadThroughput: (10 * 1024 * 1024) / 8, uploadThroughput: (5 * 1024 * 1024) / 8 };
+
+const round = (value: number, digits = 1): number => Number(value.toFixed(digits));
+
+const p75 = (values: readonly number[], digits?: number): number => round(quantile(values, 0.75), digits);
+
+/** This function writes the record of a run: an attachment, and a line in the log of the job. */
+const report = async (info: TestInfo, name: string, record: object): Promise<void> => {
+  await info.attach(name, { body: JSON.stringify(record), contentType: "application/json" });
+  process.stdout.write(`${name} ${JSON.stringify(record)}\n`);
+};
 
 test("the page of ten blocks loads within its budget at the 75th percentile", async ({ browser }, info) => {
   const times: number[] = [];
@@ -25,26 +45,60 @@ test("the page of ten blocks loads within its budget at the 75th percentile", as
     await context.close();
   }
   const verdict = loadVerdict(times, BUDGET_MS);
-  const record = {
-    loads: LOADS,
-    p75Ms: Math.round(quantile(times, 0.75) * 10) / 10,
-    budgetMs: BUDGET_MS,
-    outcome: verdict.outcome,
-    timesMs: times.map((t) => Math.round(t * 10) / 10),
-  };
-  await info.attach("page-load", { body: JSON.stringify(record), contentType: "application/json" });
-  // The line in the log of the job is the record of each run of CI.
-  process.stdout.write(`page-load ${JSON.stringify(record)}\n`);
+  await report(info, "page-load", { loads: LOADS, p75Ms: p75(times), budgetMs: BUDGET_MS, outcome: verdict.outcome, timesMs: times.map((t) => round(t)) });
   expect(verdict.outcome, verdict.reason).toBe("within");
 });
 
-/** This function gives `LOADS` times of 50 ms, with `over` of them at 51 ms. */
-const timesWith = (over: number): number[] => Array.from({ length: LOADS }, (_, i) => (i < over ? 51 : 50));
+/** This function gives the time of one load on the slow network, in a new browser context with an empty cache. */
+const timeOf = async (browser: Browser, name: "document" | "code"): Promise<number> => {
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  const session = await context.newCDPSession(page);
+  await session.send("Network.enable");
+  await session.send("Network.emulateNetworkConditions", NETWORK);
+  await page.goto(`/${name}.html`);
+  await page.waitForFunction(() => window.loadFixture?.readyMs !== undefined);
+  const { readyMs, errors } = await page.evaluate(() => window.loadFixture);
+  // A page with an uncaught error did not do the same work, so its time does not count.
+  expect(errors, `the errors of the page ${name}`).toEqual([]);
+  await expect(page.locator("table")).toHaveCount(2);
+  await context.close();
+  return readyMs ?? Number.NaN;
+};
 
-// The gate of the gate, with times as data: it needs no browser.
-test("the load budget is not within for times over it, and for times that do not decide it", () => {
-  expect(loadVerdict(timesWith(0), 50).outcome).toBe("within");
-  expect(loadVerdict(timesWith(4), 50).outcome).toBe("within");
-  expect(loadVerdict(timesWith(5), 50).outcome).toBe("cannot decide");
-  expect(loadVerdict(timesWith(LOADS), 50).outcome).toBe("beyond");
+test("the page of a document loads at most 20 % slower than its page of code at the 75th percentile", async ({ browser }, info) => {
+  test.setTimeout(300_000);
+  const rounds: Record<"document" | "code" | "codeAgain", number>[] = [];
+  for (let i = 0; i < LOADS; i += 1) {
+    const times = { document: 0, code: 0, codeAgain: 0 };
+    for (const arm of armOrder(["document", "code", "codeAgain"] as const, i)) times[arm] = await timeOf(browser, arm === "document" ? "document" : "code");
+    rounds.push(times);
+  }
+  const ratios = rounds.map((r) => r.document / r.code);
+  const verdict = ratioVerdict(ratios, RATIO_LIMIT);
+  await report(info, "page-load-ratio", {
+    rounds: LOADS,
+    documentP75Ms: p75(rounds.map((r) => r.document)),
+    codeP75Ms: p75(rounds.map((r) => r.code)),
+    ratioP75: p75(ratios, 3),
+    // The page of code against itself: the noise of the run.
+    aaRatioP75: p75(rounds.map((r) => r.codeAgain / r.code), 3),
+    limit: RATIO_LIMIT,
+    outcome: verdict.outcome,
+    timesMs: rounds.map((r) => [round(r.document), round(r.code), round(r.codeAgain)]),
+  });
+  expect(verdict.outcome, verdict.reason).toBe("within");
+});
+
+/** This function gives `LOADS` values at a limit, with `over` of them above it. */
+const valuesWith = (over: number, limit: number): number[] => Array.from({ length: LOADS }, (_, i) => (i < over ? limit * 1.02 : limit));
+
+// The gates of the gates, with values as data: they need no browser.
+test("a load gate is not within for values over its limit, and for values that do not decide it", () => {
+  for (const [verdict, limit] of [[loadVerdict, 50], [ratioVerdict, 1.2]] as const) {
+    expect(verdict(valuesWith(0, limit), limit).outcome).toBe("within");
+    expect(verdict(valuesWith(4, limit), limit).outcome).toBe("within");
+    expect(verdict(valuesWith(5, limit), limit).outcome).toBe("cannot decide");
+    expect(verdict(valuesWith(LOADS, limit), limit).outcome).toBe("beyond");
+  }
 });

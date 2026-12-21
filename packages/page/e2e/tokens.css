@@ -22,14 +22,20 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #112233;
+    --panel: #1a2b3c;
+    --soft: #223344;
     --ink: #ddeeff;
+    --muted: #aabbcc;
     color-scheme: dark;
   }
 }
 
 :root[data-theme="dark"] {
   --bg: #112233;
+  --panel: #1a2b3c;
+  --soft: #223344;
   --ink: #ddeeff;
+  --muted: #aabbcc;
   color-scheme: dark;
 }
 
