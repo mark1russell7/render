@@ -400,7 +400,8 @@ The table has the results of CI on 2026-12-21, with 40 loads in each result:
 | The two load tests | 75th percentile | Result with the budget of 50 ms |
 | --- | --- | --- |
 | At the same time | 52.3 ms | Not decided |
-| One at a time | 38.7 ms | Within |
+| One at a time, first result | 38.7 ms | Within |
+| One at a time, second result | 22.9 ms | Within |
 
 - The budget and the count of loads stay the same.
 - A unit test holds the setting of one worker.

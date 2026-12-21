@@ -60,7 +60,7 @@ const kept = (during: (input: ComponentInput) => void = () => undefined) => {
 };
 
 const ROWS: Categories = { items: [{ name: "Build", value: 12 }, { name: "Test", value: 30 }] };
-const textOf = (node: FakeNode): string[] => [node.textContent, ...node.children.flatMap(textOf)].filter((text) => text !== "");
+const textsIn = (node: FakeNode): string[] => [node.textContent, ...node.children.flatMap(textsIn)].filter((text) => text !== "");
 const drawing = (root: FakeNode): FakeNode => root.children[0]!.children[0]!;
 
 describe("two charts of a catalog as blocks", () => {
@@ -69,8 +69,8 @@ describe("two charts of a catalog as blocks", () => {
     const bars = await mount(planOf(BARS_RECORD, ROWS, { label: "Jobs" }));
     const chips = await mount(planOf(CHIPS_RECORD, { rows: [{ name: "red" }, { name: "blue" }] }));
     expect([bars.drew, chips.drew, problems]).toEqual([true, true, []]);
-    expect(textOf(bars.root)).toEqual(["Build 12", "Test 30"]);
-    expect(textOf(chips.root)).toEqual(["red", "blue"]);
+    expect(textsIn(bars.root)).toEqual(["Build 12", "Test 30"]);
+    expect(textsIn(chips.root)).toEqual(["red", "blue"]);
     expect(drawing(bars.root).attributes).toEqual(new Map([["data-theme", "light"], ["aria-label", "Jobs"]]));
     for (const { root } of [bars, chips]) expect(root.adoptedStyleSheets.map((sheet) => sheet.text)).toContain(CHARTS_CSS);
     // The two blocks share one style sheet.
@@ -90,9 +90,9 @@ describe("two charts of a catalog as blocks", () => {
     const figure = drawing(root);
     block.update(planOf(BARS_RECORD, { items: [{ name: "Docs", value: 7 }] }, { label: "Steps" }));
     expect(drawing(root)).toBe(figure);
-    expect([textOf(root), figure.attributes.get("aria-label")]).toEqual([["Docs 7"], "Steps"]);
+    expect([textsIn(root), figure.attributes.get("aria-label")]).toEqual([["Docs 7"], "Steps"]);
     block.unmount();
-    expect(textOf(root)).toEqual([]);
+    expect(textsIn(root)).toEqual([]);
   });
 
   it("fits the types of the charts, with the props and the rows of each one", () => {
@@ -201,7 +201,7 @@ describe("a component that fails", () => {
     const { drew, root } = await mount(planOf(BARS_RECORD, ROWS));
     expect(drew).toBe(false);
     expect(problems.map(({ kind, words: said }) => [kind, said])).toEqual([["mount", words]]);
-    expect(textOf(root)).not.toEqual([]);
+    expect(textsIn(root)).not.toEqual([]);
   });
 
   it("shows the fallback when the update throws, and destroys the component", async () => {
