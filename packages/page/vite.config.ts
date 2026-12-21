@@ -7,8 +7,8 @@ import { preloadLinks } from "./src/runtime/preload.ts";
 const file = (path: string): string => fileURLToPath(new URL(`./e2e/${path}`, import.meta.url));
 
 /**
- * The modules of the components for the two pages of the load test. The page of a document gets the preload links of its
- * plans in the head of its HTML, as a server that has the page puts them there. The page of code imports the same files
+ * The modules of the components for the two pages of the load test. The page of a document has the preload links of its
+ * plans in the head of its HTML. A server that has the page puts them there. The page of code imports the same files
  * of `/shared/`, and it has their preload links too. Thus the two pages load the same components.
  */
 const sharedModules: Plugin = {

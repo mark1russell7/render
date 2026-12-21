@@ -4,7 +4,7 @@
 
 A page document of the format `page/1`. A page has blocks, a layout, bindings, actions and state fields. Each block names a component of the catalog of [`@mark1russell7/splay`](https://www.npmjs.com/package/@mark1russell7/splay) by its id. Each action is a leaf action of the context pool, with the event of a block that starts it and one command.
 
-The package has these parts: the form of a page and its check, the typed changes and their change algebra, and the rule of actions. It also has the format path and the draw plan. The root entry does no I/O. The entry `/runtime` loads the modules of a draw plan in the browser and mounts the blocks. A host keeps the store and the procedures.
+The package has these parts: the form of a page and its check, the typed changes and their change algebra, and the rule of actions. It also has the format path and the draw plan. The root entry does no I/O. The entry `/runtime` mounts a page in the browser with one function, `mountPage`. A host keeps the store and the procedures.
 
 ```sh
 npm i @mark1russell7/render-page
@@ -125,6 +125,35 @@ The plan gives one item for each block, in the order of the layout:
 
 Each item has its `slot`: the place of the block in the layout, as a list of indexes from the root. The `version` is the SemVer of the component record. For a module that the catalog keeps for an older major, it is that major.
 
+## The page
+
+```ts
+import { errorView } from "@mark1russell7/otel-ts/error-view";
+import { mountPage } from "@mark1russell7/render-page/runtime";
+
+const made = mountPage(main, page.value, {
+  catalog, // the catalog of components of the host
+  procedures, // the facts of each procedure: its effect and the flag for page actions
+  call, // the caller of the host: ({ procedure, input, signal }) => output
+  table: "table.rows", // the component that shows the data of a block that fails
+  onProblem: (problem) => problems.append(errorView(problem.record)),
+});
+if (made.tag === "err") problems.append(errorView(made.error.record));
+else await made.value.ready; // true when each block shows its component
+```
+
+`mountPage` draws a page at the end of a container and keeps it current. It joins the parts of the next sections, and a host can also use each part alone.
+
+- **Checks first.** A bad page, a missing theme token or an unknown `table` gives an error with its record. The container stays empty.
+- **Changes.** A change of the state plans and draws only the blocks that depend on it. A hidden block has no component.
+- **Live data.** An adapter of the host with `subscribe` gives new data to its blocks, with no new read.
+- **Theme.** With no option `theme`, the page follows the theme of the document and the settings of the system (`followTheme`).
+- **Problems.** `onProblem` gets each problem of the page, of a block, of an action and of a binding. The runtime writes nothing on the console.
+- **Title and marks.** Each block has its title, and words for a cut list, a read in progress and a failed call. A failure after the first draw goes to the live region.
+- **Address.** `link` gives the state fields with `keep: "link"` at the start, and `onLink` gives them after each change.
+- **End.** `unmount` stops each read, call and component, and it removes the page.
+- **Telemetry.** The mount has the span `page.mount`, and the metrics `page.mount.duration` and `page.mount.problems`.
+
 ## The loader
 
 ```ts
@@ -196,7 +225,7 @@ live.announce("The read failed.", "error"); // a routine word does not replace i
 - **Errors.** `announce(words, "error")` gives the words of an error. They go first, and a routine word does not replace them.
 - **Telemetry of the live region.** The metric `page.live.words` counts the announcements by their end.
 - **Motion.** `readTheme` reads the reduced motion setting into the field `motion` of the theme. Under that setting, the runtime stops each CSS animation and transition of a block. A component then shows each end value at once.
-- **Tests.** The browser tests do an axe check of three fixture pages, and they start each event with the keyboard only. A budget holds the load time of a page of ten blocks at the 75th percentile. The verdict comes from [`@mark1russell7/rigor-bench`](https://www.npmjs.com/package/@mark1russell7/rigor-bench). It passes only when the high end of the 95 % interval is within the budget.
+- **Tests.** The browser tests do an axe check of the fixture pages, and they start each event with the keyboard only. A budget holds the load time of a page of ten blocks at the 75th percentile. A second gate compares that page with a hand-written page of the same blocks, on a slow network. The verdict comes from [`@mark1russell7/rigor-bench`](https://www.npmjs.com/package/@mark1russell7/rigor-bench). It passes only when the high end of the 95 % interval is within the budget.
 
 ## The page state
 
@@ -215,6 +244,7 @@ The state of a page is in the node store of `@mark1russell7/render-node`, with n
 - **Nodes.** Each state field is a node. Each binding has a node of the fields that its read uses. A write of a field changes that node, and the runtime reads the binding again.
 - **Actions.** An action runs through `runAction`. A set writes a field. A call runs a read procedure with `call`, the caller of the host, and writes the output to the field `into`.
 - **The read rule.** The runtime applies the rule of actions at each run, and at each read of a binding with the source kind `procedure`. An adapter of the host does not replace that kind.
+- **Live sources.** With the option `follow`, a binding follows an adapter that has `subscribe`. `mountPage` sets this option.
 - **Order.** The last write of a field wins. A newer call into the same field, or a set of that field, aborts the older call. The runtime drops the older answer.
 - **Values.** The runtime keeps a copy of each value. It refuses an event payload that is not JSON, and no action of that event starts.
 - **Writes.** The `store` is read-only for the host. Use `set`, or `batch` for many writes in one epoch. A write inside an outer batch of the store throws.

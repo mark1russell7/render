@@ -62,8 +62,8 @@ const THEME_ATTRIBUTES = ["class", "data-theme", "style"];
 
 /**
  * This function reads the theme of a page, and it gives each change of the theme to `onTheme`. A change comes from the
- * attributes `class`, `data-theme` and `style` of the element, from the color scheme of the system or from its reduced
- * motion setting. A change that gives the same values, or a page that then lacks a token, gives no call.
+ * attributes `class`, `data-theme` and `style` of the element. It also comes from the color scheme and the reduced
+ * motion setting of the system. A change that gives the same values, or a page that then lacks a token, gives no call.
  *
  * As with `readTheme`, the error is the names that the page does not have.
  */

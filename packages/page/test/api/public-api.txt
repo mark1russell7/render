@@ -109,6 +109,8 @@ ATTR_LIVE_OUTCOME: build/runtime.d.ts#ATTR_LIVE_OUTCOME
 ATTR_MODULE_EXPORT: build/runtime.d.ts#ATTR_MODULE_EXPORT
 ATTR_MODULE_VERSION: build/runtime.d.ts#ATTR_MODULE_VERSION
 ATTR_MOUNT_CANCELLED: build/runtime.d.ts#ATTR_MOUNT_CANCELLED
+ATTR_PAGE_BLOCKS: build/runtime.d.ts#ATTR_PAGE_BLOCKS
+ATTR_PAGE_CANCELLED: build/runtime.d.ts#ATTR_PAGE_CANCELLED
 ATTR_STALE: build/runtime.d.ts#ATTR_STALE
 ATTR_TAB_CAUSE: build/runtime.d.ts#ATTR_TAB_CAUSE
 ATTR_UPDATE_REASON: build/runtime.d.ts#ATTR_UPDATE_REASON
@@ -124,6 +126,7 @@ type BlockProblem: build/runtime.d.ts#BlockProblem
 type BlockProblemKind: build/runtime.d.ts#BlockProblemKind
 type CallRequest: build/runtime.d.ts#CallRequest
 FALLBACK_ATTRIBUTE: build/runtime.d.ts#FALLBACK_ATTRIBUTE
+type FollowedTheme: build/runtime.d.ts#FollowedTheme
 LAYOUT_ATTRIBUTE: build/runtime.d.ts#LAYOUT_ATTRIBUTE
 LAYOUT_METRICS: build/runtime.d.ts#LAYOUT_METRICS
 LIVE_ATTRIBUTE: build/runtime.d.ts#LIVE_ATTRIBUTE
@@ -142,26 +145,38 @@ type LoadProblem: build/runtime.d.ts#LoadProblem
 type LoadProblemKind: build/runtime.d.ts#LoadProblemKind
 type LoadedModule: build/runtime.d.ts#LoadedModule
 type LoaderOptions: build/runtime.d.ts#LoaderOptions
+MARK_ATTRIBUTE: build/runtime.d.ts#MARK_ATTRIBUTE
+MISSING_ATTRIBUTE: build/runtime.d.ts#MISSING_ATTRIBUTE
 MISSING_PART: build/runtime.d.ts#MISSING_PART
 MOUNT_SPAN: build/runtime.d.ts#MOUNT_SPAN
+type MarkKind: build/runtime.d.ts#MarkKind
 type ModuleExport: build/runtime.d.ts#ModuleExport
 type ModuleLoader: build/runtime.d.ts#ModuleLoader
 type ModuleRef: build/runtime.d.ts#ModuleRef
 type Mount: build/runtime.d.ts#Mount
 type MountInput: build/runtime.d.ts#MountInput
+type MountPageOptions: build/runtime.d.ts#MountPageOptions
 type Mounted: build/runtime.d.ts#Mounted
+type MountedPage: build/runtime.d.ts#MountedPage
 type MounterOptions: build/runtime.d.ts#MounterOptions
+NOTE_ATTRIBUTE: build/runtime.d.ts#NOTE_ATTRIBUTE
+PAGE_METRICS: build/runtime.d.ts#PAGE_METRICS
+PAGE_SPAN: build/runtime.d.ts#PAGE_SPAN
 PROCEDURE_SOURCE: build/runtime.d.ts#PROCEDURE_SOURCE
 type PageCaller: build/runtime.d.ts#PageCaller
 type PageLayout: build/runtime.d.ts#PageLayout
+type PageMountProblem: build/runtime.d.ts#PageMountProblem
+type PageMountProblemKind: build/runtime.d.ts#PageMountProblemKind
 type PageState: build/runtime.d.ts#PageState
 type PageStateOptions: build/runtime.d.ts#PageStateOptions
 type PageStore: build/runtime.d.ts#PageStore
+type PlanMark: build/runtime.d.ts#PlanMark
 type PreloadLink: build/runtime.d.ts#PreloadLink
 REDUCED_MOTION: build/runtime.d.ts#REDUCED_MOTION
 ROW_BREAK_PX: build/runtime.d.ts#ROW_BREAK_PX
 RUNTIME_SCOPE: build/runtime.d.ts#RUNTIME_SCOPE
 type ReadThemeOptions: build/runtime.d.ts#ReadThemeOptions
+type RuntimeProblem: build/runtime.d.ts#RuntimeProblem
 SLOT_ATTRIBUTE: build/runtime.d.ts#SLOT_ATTRIBUTE
 STATE_METRICS: build/runtime.d.ts#STATE_METRICS
 STATE_SOURCE: build/runtime.d.ts#STATE_SOURCE
@@ -169,6 +184,7 @@ type StateChange: build/runtime.d.ts#StateChange
 type StateProblem: build/runtime.d.ts#StateProblem
 type StateProblemKind: build/runtime.d.ts#StateProblemKind
 THEME_TOKENS: build/runtime.d.ts#THEME_TOKENS
+TITLE_ATTRIBUTE: build/runtime.d.ts#TITLE_ATTRIBUTE
 type TabCause: build/runtime.d.ts#TabCause
 type TabListName: build/runtime.d.ts#TabListName
 type TableView: build/runtime.d.ts#TableView
@@ -184,12 +200,15 @@ bindingReads: build/runtime.d.ts#bindingReads
 blockMounter: build/runtime.d.ts#blockMounter
 boundNode: build/runtime.d.ts#boundNode
 callNode: build/runtime.d.ts#callNode
+followTheme: build/runtime.d.ts#followTheme
 liveGate: build/runtime.d.ts#liveGate
 liveRegion: build/runtime.d.ts#liveRegion
 moduleAddress: build/runtime.d.ts#moduleAddress
 moduleLoader: build/runtime.d.ts#moduleLoader
+mountPage: build/runtime.d.ts#mountPage
 pageLayout: build/runtime.d.ts#pageLayout
 pageState: build/runtime.d.ts#pageState
+planMarks: build/runtime.d.ts#planMarks
 preloadLinks: build/runtime.d.ts#preloadLinks
 readTheme: build/runtime.d.ts#readTheme
 stateNode: build/runtime.d.ts#stateNode
@@ -699,6 +718,12 @@ export declare const ATTR_MODULE_VERSION = "page.module.version";
 ### build/runtime.d.ts#ATTR_MOUNT_CANCELLED
 export declare const ATTR_MOUNT_CANCELLED = "page.block.mount.cancelled";
 
+### build/runtime.d.ts#ATTR_PAGE_BLOCKS
+export declare const ATTR_PAGE_BLOCKS = "page.blocks";
+
+### build/runtime.d.ts#ATTR_PAGE_CANCELLED
+export declare const ATTR_PAGE_CANCELLED = "page.mount.cancelled";
+
 ### build/runtime.d.ts#ATTR_STALE
 export declare const ATTR_STALE = "page.state.stale";
 
@@ -785,6 +810,12 @@ interface CallRequest {
 
 ### build/runtime.d.ts#FALLBACK_ATTRIBUTE
 export declare const FALLBACK_ATTRIBUTE = "data-page-fallback";
+
+### build/runtime.d.ts#FollowedTheme
+interface FollowedTheme {
+  readonly theme: Theme;
+  stop(): void;
+}
 
 ### build/runtime.d.ts#LAYOUT_ATTRIBUTE
 export declare const LAYOUT_ATTRIBUTE = "data-page-layout";
@@ -878,11 +909,20 @@ interface LoaderOptions extends AddressOptions {
   readonly load?: (url: string) => Promise<unknown>;
 }
 
+### build/runtime.d.ts#MARK_ATTRIBUTE
+export declare const MARK_ATTRIBUTE = "data-page-mark";
+
+### build/runtime.d.ts#MISSING_ATTRIBUTE
+export declare const MISSING_ATTRIBUTE = "data-page-missing";
+
 ### build/runtime.d.ts#MISSING_PART
 export declare const MISSING_PART = "missing";
 
 ### build/runtime.d.ts#MOUNT_SPAN
 export declare const MOUNT_SPAN = "page.block.mount";
+
+### build/runtime.d.ts#MarkKind
+type MarkKind = "reading" | "cut" | "busy" | "failed";
 
 ### build/runtime.d.ts#ModuleExport
 type ModuleExport = (...args: never[]) => unknown;
@@ -905,9 +945,33 @@ interface MountInput<Props = unknown, Data = unknown> extends ViewInput<Props, D
   readonly addStyle: (css: string) => void;
 }
 
+### build/runtime.d.ts#MountPageOptions
+interface MountPageOptions extends Pick<PageStateOptions, "procedures" | "call" | "adapters" | "runStep" | "shapes" | "link"> {
+  readonly catalog: Catalog;
+  readonly onLink?: (link: Record<string, Json>) => void;
+  readonly table?: string;
+  readonly theme?: Theme;
+  readonly readTheme?: ReadThemeOptions;
+  readonly modules?: LoaderOptions;
+  readonly preload?: boolean;
+  readonly layout?: Omit<LayoutOptions, "document">;
+  readonly live?: Omit<LiveRegionOptions, "document">;
+  readonly headingLevel?: number;
+  readonly onProblem?: (problem: RuntimeProblem) => void;
+}
+
 ### build/runtime.d.ts#Mounted
 interface Mounted<Props = unknown, Data = unknown> {
   update(input: ViewInput<Props, Data>): void;
+  unmount(): void;
+}
+
+### build/runtime.d.ts#MountedPage
+interface MountedPage {
+  readonly state: PageState;
+  readonly layout: PageLayout;
+  readonly ready: Promise<boolean>;
+  setTheme(theme: Theme): void;
   unmount(): void;
 }
 
@@ -922,6 +986,18 @@ interface MounterOptions {
   readonly live?: Pick<LiveRegion, "announce">;
 }
 
+### build/runtime.d.ts#NOTE_ATTRIBUTE
+export declare const NOTE_ATTRIBUTE = "data-page-note";
+
+### build/runtime.d.ts#PAGE_METRICS
+export declare const PAGE_METRICS: {
+  readonly mountDuration: "page.mount.duration";
+  readonly problems: "page.mount.problems";
+};
+
+### build/runtime.d.ts#PAGE_SPAN
+export declare const PAGE_SPAN = "page.mount";
+
 ### build/runtime.d.ts#PROCEDURE_SOURCE
 export declare const PROCEDURE_SOURCE = "procedure";
 
@@ -935,6 +1011,18 @@ interface PageLayout {
   select(path: LayoutPath, index: number): boolean;
   remove(): void;
 }
+
+### build/runtime.d.ts#PageMountProblem
+interface PageMountProblem {
+  readonly kind: PageMountProblemKind;
+  readonly block?: string;
+  readonly words: string;
+  readonly problems?: readonly PageProblem[];
+  readonly record: ErrorRecord;
+}
+
+### build/runtime.d.ts#PageMountProblemKind
+type PageMountProblemKind = "page" | "theme" | "table" | "view";
 
 ### build/runtime.d.ts#PageState
 interface PageState {
@@ -957,6 +1045,7 @@ interface PageStateOptions {
   readonly procedures: ProcedureLookup;
   readonly call: PageCaller;
   readonly adapters?: SourceAdapters;
+  readonly follow?: boolean;
   readonly runStep?: StepRunner;
   readonly shapes?: readonly Shape[];
   readonly link?: Readonly<Record<string, unknown>>;
@@ -968,6 +1057,12 @@ interface PageStateOptions {
 interface PageStore {
   readonly nodes: ReadonlyMap<NodeId, Node>;
   readonly epochStats: EpochStats | null;
+}
+
+### build/runtime.d.ts#PlanMark
+interface PlanMark {
+  readonly kind: MarkKind;
+  readonly words: string;
 }
 
 ### build/runtime.d.ts#PreloadLink
@@ -990,6 +1085,9 @@ interface ReadThemeOptions {
   readonly from?: Readonly<Partial<Record<ThemeToken, TokenName>>>;
   readonly more?: readonly TokenName[];
 }
+
+### build/runtime.d.ts#RuntimeProblem
+type RuntimeProblem = PageMountProblem | BlockProblem | StateProblem;
 
 ### build/runtime.d.ts#SLOT_ATTRIBUTE
 export declare const SLOT_ATTRIBUTE = "data-page-slot";
@@ -1026,6 +1124,9 @@ type StateProblemKind = "refused" | "invalid" | "call" | "output" | "binding";
 
 ### build/runtime.d.ts#THEME_TOKENS
 export declare const THEME_TOKENS: readonly ["--bg", "--panel", "--soft", "--line", "--ink", "--muted", "--faint", "--accent", "--accent-soft", "--on-accent", "--series-1", "--series-2", "--series-3", "--series-4", "--font-body", "--font-mono"];
+
+### build/runtime.d.ts#TITLE_ATTRIBUTE
+export declare const TITLE_ATTRIBUTE = "data-page-title";
 
 ### build/runtime.d.ts#TabCause
 type TabCause = "click" | "key" | "host";
@@ -1087,6 +1188,9 @@ export declare const boundNode: (binding: string) => NodeId;
 ### build/runtime.d.ts#callNode
 export declare const callNode: (block: string) => NodeId;
 
+### build/runtime.d.ts#followTheme
+export declare function followTheme(element: Element, onTheme: (theme: Theme) => void, options?: ReadThemeOptions): Result<FollowedTheme, readonly TokenName[]>;
+
 ### build/runtime.d.ts#liveGate
 export declare function liveGate(write: (words: string) => void, gapMs?: number, clock?: LiveClock): LiveGate;
 
@@ -1099,11 +1203,17 @@ export declare function moduleAddress(plan: ModuleRef, options?: AddressOptions)
 ### build/runtime.d.ts#moduleLoader
 export declare function moduleLoader(options?: LoaderOptions): ModuleLoader;
 
+### build/runtime.d.ts#mountPage
+export declare function mountPage(container: Element, page: unknown, options: MountPageOptions): Result<MountedPage, PageMountProblem>;
+
 ### build/runtime.d.ts#pageLayout
 export declare function pageLayout(container: Element, layout: LayoutNode, options?: LayoutOptions): PageLayout;
 
 ### build/runtime.d.ts#pageState
 export declare function pageState(page: unknown, options: PageStateOptions): Result<PageState, readonly PageProblem[]>;
+
+### build/runtime.d.ts#planMarks
+export declare function planMarks(plan: BlockPlan): PlanMark[];
 
 ### build/runtime.d.ts#preloadLinks
 export declare function preloadLinks(plans: readonly BlockPlan[], options?: AddressOptions): PreloadLink[];

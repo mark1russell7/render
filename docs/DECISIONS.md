@@ -326,3 +326,19 @@ The releases `0.5.0` to `0.6.3` of the kernel did not change render. Render has 
 - The context pool of AD-47 holds the label, the icon and the flags of an action. The command stays in the page action, because the pool holds no function.
 
 **Why:** A page is data that a builder edits. A second reactive map keeps a second copy of the state of the node store. A read rule only at the write check lets a page from another store start a write, so the runtime applies it again. Without the drop of an older answer, a slow answer of an old filter replaces the list of the new filter.
+
+## AD-52: The mount of a page
+
+**Question:** How does a host draw a page document? **Decision:** The entry `/runtime` has one function, `mountPage`. It takes the value of a page, the catalog, the procedures and the caller of the host. It joins the page state, the draw plans, the loader, the mounter, the layout and the live region.
+
+- A page that does not pass its check, a theme with a missing token or an unknown table view gives an error. Then the container stays empty, so a host does not show half a page.
+- A view that the catalog lacks is a problem of one block, because a reader can have an older catalog. The block shows the reason and its data.
+- A change of the state gives the names of the fields, the bindings and the calls that changed. The runtime plans only the blocks that name one of them, or whose condition does. A property test compares the page after random changes with a page drawn from scratch.
+- A hidden block has no component. A component that nobody sees must not read or draw.
+- The reason of a failed read comes from the error record, after its redaction of secrets. The raw words of an error do not go on the page.
+- A source that can push its changes stays open (`bindLive` of splay). `pageState` keeps one read as its default, so its hosts see no change.
+- The runtime follows the theme with `followTheme`. A host that has its own theme gives the option `theme` and starts `setTheme`.
+- The load gate compares pairs of loads: a page document against a hand-written page with the same components and data. The network is slow, because the cost of a document is the code of its runtime.
+- `mountPage` has no procedure. Its input is a DOM node and functions, and JSON holds none of them.
+
+**Why:** Each host wrote the same join of the parts by hand: the plans, the marks, the theme and the problems. A second host with a different join gives a different page for the same document.

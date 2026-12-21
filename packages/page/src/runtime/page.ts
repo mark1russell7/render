@@ -69,8 +69,8 @@ export interface MountPageOptions extends Pick<PageStateOptions, "procedures" | 
   /** The options of the module loader and of the preload links. */
   readonly modules?: LoaderOptions;
   /**
-   * Add the preload links of the modules to the head of the document. The default is true, but false with a `load`
-   * function of the host, because the browser cannot fetch the address of a module that is in a bundle.
+   * Add the preload links of the modules to the head of the document. The default is true. With a `load`
+   * function of the host, the default is false: the browser cannot fetch a module that is in a bundle.
    */
   readonly preload?: boolean;
   /** The options of the layout: the prefix of the ids, the names of the tab lists and the changes of a tab. */
@@ -114,7 +114,7 @@ const seconds = (start: number): number => (performance.now() - start) / 1000;
  * This function draws a page at the end of a container, and it keeps the page current. It takes the value of a stored
  * page (`page.value`). The order of its steps:
  *
- * 1. It checks the page, the theme and the table view. A problem of one of them gives an error, and nothing is drawn.
+ * 1. It checks the page, the theme and the table view. A problem of one of them gives an error, and the container stays empty.
  * 2. It starts the page state, which reads each binding and follows each live source.
  * 3. It adds the preload links of the modules of the plans, and it draws the layout with one slot for each block.
  * 4. It mounts each block. An event of a component starts the actions of the page.
