@@ -20,22 +20,26 @@ export type Ops = Readonly<Record<string, Op>>;
  */
 export const NO_VALUE: unique symbol = Symbol("render.noValue");
 
-const kit = formulaKinds();
+const makeWorld = (): World => {
+  const kit = formulaKinds();
+  return {
+    kinds: {
+      ...kit,
+      ops: {
+        kinds: { and: { type: "ref", value: ["world", "and"] }, or: { type: "ref", value: ["world", "or"] } },
+        ...((kit["ops"] as Namespace).fallback === undefined ? {} : { fallback: (kit["ops"] as Namespace).fallback }),
+      },
+    },
+    defaults: {},
+  };
+};
 
 /**
  * The world of render: the kinds of the formula kit. In the namespace `ops`, the keys `and` and `or` are aliases of
  * the constructs. Thus a document of version 0.1.1 (`["ops", "and"]`) evaluates as the construct.
  */
-export const renderWorld: World = {
-  kinds: {
-    ...kit,
-    ops: {
-      kinds: { and: { type: "ref", value: ["world", "and"] }, or: { type: "ref", value: ["world", "or"] } },
-      ...((kit["ops"] as Namespace).fallback === undefined ? {} : { fallback: (kit["ops"] as Namespace).fallback }),
-    },
-  },
-  defaults: {},
-};
+// The marks PURE of this file let a bundler drop the evaluator from a page that uses only the builders.
+export const renderWorld: World = /* @__PURE__ */ makeWorld();
 
 /** This function makes an own data property, thus a field `__proto__` stays a field. */
 const setOwn = (target: Record<string, unknown>, key: string, value: unknown): void => {
@@ -132,7 +136,7 @@ export const plannerOf = (ops: Ops): ((doc: unknown) => Plan) => {
 };
 
 /** The machine of `checkExpr`: it has no op registry and no hook `known`, thus it does not check the op names. */
-const STATIC_MACHINE: Machine = makeMachine(profileOf({}));
+const STATIC_MACHINE: Machine = /* @__PURE__ */ makeMachine(/* @__PURE__ */ profileOf({}));
 const checked = new WeakMap<object, boolean>();
 const checkedParts = new WeakMap<object, boolean>();
 

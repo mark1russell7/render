@@ -1,7 +1,8 @@
 // The host of the fixture page: one mounter, the theme from the token file, and one update for each theme change.
 
 import type { DrawPlan } from "../src/index.ts";
-import { blockMounter, moduleLoader, readTheme, type BlockHandle, type BlockProblem, type Theme } from "../src/runtime/index.ts";
+import { blockMounter, moduleLoader, mountPlan, readTheme, type BlockHandle, type BlockProblem, type Theme } from "../src/runtime/index.ts";
+import { CHARTS_CSS } from "../test/charts.ts";
 
 /** The components of the page, with the export of each module. The host serves no module `absent`. */
 const COMPONENTS = {
@@ -11,6 +12,7 @@ const COMPONENTS = {
   broken: ["faulty", "mountBroken"],
   absent: ["absent", "mountAbsent"],
   unlabeled: ["unlabeled", "mountUnlabeled"],
+  bars: ["charts", "mountBars"],
 } as const;
 
 type Component = keyof typeof COMPONENTS;
@@ -52,6 +54,8 @@ const mounter = blockMounter({
     problems.push(`${kind}: ${words}`);
     records.push(record);
   },
+  // The bar chart has the contract of a catalog component.
+  adapt: (mount, { view }) => (view === "fixture.bars" ? mountPlan(mount, { css: CHARTS_CSS }) : mount),
   table: { view: "fixture.table", module: { href: "/shared/table.js", export: "mountTable" }, version: "1.0.0" },
 });
 

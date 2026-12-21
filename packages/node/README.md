@@ -33,6 +33,19 @@ A node can be a container of named slots, and a reference reads through the slot
 
 The kernel of [coeval](https://github.com/mark1russell7/coeval) compiles the expression of a node one time, at each write. Each epoch evaluates the plan. The store is the host thing of the root `world`. The kernel gives it each path in one call, and the `deref` op of the store answers. The reads of a node are its free `world` references (`refsOf` of the kernel, `readsOf`). A store value is data, thus a value with the shape of a reference stays a value.
 
+## The store of plain data
+
+```ts
+import { lit, record, ref } from "@mark1russell7/render-dsl";
+import { addNode, plainStore } from "@mark1russell7/render-node/plain";
+
+const store = plainStore();
+addNode(store, lit(2), "w");
+addNode(store, record({ width: ref("w") }), "size"); // { width: 2 }, and it follows w
+```
+
+The entry `/plain` has the same store with no evaluator. Its expressions are literals, references and records of them. Another expression throws an error that names `nodeStore`. Use it on a page that evaluates no formula: the evaluator is approximately 30 kB of compressed code. A property test compares each value and each epoch with `nodeStore`.
+
 ## More
 
 - [The site](https://mark1russell7.github.io/render/): the guide, live demos and the viewer.

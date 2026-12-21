@@ -326,3 +326,86 @@ The releases `0.5.0` to `0.6.3` of the kernel did not change render. Render has 
 - The context pool of AD-47 holds the label, the icon and the flags of an action. The command stays in the page action, because the pool holds no function.
 
 **Why:** A page is data that a builder edits. A second reactive map keeps a second copy of the state of the node store. A read rule only at the write check lets a page from another store start a write, so the runtime applies it again. Without the drop of an older answer, a slow answer of an old filter replaces the list of the new filter.
+
+## AD-52: The mount of a page
+
+**Question:** How does a host draw a page document? **Decision:** The entry `/runtime` has one function, `mountPage`. It takes the value of a page, the catalog, the procedures and the caller of the host. It joins the page state, the draw plans, the loader, the mounter, the layout and the live region.
+
+- A page that does not pass its check, a theme with a missing token or an unknown table view gives an error. Then the container stays empty, so a host does not show half a page.
+- A view that the catalog lacks is a problem of one block, because a reader can have an older catalog. The block shows the reason and its data.
+- A change of the state gives the names of the fields, the bindings and the calls that changed. The runtime plans only the blocks that name one of them, or whose condition does. A property test compares the page after random changes with a page drawn from scratch.
+- A hidden block has no component. A component that nobody sees must not read or draw.
+- The reason of a failed read comes from the error record, after its redaction of secrets. The raw words of an error do not go on the page.
+- A source that can push its changes stays open (`bindLive` of splay). `pageState` keeps one read as its default, so its hosts see no change.
+- The runtime follows the theme with `followTheme`. A host that has its own theme gives the option `theme` and starts `setTheme`.
+- The load gate compares pairs of loads: a page document against a hand-written page with the same components and data. The network is slow, because the cost of a document is the code of its runtime.
+- The first version of the runtime did not pass that gate. AD-53 has the cause and the correction.
+- `mountPage` has no procedure. Its input is a DOM node and functions, and JSON holds none of them.
+
+**Why:** Each host wrote the same join of the parts by hand: the plans, the marks, the theme and the problems. A second host with a different join gives a different page for the same document.
+
+## AD-53: The fast start of a page
+
+**Question:** A page document loaded 1.43 times slower than its page of code. Where did the time go, and what makes the load fast? **Decision:** The state of a page uses a store with no evaluator, and the first reads of a page do not wait for its runtime.
+
+The document loaded approximately 61 kB more of compressed code than the page of code. That code had three costs:
+
+- **The evaluator.** The node store imported the kernel of coeval, approximately 29 kB. `page/1` evaluates no formula. The entry `/plain` of `render-node` has the same store for `lit`, `ref` and `record` documents. The engine takes its language as a parameter, so there is one engine. A property test compares the values, the reads and the epochs of the two languages. Another document throws, thus a formula cannot give a wrong value in silence.
+- **The chain of requests.** The reads of the data started only after the full runtime was there. The page is data, so its first reads are known before that. `startPage` of the entry `/start` starts them and loads the runtime at the same time.
+- **A second check.** `mountPage` checked the page, and then `pageState` checked it again. The load has one check after this change.
+
+The result in CI on 2026-12-21, with 40 pairs of loads in each run and the limit 1.2. Each time and each ratio is the 75th percentile:
+
+| Version | Page document | Page of code | Ratio | 95 % interval |
+| --- | --- | --- | --- | --- |
+| Before | 219.8 ms | 155.2 ms | 1.427 | 1.421 to 1.436 |
+| After | 161.9 ms | 152.3 ms | 1.069 | 1.063 to 1.076 |
+
+A host that calls `mountPage` in its first script gets only the smaller runtime. The gate measures the fast start, not that host.
+
+The rules of the early reads:
+
+- An early read is a guess. The runtime makes each call as before, and it takes an answer only for the same procedure and the same input. Thus a wrong guess costs one read, and it does not give wrong data.
+- The read rule of AD-47 applies before each early read. Only a read procedure with the page flag starts.
+- The check of the page stays before the draw. A bad page still leaves the container empty, and its early reads get the abort.
+- A value of the address is input from outside. Only the runtime can check it, so a binding that reads such a value waits.
+
+Three gates hold the result. A unit test holds the size of the files before the first read, and it refuses an evaluator in the runtime. A browser test keeps the runtime back until the reads are out. The load gate of AD-52 holds the ratio, with the same limit of 1.2.
+
+Each fixture page of the load gate has a build of its own. One build of the two pages splits their shared code into more files, and that makes the page of code slower.
+
+**Why:** A smaller runtime alone is not sufficient, by an estimate from its bytes. No run measured it. A page of code starts its reads after 8 kB of code. A page document can do almost the same, because its reads are data.
+
+## AD-54: A component of a catalog in a page
+
+**Question:** The catalog of splay and this runtime have two contracts of a component. How does one chart draw in both? **Decision:** The contract of the catalog is the one contract of a shared component. The runtime has one adapter, `mountPlan`, that turns such a component into the mount of a block.
+
+- The host tells which modules need the adapter, with the option `adapt`. The two contracts are functions with the same count of parameters, so the runtime cannot see the difference.
+- The component draws into an element of its own in the shadow root. Its style sheet comes as the text `css`, because a style of the page does not go into that root.
+- The contract gives the color scheme at the mount only. Thus a new scheme destroys the component and mounts it again with the last facts. New tokens of the same scheme need no call.
+- An event of a destroyed component does nothing.
+- The types of the contract are in this package until the release of splay that exports the type `Mount`. The tests use two charts with the form of a chart package, because no such package is a dependency.
+- `mountPlan` has no procedure, for the reason of AD-52: its input and its result are functions.
+
+**Why:** A chart with code for each host needs a new release for each new host. An adapter in each site gives a different result for the same chart.
+
+## AD-55: The load tests run one at a time
+
+**Question:** The time of the page of ten blocks came near its budget of 50 ms, and two runs did not decide. What made the load slower? **Decision:** The project `load` of the browser tests has one worker.
+
+This file got a second load test for the ratio of AD-52. CI has two workers, so the two tests operated at the same time and shared the processors. Before the second test, five results had a 75th percentile between 22.7 and 32.6 ms.
+
+The table has the results of CI on 2026-12-21, with 40 loads in each result:
+
+| The two load tests | 75th percentile | Result with the budget of 50 ms |
+| --- | --- | --- |
+| At the same time | 52.3 ms | Not decided |
+| One at a time, first result | 38.7 ms | Within |
+| One at a time, second result | 22.9 ms | Within |
+
+- The budget and the count of loads stay the same.
+- A unit test holds the setting of one worker.
+- The log line `page-load-work` gives the parts of a load: the scripts, the styles, the layout and the modules.
+- The runtime writes the style sheets of a new root one time, and not two times. A unit test counts the writes.
+
+**Why:** A budget in milliseconds measures the page only when no other test uses the processors.

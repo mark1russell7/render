@@ -10,14 +10,9 @@ import { none } from "@mark1russell7/render-optional";
 import type { Node, NodeId, NodeStore, StoreOptions } from "./types.ts";
 import type { MutableNode, StoreState } from "./engine.ts";
 import {
-  expandNow, flushUnlessBatched, freshId, insertNode, linkSlot, makeNode, makeState, publicStore, replaceExpr,
-  compilerOf, runBatch, state, touch, touchExpansion, touchRecord, unlinkSlot, unwireNode, withContext,
+  expandNow, flushUnlessBatched, freshId, insertNode, linkSlot, makeNode, publicStore, replaceExpr,
+  runBatch, state, touch, touchExpansion, touchRecord, unlinkSlot, unwireNode, withContext,
 } from "./engine.ts";
-import { defaultOps } from "./ops.ts";
-
-/** This function makes an empty store. The options give its reactive semantics and its op registry. */
-export const nodeStore = (options: StoreOptions = {}): NodeStore =>
-  publicStore(makeState(options.nodeOps ?? defaultOps, options.ops ?? {}));
 
 /**
  * This function gives an independent copy of a store: the same nodes, values, slots and seats, and the same
@@ -34,7 +29,8 @@ export const forkStore = (store: NodeStore, options: StoreOptions = {}): NodeSto
     nodes: new Map(),
     nodeOps: options.nodeOps ?? s.nodeOps,
     ops,
-    plan: ops === s.ops ? s.plan : compilerOf(ops),
+    language: s.language,
+    plan: ops === s.ops ? s.plan : s.language.compiler(ops),
     ctx: s.ctx,
     epochStats: s.epochStats,
     nextId: s.nextId,
@@ -80,7 +76,7 @@ export const batch = <T>(store: NodeStore, fn: () => T): T => runBatch(state(sto
 /**
  * This function adds a node with an expression and evaluates it. It gives the ID of the node.
  * The ID is the hint when no node has it, otherwise a fresh ID. A reader that waited for this ID gets rewired.
- * The kernel compiles the expression one time, and each epoch evaluates the plan.
+ * The store compiles the expression one time, and each epoch evaluates the plan.
  */
 export const addNode = (store: NodeStore, expr: Expr, idHint?: string): NodeId => {
   const s = state(store);
@@ -94,7 +90,7 @@ export const addNode = (store: NodeStore, expr: Expr, idHint?: string): NodeId =
  * This function sets the expression of a node. This is the fundamental write.
  * The engine rewires the reads of the node, evaluates it and propagates the change.
  * A write to a container collapses it first: its own slots are removed, and the expression replaces the record.
- * The kernel compiles the new expression one time.
+ * The store compiles the new expression one time.
  */
 export const setExpr = (store: NodeStore, id: NodeId, expr: Expr): void => {
   const s = state(store);

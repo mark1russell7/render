@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import * as fc from "fast-check";
 import { seedOf } from "@mark1russell7/rigor-generators";
+import { FakeDocument } from "../../test/dom.ts";
 import { DARK, LIGHT } from "../../test/themes.ts";
 import { THEME_TOKENS, type Theme } from "./contract.ts";
-import { readTheme, REDUCED_MOTION, sameTheme } from "./theme.ts";
+import { followTheme, readTheme, REDUCED_MOTION, sameTheme } from "./theme.ts";
 
 /** An element whose computed style has these values. */
 const element = (values: Readonly<Record<string, string>>, colorScheme: string, systemDark = false, reduceMotion = false): Element => {
@@ -50,6 +51,50 @@ describe("the read of the theme of a page", () => {
 
   it("refuses an element with no window", () => {
     expect(() => readTheme({ ownerDocument: { defaultView: null } } as unknown as Element)).toThrow("no window");
+  });
+});
+
+describe("the follow of the theme of a page", () => {
+  const paint = (document: FakeDocument, theme: Theme): void => {
+    document.colorScheme = theme.scheme;
+    Object.entries(theme.tokens).forEach(([name, value]) => document.tokens.set(name, value));
+  };
+  const follow = () => {
+    const document = new FakeDocument();
+    paint(document, LIGHT);
+    const themes: Theme[] = [];
+    const got = followTheme(document.documentElement as unknown as Element, (theme) => void themes.push(theme));
+    if (got.tag === "err") throw new Error("the page has each token");
+    const attribute = (): void => document.mutations.forEach((run) => run());
+    return { document, themes, followed: got.value, attribute };
+  };
+
+  it("gives each change from the page and from the system, and no theme with the same values", () => {
+    const { document, themes, followed, attribute } = follow();
+    expect(followed.theme).toEqual(LIGHT);
+    attribute();
+    expect(themes).toEqual([]);
+    paint(document, DARK);
+    attribute();
+    attribute();
+    document.media.get(REDUCED_MOTION)!.change(true);
+    paint(document, LIGHT);
+    document.media.get("(prefers-color-scheme: dark)")!.change(false);
+    expect(themes).toEqual([DARK, { ...DARK, motion: "reduce" }, { ...LIGHT, motion: "reduce" }]);
+  });
+
+  it("keeps the last theme when the page lacks a token for a time", () => {
+    const { document, themes, attribute } = follow();
+    document.tokens.delete("--ink");
+    attribute();
+    expect(themes).toEqual([]);
+  });
+
+  it("leaves no listener after the stop, and gives the absent names as the error", () => {
+    const { document, followed } = follow();
+    followed.stop();
+    expect([document.mutations.size, ...Array.from(document.media.values(), (m) => m.listeners.size)]).toEqual([0, 0, 0]);
+    expect(followTheme(new FakeDocument().documentElement as unknown as Element, () => undefined)).toEqual({ tag: "err", error: [...THEME_TOKENS] });
   });
 });
 

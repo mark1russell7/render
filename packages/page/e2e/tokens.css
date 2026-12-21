@@ -22,16 +22,25 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #112233;
+    --panel: #1a2b3c;
+    --soft: #223344;
     --ink: #ddeeff;
+    --muted: #aabbcc;
     color-scheme: dark;
   }
 }
 
 :root[data-theme="dark"] {
   --bg: #112233;
+  --panel: #1a2b3c;
+  --soft: #223344;
   --ink: #ddeeff;
+  --muted: #aabbcc;
   color-scheme: dark;
 }
+
+/* The surface under each block. The axe check measures the contrast of a text against it. */
+body { color: var(--ink); background: var(--bg); }
 
 /* A rule of the page for each output. It must not reach the output of a component. */
 output { color: #ff0000; }

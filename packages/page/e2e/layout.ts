@@ -28,6 +28,7 @@ declare global {
 }
 
 if (document.readyState !== "complete") await new Promise((done) => addEventListener("load", done, { once: true }));
+performance.mark("host-start");
 
 const gauge = (label: string, level: number) => ({ module: "gauge", export: "mountGauge", props: { label, level } });
 const query = new URLSearchParams(location.search);
@@ -124,6 +125,7 @@ for (const p of plans) {
   const slot = layout.slot(p.block);
   if (slot !== undefined) handles.set(p.block, mounter.mount(slot, p));
 }
+performance.mark("mounts-started");
 
 fixture.count = (block, value) => {
   const base = plan(block);

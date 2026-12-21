@@ -66,6 +66,32 @@ export const mountLevel: Mount<{ level: number }> = (root, input) => {
 - The field `data` is absent for a block with no data.
 - `emit` sends an event of the component record to the page. After the unmount, it does nothing.
 
+## A component of a catalog
+
+The catalog of `@mark1russell7/splay` has one contract for each component. Its function gets an element, and it gives `update(rows, props)` and `destroy()`. The adapter `mountPlan` turns such a function into the mount of a block. The option `adapt` of `mountPage`, `startPage` and `blockMounter` tells the runtime which modules need the adapter.
+
+```ts
+import { mountPage, mountPlan } from "@mark1russell7/render-page/runtime";
+
+const mounted = mountPage(container, page, {
+  ...options,
+  adapt: (mount, { view }) => (view.startsWith("chart.") ? mountPlan(mount, { css, logger }) : mount),
+});
+```
+
+| The runtime | The component of the catalog |
+| --- | --- |
+| The mount of the block | Its function, with `rows`, `props`, `theme`, `emit`, `logger` and `telemetry` |
+| New props or new data | One `update(rows, props)` |
+| New tokens of the same scheme | No call. The custom properties of the root have the new values |
+| A new scheme | `destroy()`, and then its function again. The component loses its own state |
+| The unmount of the block | `destroy()` |
+
+- `css` is the text of the style sheet of the component. The blocks share one style sheet for each text.
+- `logger` and `telemetry` are optional. The default sends the signals to the OpenTelemetry providers of the page.
+- A component that throws, or that gives no `update` or no `destroy`, is a problem of its block.
+- `adapt` gets the module of the table view too.
+
 ## The style
 
 The style of the page does not go into a shadow root, and the style of a component does not go out of it. `addStyle` adds the style before the first draw, so a block has no frame with no style. The blocks of a page share one style sheet for each text.
@@ -90,31 +116,60 @@ Each root has the tokens as custom properties, so a style uses `var(--ink)`. The
 
 ## A host
 
-A page has one loader and one mounter. The host reads the theme from its own token file, and it gives each change to the mounter.
+The function `mountPage` mounts a full page document. It makes the loader, the mounter, the layout, the live region and the page state, and it follows the theme.
 
 ```ts
-import { blockMounter, moduleLoader, readTheme } from "@mark1russell7/render-page/runtime";
+import { errorView } from "@mark1russell7/otel-ts/error-view";
+import { mountPage } from "@mark1russell7/render-page/runtime";
+
+const made = mountPage(main, page.value, {
+  catalog,
+  procedures,
+  call: ({ procedure, input, signal }) => callProcedure(procedure, input, signal),
+  table: "table.rows", // the component that shows the data of a block that fails
+  onProblem: (problem) => problems.append(errorView(problem.record)),
+});
+if (made.tag === "err") problems.append(errorView(made.error.record));
+```
+
+- The result is an error for a bad page, a missing token of the theme or an unknown `table`. Then the container stays empty.
+- `onProblem` also gets the kind `view`: the catalog does not have the view of a block. The block shows the reason and its data.
+- A change of the state updates only the blocks that depend on it.
+- The page follows the theme of the document. With the option `theme`, the host gives each change to `setTheme`.
+- Start `mountPage` after the style sheets of the page load, and after the start of the telemetry.
+
+The function `startPage` of the entry `/start` takes the same options and gives a promise of the same result. It starts the first reads of the page while the runtime loads, so the page is ready sooner.
+
+```ts
+import { startPage } from "@mark1russell7/render-page/start";
+
+const made = await startPage(main, page.value, options);
+```
+
+- The entry is small, so put it in the first script of the page.
+- A bundler makes a file of the runtime. Put a `modulepreload` link of that file in the head of the page.
+- A runtime that does not load gives an error of the kind `runtime`.
+
+## A host of single blocks
+
+A host with no page document makes one loader and one mounter. It reads the theme from its own token file, and it gives each change to the mounter.
+
+```ts
+import { blockMounter, followTheme, moduleLoader } from "@mark1russell7/render-page/runtime";
 
 // The token file of the page must load first
 if (document.readyState !== "complete") await new Promise((done) => addEventListener("load", done, { once: true }));
 
-const theme = () => {
-  const read = readTheme(document.documentElement);
-  if (read.tag === "err") throw new Error(`the page has no ${read.error.join(", ")}`);
-  return read.value;
-};
+const followed = followTheme(document.documentElement, (theme) => mounter.setTheme(theme));
+if (followed.tag === "err") throw new Error(`the page has no ${followed.error.join(", ")}`);
 
 const mounter = blockMounter({
   loader: moduleLoader(),
-  theme: theme(),
+  theme: followed.value.theme,
   onEvent: (block, event, payload) => startActions(block, event, payload),
   onProblem: (problem) => showProblem(problem),
   table: { view: table.id, module: table.module, version: table.version }, // the record of the table view in your catalog
 });
-
-const change = () => mounter.setTheme(theme());
-new MutationObserver(change).observe(document.documentElement, { attributeFilter: ["data-theme"] });
-matchMedia("(prefers-color-scheme: dark)").addEventListener("change", change);
 
 const block = mounter.mount(container, plan); // a draw plan of planPage
 await block.ready; // true when the module drew the block
@@ -123,6 +178,7 @@ block.unmount();
 ```
 
 - `setTheme` gives each block one update, and it mounts no block again. A theme with the same values does nothing.
+- `followTheme` reads the theme again after a change of the attributes `class`, `data-theme` and `style`, and of the system settings. Its `stop` ends the follow.
 - Read the theme after the style sheets of the page load. A module script can start before that, for example in WebKit.
 - A site whose token file has other names gives the map: `readTheme(element, { from: { "--ink": "--color-text" } })`.
 - `readTheme` gives the names that the page does not have as an error.
@@ -162,9 +218,9 @@ The runtime sends its signals to the OpenTelemetry providers of the page. With n
 
 | Signal | Name |
 | --- | --- |
-| Spans | `page.block.mount`, `page.block.update` |
-| Durations in seconds | `page.block.mount.duration`, `page.block.update.duration` |
-| Count of problems | `page.block.problems` |
+| Spans | `page.mount`, `page.block.mount`, `page.block.update` |
+| Durations in seconds | `page.mount.duration`, `page.block.mount.duration`, `page.block.update.duration` |
+| Count of problems | `page.mount.problems`, `page.block.problems` |
 | Log records | One error record for each problem, with the trace link |
 
 The span of the module load is a child of the span of the mount. The span of the mount of a table view in a fallback is a child of the span that failed. It has the attribute `page.block.fallback`, and its metrics have the same attribute. An update has the attribute `page.block.update.reason`: `plan` or `theme`.

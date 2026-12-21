@@ -42,6 +42,8 @@ const host = (page: PageValue, options: Partial<PageStateOptions> = {}): Host =>
     onProblem: (p) => problems.push(p),
     onChange: (c) => changes.push(c),
     ...(options.link === undefined ? {} : { link: options.link }),
+    ...(options.adapters === undefined ? {} : { adapters: options.adapters }),
+    ...(options.follow === undefined ? {} : { follow: options.follow }),
   });
   if (made.tag === "err") throw new Error(JSON.stringify(made.error));
   return { state: made.value, calls, problems, changes };
@@ -410,6 +412,120 @@ describe("the read rule at the run of an action", () => {
     const outcomes = await state.dispatch("button", "pick", { id: "go" });
     expect(outcomes[0]).toMatchObject({ kind: "problem", problem: { kind: "invalid" } });
     expect(problems[0]?.problems?.[0]?.pointer).toBe("/actions/0/command/value");
+  });
+});
+
+describe("the follow of a live source", () => {
+  /** A page whose binding reads the source `items` of the kind `feed`, with the state field `filter`. */
+  const feedValue = (): PageValue => {
+    const page = filterValue();
+    return { ...page, bindings: { ...page.bindings, items: { ...page.bindings["items"]!, source: { kind: "feed", name: "items", args: { q: { $state: "filter" } } } } } };
+  };
+
+  /** A live source that a test drives. With `atOnce`, each follow gives its argument as a row before the source gives its stop. */
+  const feed = (atOnce = false) => {
+    const follows: { readonly q: unknown; readonly emit: (output: unknown) => void; readonly fail: (cause: unknown) => void; stops: number }[] = [];
+    let reads = 0;
+    return {
+      follows,
+      reads: () => reads,
+      adapters: {
+        feed: {
+          read: () => {
+            reads += 1;
+            return [];
+          },
+          subscribe: (request: { readonly args: { readonly q?: unknown } }, emit: (output: unknown) => void, fail: (cause: unknown) => void) => {
+            const follow = { q: request.args.q, emit, fail, stops: 0 };
+            follows.push(follow);
+            if (atOnce) emit([{ id: request.args.q }]);
+            return () => {
+              follow.stops += 1;
+            };
+          },
+        },
+      },
+    };
+  };
+
+  it("is off by default: the state reads the source one time", async () => {
+    const source = feed();
+    const { state } = host(feedValue(), { adapters: source.adapters });
+    await state.settled();
+    expect([source.reads(), source.follows.length]).toEqual([1, 0]);
+  });
+
+  it("gives each output as a new result, and ends settled with the first one", async () => {
+    const source = feed();
+    const { state, changes } = host(feedValue(), { adapters: source.adapters, follow: true });
+    expect(await endsSoon(state.settled())).toBe("hang");
+    source.follows[0]!.emit([{ id: "a" }]);
+    expect(await endsSoon(state.settled())).toBe("done");
+    source.follows[0]!.emit([{ id: "b" }]);
+    expect(rowsOf(state, "items")).toEqual([{ id: "b" }]);
+    expect(changes.filter((c) => c.bound.includes("items"))).toHaveLength(2);
+    expect(source.reads()).toBe(0);
+  });
+
+  it("stops the old follow and starts a new one when a field of its arguments changes", () => {
+    const source = feed();
+    const { state } = host(feedValue(), { adapters: source.adapters, follow: true });
+    state.set("filter", "ap");
+    expect(source.follows.map((f) => [f.q, f.stops])).toEqual([["", 1], ["ap", 0]]);
+    source.follows[0]!.emit([{ id: "old" }]);
+    expect(rowsOf(state, "items")).toBeUndefined();
+    state.stop();
+    source.follows[1]!.emit([{ id: "late" }]);
+    expect([rowsOf(state, "items"), source.follows.map((f) => f.stops)]).toEqual([undefined, [1, 1]]);
+  });
+
+  it("stops a follow whose first output makes the host change its arguments, before the source gave its stop", () => {
+    const source = feed(true);
+    let state: PageState | undefined;
+    const made = pageState(feedValue(), {
+      procedures: PROCEDURES,
+      call: () => [],
+      adapters: source.adapters,
+      follow: true,
+      onChange: (change) => {
+        if (change.bound.includes("items") && state?.values()["filter"] === "x") state.set("filter", "y");
+      },
+    });
+    if (made.tag === "err") throw new Error("the page is bad");
+    state = made.value;
+    state.set("filter", "x");
+    expect(source.follows.map((f) => [f.q, f.stops])).toEqual([["", 1], ["x", 1], ["y", 0]]);
+  });
+
+  it("gives a problem for each failure of the source, and good data after it", () => {
+    const source = feed();
+    const { state, problems } = host(feedValue(), { adapters: source.adapters, follow: true });
+    source.follows[0]!.fail(new Error("the feed closed"));
+    expect(state.facts().bound["items"]?.tag).toBe("err");
+    source.follows[0]!.emit([{ id: "a" }]);
+    expect(rowsOf(state, "items")).toEqual([{ id: "a" }]);
+    expect(problems.map((p) => [p.kind, p.binding])).toEqual([["binding", "items"]]);
+  });
+
+  it("gives one span and one duration for each follow, to its first result, and marks a follow that ended before it", async () => {
+    const capture = captureTelemetry();
+    const unregister = capture.register();
+    try {
+      const source = feed();
+      const { state } = host(feedValue(), { adapters: source.adapters, follow: true });
+      state.set("filter", "ap");
+      source.follows[1]!.emit([{ id: "a" }]);
+      source.follows[1]!.emit([{ id: "b" }]);
+      await state.settled();
+      await tick();
+      const spans = (await capture.spans()).filter((s) => s.name === BINDING_SPAN && s.attributes[ATTR_BINDING_ID] === "items");
+      expect(spans.map((s) => s.attributes["page.state.stale"])).toEqual([true, undefined]);
+      const points = (await capture.metricPoints()).filter((p) => p.name === STATE_METRICS.bindingDuration && p.attributes["page.binding.source"] === "feed");
+      expect(points.map((p) => p.attributes["page.state.stale"])).toEqual([true, undefined]);
+    } finally {
+      unregister();
+      await capture.shutdown();
+    }
   });
 });
 

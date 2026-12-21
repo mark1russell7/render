@@ -98,6 +98,18 @@ describe("the mount of a block", () => {
     expect(calls.map((c) => c.unmounts)).toEqual([1, 0]);
   });
 
+  it("does not write the style sheets of a new root again at the first draw", async () => {
+    const { mount, calls } = page();
+    const block = mount(plan("b"));
+    const root = (block.element as unknown as FakeNode).shadowRoot!;
+    const sheets = [...root.adoptedStyleSheets];
+    expect([root.sheetWrites, sheets.length]).toEqual([1, 1]);
+    await block.ready;
+    expect([root.sheetWrites, root.adoptedStyleSheets]).toEqual([1, sheets]);
+    only(calls).input.addStyle("p { color: red; }");
+    expect(root.sheetWrites).toBe(2);
+  });
+
   it("does not start the module when the host unmounts the block before the end of the load", async () => {
     const { document, mount, calls, problems } = page();
     const block = mount(plan("b"));

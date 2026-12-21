@@ -3,10 +3,11 @@ export type {
 } from "./types.ts";
 export { defaultSplash, defaultFlow, defaultDeref, defaultTargets, defaultOps } from "./ops.ts";
 export {
-  type SlotOptions, nodeStore, forkStore, getNode, readValue, batch, addNode, setExpr, setValue, fillMany,
+  type SlotOptions, forkStore, getNode, readValue, batch, addNode, setExpr, setValue, fillMany,
   setSlot, expandNode, removeNode, resolveAll,
 } from "./writes.ts";
 export { MAX_CYCLE_ROUNDS } from "./engine.ts";
-export { readTargets, readsOf, resolverOf as storeResolver } from "./engine.ts";
+export { readTargets, resolverOf as storeResolver } from "./engine.ts";
+export { nodeStore, readsOf } from "./kernel.ts";
 export { toposort } from "./toposort.ts";
 export { valueEquals, isPlainObject } from "./equality.ts";

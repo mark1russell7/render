@@ -8,6 +8,7 @@ import { isRecord } from "@mark1russell7/optional/read";
 import { context, SpanStatusCode, trace, type Attributes, type Context, type Span } from "@opentelemetry/api";
 import type { DrawPlan } from "../plan.ts";
 import type { ModuleRef } from "./address.ts";
+import type { ComponentMount } from "./component.ts";
 import type { Mount, Mounted, Theme, ViewInput } from "./contract.ts";
 import type { LoadProblem, LoadProblemKind, ModuleLoader } from "./loader.ts";
 import { ATTR_BLOCK_FALLBACK, ATTR_BLOCK_VIEW, ATTR_MOUNT_CANCELLED, ATTR_UPDATE_REASON, blockAttributes, blockInstruments, MOUNT_SPAN, reportBlockProblem, UPDATE_SPAN, type BlockPart, type UpdateReason } from "./block-telemetry.ts";
@@ -39,6 +40,13 @@ export interface BlockProblem extends Omit<LoadProblem, "kind"> {
   readonly block: string;
 }
 
+/**
+ * This function gives the mount of a block from the function of its module and its plan. The runtime cannot see which of
+ * the two contracts a function has, so the function has the types of both. The host decides by the plan:
+ * `(mount, { view }) => (view.startsWith("chart.") ? mountPlan(mount, { css }) : mount)`.
+ */
+export type AdaptMount = (mount: Mount & ComponentMount, plan: BlockPart) => Mount;
+
 /** The options of a mounter. */
 export interface MounterOptions {
   /** The loader of the page. */
@@ -54,6 +62,11 @@ export interface MounterOptions {
    * takes it from the record of its catalog: `{ view: record.id, module: record.module, version: record.version }`.
    */
   readonly table?: TableView;
+  /**
+   * The adapter of the modules that do not have the type `Mount`, for example the catalog components of `mountPlan`. It
+   * also gets the module of the table view. The default takes each module as a `Mount`.
+   */
+  readonly adapt?: AdaptMount;
   /** The document of the page. The default is the global document. */
   readonly document?: Document;
   /** The polite live region of the page (`liveRegion`). The `announce` function of each block gives words to it. */
@@ -118,9 +131,12 @@ interface MountTry {
   readonly end: (kind?: BlockProblemKind) => void;
 }
 
+/** The default adapter: each module has the type `Mount`. */
+const asMount: AdaptMount = (mount) => mount;
+
 /** This function makes the mounter of one page. Make it after the start of the telemetry of the page. */
 export function blockMounter(options: MounterOptions): BlockMounter {
-  const { loader, onEvent, onProblem } = options;
+  const { loader, onEvent, onProblem, adapt = asMount } = options;
   const document = options.document ?? globalThis.document;
   const view = document.defaultView;
   if (view === null) throw new TypeError("the document of the page has no window");
@@ -157,6 +173,8 @@ export function blockMounter(options: MounterOptions): BlockMounter {
 
     let plan = first;
     let closed = false;
+    // True until the first draw or the first fallback: the root has only the style of the theme.
+    let fresh = true;
     let state: "loading" | "drawing" | "drawn" | "failed" = "loading";
     // The function of the module, after its load.
     let run: Mount | undefined;
@@ -181,7 +199,12 @@ export function blockMounter(options: MounterOptions): BlockMounter {
       if (!root.adoptedStyleSheets.includes(sheet)) root.adoptedStyleSheets = [...root.adoptedStyleSheets, sheet];
     };
 
+    /** This function empties the root before each draw. A new root is empty, so it needs no work in the load of a page. */
     const clear = (): void => {
+      if (fresh) {
+        fresh = false;
+        return;
+      }
       root.replaceChildren();
       root.adoptedStyleSheets = [themeSheet];
     };
@@ -330,7 +353,9 @@ export function blockMounter(options: MounterOptions): BlockMounter {
         loading.end(kind);
         fail(kind, words, record, loading.within);
       } else {
-        run = got.value.mount as Mount;
+        const mount = got.value.mount as Mount & ComponentMount;
+        // The adapter runs in the mount, so an adapter that throws is a problem of the block.
+        run = (into, input) => adapt(mount, first)(into, input);
         draw(run, loading);
       }
       const drew = state === "drawn";

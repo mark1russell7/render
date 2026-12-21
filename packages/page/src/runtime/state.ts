@@ -11,10 +11,10 @@ import { err, ok, type Result } from "@mark1russell7/optional";
 import type { Fields } from "@mark1russell7/optional/read";
 import { schemaChecker } from "@mark1russell7/optional/schema";
 import { lit, record, ref, type Expr } from "@mark1russell7/render-dsl";
-import { addNode, batch, nodeStore, readValue, setValue, type EpochStats, type Node, type NodeId, type NodeStore } from "@mark1russell7/render-node";
-import { bindErrorText, bindOnce, type Binding, type BindError, type Bound, type SourceAdapter, type SourceAdapters, type StepRunner } from "@mark1russell7/splay/bind";
+import { addNode, batch, plainStore, readValue, setValue, type EpochStats, type Node, type NodeId, type NodeStore } from "@mark1russell7/render-node/plain";
+import { bindErrorText, bindLive, bindOnce, type Binding, type BindError, type BindOptions, type Bound, type SourceAdapter, type SourceAdapters, type StepRunner } from "@mark1russell7/splay/bind";
 import type { Shape } from "@mark1russell7/splay/shapes";
-import { context, SpanStatusCode, trace, type Context, type Span } from "@opentelemetry/api";
+import { context, SpanStatusCode, trace, type Attributes, type Context, type Span } from "@opentelemetry/api";
 import { readValue as readPageValue } from "../check.ts";
 import type { PageProblem, PageValue } from "../format.ts";
 import { actionsOn, callRefusal, runAction, type ProcedureLookup } from "../host.ts";
@@ -100,6 +100,12 @@ export interface PageStateOptions {
   readonly call: PageCaller;
   /** The adapters of the other source kinds. The runtime serves `procedure` and `state`: an adapter of the host does not replace them. */
   readonly adapters?: SourceAdapters;
+  /**
+   * True: the state follows each source whose adapter has `subscribe`, and each output of the source is a new result of
+   * the binding. A change of a field that the binding reads starts the follow again, with the new values. The default is
+   * false: the state reads each source one time.
+   */
+  readonly follow?: boolean;
   /** The step runner of the host, for a binding with steps. */
   readonly runStep?: StepRunner;
   /** The shapes of the bindings. The default is the shapes of splay. */
@@ -194,6 +200,9 @@ const changeOf = (changed: ReadonlySet<NodeId>): StateChange => {
   return { state: pick("state:"), bound: pick("bound:"), calls: pick("call:") };
 };
 
+/** This function gives the attribute of a read that failed. */
+const readFailure = (result: Result<Bound, BindError>): Attributes => (result.tag === "err" ? { [ATTR_ERROR_TYPE]: "binding" } : {});
+
 const seconds = (start: number): number => (performance.now() - start) / 1000;
 
 /**
@@ -202,13 +211,17 @@ const seconds = (start: number): number => (performance.now() - start) / 1000;
  * gives its problems, so no action of a bad page runs.
  */
 export function pageState(page: unknown, options: PageStateOptions): Result<PageState, readonly PageProblem[]> {
+  const read = readPageValue(page, options.shapes === undefined ? {} : { shapes: options.shapes });
+  return read.tag === "err" ? read : ok(checkedState(read.value, options));
+}
+
+/** This function makes the state of a page that passed the form check. `mountPage` uses it, so a load checks its page one time. */
+export function checkedState(value: PageValue, options: PageStateOptions): PageState {
   const shapes = options.shapes === undefined ? {} : { shapes: options.shapes };
-  const read = readPageValue(page, shapes);
-  if (read.tag === "err") return read;
-  const value: PageValue = read.value;
   const fields = Object.keys(value.state);
   const instruments: StateInstruments = stateInstruments();
-  const store = nodeStore();
+  // page/1 evaluates no formula, so the store has no evaluator.
+  const store = plainStore();
   const latest = new Map<string, { readonly seq: number; readonly controller: AbortController }>();
   /** The last read of each binding. A read that a newer read replaced is not in the map, so `settled` does not wait for it. */
   const reading = new Map<string, Promise<void>>();
@@ -269,24 +282,55 @@ export function pageState(page: unknown, options: PageStateOptions): Result<Page
       },
     };
     const adapters: SourceAdapters = { ...options.adapters, [PROCEDURE_SOURCE]: procedure, [STATE_SOURCE]: stateSource };
+    const bindOptions: BindOptions = { state: inputs, ...shapes, ...(options.runStep === undefined ? {} : { runStep: options.runStep }) };
     const start = performance.now();
-    const run = context.with(ctx, () =>
-      bindOnce(binding, adapters, { state: inputs, ...shapes, ...(options.runStep === undefined ? {} : { runStep: options.runStep }) }).then((result) => {
-        const attrs = { [ATTR_BINDING_SOURCE]: binding.source.kind };
-        if (!isLatest(`binding:${key}`, token.seq)) {
-          span.setAttribute(ATTR_STALE, true);
-          instruments.bindingDuration.record(seconds(start), { ...attrs, [ATTR_STALE]: true }, ctx);
-          return;
-        }
-        if (result.tag === "err") {
-          instruments.bindingDuration.record(seconds(start), { ...attrs, [ATTR_ERROR_TYPE]: "binding" }, ctx);
-          problem("binding", new Error(`the binding ${key} gave no data: ${bindText(result.error)}`), ctx, { binding: key }, { [ATTR_BINDING_ID]: key });
-        } else {
-          instruments.bindingDuration.record(seconds(start), attrs, ctx);
-        }
-        write(() => put(boundNode(key), result));
-      }),
-    ).finally(() => span.end());
+    const timed = (extra: Attributes): void => instruments.bindingDuration.record(seconds(start), { [ATTR_BINDING_SOURCE]: binding.source.kind, ...extra }, ctx);
+    const old = (): void => {
+      span.setAttribute(ATTR_STALE, true);
+      timed({ [ATTR_STALE]: true });
+    };
+    const land = (result: Result<Bound, BindError>): void => {
+      if (result.tag === "err") problem("binding", new Error(`the binding ${key} gave no data: ${bindText(result.error)}`), ctx, { binding: key }, { [ATTR_BINDING_ID]: key });
+      write(() => put(boundNode(key), result));
+    };
+
+    const readOnce = async (): Promise<void> => {
+      const result = await bindOnce(binding, adapters, bindOptions);
+      if (!isLatest(`binding:${key}`, token.seq)) {
+        old();
+        return;
+      }
+      timed(readFailure(result));
+      land(result);
+    };
+
+    /** The follow of a source. Its span and its duration end with the first result, or with the abort before it. */
+    const follow = (): Promise<void> =>
+      new Promise((done) => {
+        let first = true;
+        const stop = bindLive(binding, adapters, bindOptions, (result) => {
+          if (!isLatest(`binding:${key}`, token.seq)) return;
+          if (first) timed(readFailure(result));
+          first = false;
+          try {
+            context.with(ctx, () => land(result));
+          } finally {
+            done();
+          }
+        });
+        const end = (): void => {
+          stop();
+          if (first) old();
+          first = false;
+          done();
+        };
+        // The first output can come before `bindLive` gives its stop, and a change of the host can then abort the follow.
+        if (token.signal.aborted) end();
+        else token.signal.addEventListener("abort", end, { once: true });
+      });
+
+    const follows = options.follow === true && adapters[binding.source.kind]?.subscribe !== undefined;
+    const run = context.with(ctx, follows ? follow : readOnce).finally(() => span.end());
     const tracked = run.then(() => undefined, () => undefined);
     reading.set(key, tracked);
     void tracked.finally(() => {
@@ -419,7 +463,8 @@ export function pageState(page: unknown, options: PageStateOptions): Result<Page
       } catch (cause) {
         if (!isLatest(key, token.seq)) return stale();
         const found = problem("call", asError(cause), ctx, { action: id }, { [ATTR_ACTION_ID]: id, [ATTR_ACTION_PROCEDURE]: procedure });
-        context.with(ctx, () => mark(block, token.seq, { failed: found.words }));
+        // The mark is on the page, so its words come from the error record, after the redaction of secrets.
+        context.with(ctx, () => mark(block, token.seq, { failed: found.record.message }));
         end("call");
         return { kind: "problem", action: id, problem: found };
       }
@@ -427,7 +472,7 @@ export function pageState(page: unknown, options: PageStateOptions): Result<Page
       const misfit = into === undefined ? undefined : fits(into, output);
       if (misfit !== undefined) {
         const found = problem("output", new Error(`the output of ${procedure}: ${misfit}`), ctx, { action: id }, { [ATTR_ACTION_ID]: id, [ATTR_ACTION_PROCEDURE]: procedure });
-        context.with(ctx, () => mark(block, token.seq, { failed: found.words }));
+        context.with(ctx, () => mark(block, token.seq, { failed: found.record.message }));
         end("output");
         return { kind: "problem", action: id, problem: found };
       }
@@ -462,7 +507,7 @@ export function pageState(page: unknown, options: PageStateOptions): Result<Page
     }
   });
 
-  return ok({
+  return {
     store,
     values,
     facts,
@@ -492,5 +537,5 @@ export function pageState(page: unknown, options: PageStateOptions): Result<Page
       // A read after stop changes nothing, so `settled` does not wait for it.
       reading.clear();
     },
-  });
+  };
 }

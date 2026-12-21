@@ -4,7 +4,7 @@
 
 A page document of the format `page/1`. A page has blocks, a layout, bindings, actions and state fields. Each block names a component of the catalog of [`@mark1russell7/splay`](https://www.npmjs.com/package/@mark1russell7/splay) by its id. Each action is a leaf action of the context pool, with the event of a block that starts it and one command.
 
-The package has these parts: the form of a page and its check, the typed changes and their change algebra, and the rule of actions. It also has the format path and the draw plan. The root entry does no I/O. The entry `/runtime` loads the modules of a draw plan in the browser and mounts the blocks. A host keeps the store and the procedures.
+The package has these parts: the form of a page and its check, the typed changes and their change algebra, and the rule of actions. It also has the format path and the draw plan. The root entry does no I/O. The entry `/runtime` mounts a page in the browser with one function, `mountPage`. The entry `/start` does the same and loads faster. A host keeps the store and the procedures.
 
 ```sh
 npm i @mark1russell7/render-page
@@ -125,6 +125,54 @@ The plan gives one item for each block, in the order of the layout:
 
 Each item has its `slot`: the place of the block in the layout, as a list of indexes from the root. The `version` is the SemVer of the component record. For a module that the catalog keeps for an older major, it is that major.
 
+## The page
+
+```ts
+import { errorView } from "@mark1russell7/otel-ts/error-view";
+import { mountPage } from "@mark1russell7/render-page/runtime";
+
+const made = mountPage(main, page.value, {
+  catalog, // the catalog of components of the host
+  procedures, // the facts of each procedure: its effect and the flag for page actions
+  call, // the caller of the host: ({ procedure, input, signal }) => output
+  table: "table.rows", // the component that shows the data of a block that fails
+  onProblem: (problem) => problems.append(errorView(problem.record)),
+});
+if (made.tag === "err") problems.append(errorView(made.error.record));
+else await made.value.ready; // true when each block shows its component
+```
+
+`mountPage` draws a page at the end of a container and keeps it current. It joins the parts of the next sections, and a host can also use each part alone.
+
+- **Checks first.** A bad page, a missing theme token or an unknown `table` gives an error with its record. The container stays empty.
+- **Changes.** A change of the state plans and draws only the blocks that depend on it. A hidden block has no component.
+- **Live data.** An adapter of the host with `subscribe` gives new data to its blocks, with no new read.
+- **Theme.** With no option `theme`, the page follows the theme of the document and the settings of the system (`followTheme`).
+- **Problems.** `onProblem` gets each problem of the page, of a block, of an action and of a binding. The runtime writes nothing on the console.
+- **Title and marks.** Each block has its title, and words for a cut list, a read in progress and a failed call. A failure after the first draw goes to the live region.
+- **Address.** `link` gives the state fields with `keep: "link"` at the start, and `onLink` gives them after each change.
+- **End.** `unmount` stops each read, call and component, and it removes the page.
+- **Telemetry.** The mount has the span `page.mount`, and the metrics `page.mount.duration` and `page.mount.problems`.
+
+## The fast start
+
+```ts
+import { startPage } from "@mark1russell7/render-page/start";
+
+const made = await startPage(main, page.value, { catalog, procedures, call, table: "table.rows" });
+if (made.tag === "ok") await made.value.ready; // the same result as mountPage
+```
+
+`startPage` takes the options of `mountPage` and gives the same page. It is small, and it loads the runtime as a file of its own.
+
+- **Early reads.** The page names its reads, so `startPage` starts them at once. The runtime loads at the same time and takes the answers.
+- **The same rules.** The read rule applies to each early read. The runtime still checks the page before it draws.
+- **Reads that wait.** A binding that reads a value of the address waits for the runtime, and so does an input with a list or an object.
+- **A wrong guess.** The runtime takes an answer only for the same procedure and the same input. Each other early read gets the abort.
+- **Preload.** Put a `modulepreload` link of the runtime file in the head of the page, next to the links of `preloadLinks`. With no link, the browser finds that file late.
+- **Problems.** A runtime that does not load gives a problem of the kind `runtime`, and the container stays empty.
+- **Telemetry.** The span `page.start` holds the early reads (`page.start.read`) and the mount. The metric `page.start.reads` counts the early reads by their end. The metric `page.start.runtime.duration` has the load of the runtime.
+
 ## The loader
 
 ```ts
@@ -168,6 +216,25 @@ A module exports one function of the type `Mount`. The runtime makes the shadow 
 
 [The mount contract](https://mark1russell7.github.io/render/reference/mount/) has the types, the rules and an example of each side.
 
+## The components of a catalog
+
+```ts
+import { mountPage, mountPlan } from "@mark1russell7/render-page/runtime";
+
+const mounted = mountPage(container, page, {
+  ...options,
+  // A chart has the contract of the catalog, and each other module has the type Mount
+  adapt: (mount, { view }) => (view.startsWith("chart.") ? mountPlan(mount, { css, logger }) : mount),
+});
+```
+
+The catalog of `@mark1russell7/splay` has one contract for each component: `(element, { rows, props, theme, emit, logger, telemetry })` gives `update(rows, props)` and `destroy()`. `mountPlan` turns such a function into the mount of a block. A chart then needs no code for this runtime.
+
+- **Style.** The option `css` is the text of the style sheet of the component. A style of the page does not go into the root of a block.
+- **Updates.** New props or new data give one `update`. New tokens of the same scheme give none.
+- **Scheme.** The contract gives the scheme only at the mount. Thus a new scheme destroys the component and mounts it again. The component then loses its own state.
+- **Telemetry.** By default, the warnings, the spans and the metrics of the component go to the OpenTelemetry providers of the page.
+
 ## Accessibility
 
 ```ts
@@ -196,7 +263,7 @@ live.announce("The read failed.", "error"); // a routine word does not replace i
 - **Errors.** `announce(words, "error")` gives the words of an error. They go first, and a routine word does not replace them.
 - **Telemetry of the live region.** The metric `page.live.words` counts the announcements by their end.
 - **Motion.** `readTheme` reads the reduced motion setting into the field `motion` of the theme. Under that setting, the runtime stops each CSS animation and transition of a block. A component then shows each end value at once.
-- **Tests.** The browser tests do an axe check of three fixture pages, and they start each event with the keyboard only. A budget holds the load time of a page of ten blocks at the 75th percentile. The verdict comes from [`@mark1russell7/rigor-bench`](https://www.npmjs.com/package/@mark1russell7/rigor-bench). It passes only when the high end of the 95 % interval is within the budget.
+- **Tests.** The browser tests do an axe check of the fixture pages, and they start each event with the keyboard only. A budget holds the load time of a page of ten blocks at the 75th percentile. A second gate compares that page with a hand-written page of the same blocks, on a slow network. The verdict comes from [`@mark1russell7/rigor-bench`](https://www.npmjs.com/package/@mark1russell7/rigor-bench). It passes only when the high end of the 95 % interval is within the budget. A unit test holds the size of the files before the first read, and it refuses an evaluator in the runtime.
 
 ## The page state
 
@@ -210,11 +277,12 @@ planPage(page.value, { catalog, ...state.facts() }); // the plan of each block f
 state.stop(); // a later answer changes nothing
 ```
 
-The state of a page is in the node store of `@mark1russell7/render-node`, with no other reactive map.
+The state of a page is in the node store of `@mark1russell7/render-node`, with no other reactive map. It uses the entry `/plain` of that package, which has no evaluator, because `page/1` evaluates no formula.
 
 - **Nodes.** Each state field is a node. Each binding has a node of the fields that its read uses. A write of a field changes that node, and the runtime reads the binding again.
 - **Actions.** An action runs through `runAction`. A set writes a field. A call runs a read procedure with `call`, the caller of the host, and writes the output to the field `into`.
 - **The read rule.** The runtime applies the rule of actions at each run, and at each read of a binding with the source kind `procedure`. An adapter of the host does not replace that kind.
+- **Live sources.** With the option `follow`, a binding follows an adapter that has `subscribe`. `mountPage` sets this option.
 - **Order.** The last write of a field wins. A newer call into the same field, or a set of that field, aborts the older call. The runtime drops the older answer.
 - **Values.** The runtime keeps a copy of each value. It refuses an event payload that is not JSON, and no action of that event starts.
 - **Writes.** The `store` is read-only for the host. Use `set`, or `batch` for many writes in one epoch. A write inside an outer batch of the store throws.

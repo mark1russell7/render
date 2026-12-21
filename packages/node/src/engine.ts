@@ -4,21 +4,41 @@
  * Each write changes the structure at once and marks the nodes that it touched. A flush then rewires
  * the touched nodes and starts one epoch over them. Outside a batch, each write flushes at its end.
  */
-import type { Context, HostThing, Json, Key, Plan } from "@mark1russell7/coeval";
-import { THING, context, isRecord, prepare, refsOf } from "@mark1russell7/coeval";
+import type { Json, Key } from "@mark1russell7/coeval";
+import { isRecord } from "@mark1russell7/coeval";
 import type { Expr, Ops, Resolver } from "@mark1russell7/render-dsl";
-import { NO_VALUE, isLiteral, lit, machineOf, renderWorld } from "@mark1russell7/render-dsl";
+import { lit } from "@mark1russell7/render-dsl";
 import type { Optional } from "@mark1russell7/render-optional";
 import { isSome, none, some } from "@mark1russell7/render-optional";
 import type { DepPath, EpochStats, Node, NodeId, NodeOps, NodeStore } from "./types.ts";
 import { isPlainObject } from "./equality.ts";
 
+/** This function reads a path of a store. The first key is a node ID, and the `deref` op of the store reads the rest. */
+export type ReadPath = (path: readonly Key[]) => Optional<unknown>;
+
+/** The compiled form of an expression. Each epoch evaluates it with the context of the store. */
+export type StorePlan = { evaluate(context: unknown): { readonly ok: boolean; readonly value?: unknown } };
+
+/**
+ * The language of the expressions of a store. The engine knows no evaluator: `nodeStore` gives it the kernel of coeval
+ * (`kernel.ts`), and `plainStore` gives it the documents that are only data (`plain.ts`). Thus a bundle with only
+ * `plainStore` does not have the kernel.
+ */
+export type StoreLanguage = {
+  /** This function gives the compiler of an op registry. Each write compiles its new expression one time. */
+  readonly compiler: (ops: Ops) => (expr: Expr) => StorePlan;
+  /** This function gives the context of each evaluation from the read function of the store. */
+  readonly context: (read: ReadPath) => unknown;
+  /** This function gives the read paths of an expression, without duplicates, in the order of the first read. */
+  readonly readsOf: (expr: Expr) => readonly DepPath[];
+};
+
 /** The mutable form of a node. Only the engine sees it. */
 export type MutableNode = {
   readonly id: NodeId;
   expr: Expr;
-  /** The plan of `expr`, which the kernel compiled one time. Each epoch evaluates it. */
-  plan: Plan;
+  /** The plan of `expr`, which the language compiled one time. Each epoch evaluates it. */
+  plan: StorePlan;
   value: Optional<unknown>;
   reads: readonly DepPath[];
   readonly seats: Set<NodeId>;
@@ -53,10 +73,11 @@ export type StoreState = {
   readonly nodes: Map<NodeId, MutableNode>;
   readonly nodeOps: NodeOps;
   readonly ops: Ops;
-  /** This function compiles an expression with the machine of the op registry. Each write compiles its new expression one time. */
-  readonly plan: (doc: unknown) => Plan;
-  /** The context of each evaluation: the store is the host thing of the root `world`. */
-  ctx: Context;
+  readonly language: StoreLanguage;
+  /** This function compiles an expression with the op registry. Each write compiles its new expression one time. */
+  readonly plan: (expr: Expr) => StorePlan;
+  /** The context of each evaluation, from the language. It reads the paths of this store. */
+  ctx: unknown;
   epochStats: EpochStats | null;
   nextId: number;
   /** For each node ID that is not in the store: the readers whose path starts at it. */
@@ -84,47 +105,21 @@ const readPath = (s: StoreState, path: readonly Key[]): Optional<unknown> => {
   return root ? s.nodeOps.deref(root, path.length === 1 ? [] : texts(path.slice(1)), publicStore(s)) : none;
 };
 
-/**
- * This function makes the host thing of a store: the root `world` of its expressions. The kernel gives it each
- * `world` path in one call (`resolve`). The store has no value of its own (`NO_VALUE`).
- */
-const storeThing = (s: StoreState): HostThing => ({
-  [THING]: true,
-  label: "node store",
-  deref: (key) => {
-    const found = readPath(s, [key]);
-    return isSome(found) ? found.value : undefined;
-  },
-  toJson: () => NO_VALUE,
-  resolve: (keys) => {
-    const found = readPath(s, keys);
-    return isSome(found) ? { thing: found.value } : undefined;
-  },
-});
-
-/** This function gives a state its context: the store is the root `world`. */
+/** This function gives a state its context: the evaluations read the paths of this state. */
 export const withContext = (s: StoreState): StoreState => {
-  s.ctx = context({ world: storeThing(s) });
+  s.ctx = s.language.context((path) => readPath(s, path));
   return s;
 };
 
-/**
- * This function gives the compiler of an op registry. A store compiles each new expression one time, without a
- * cache. Most expressions of a store are new objects, for example the literal of each write.
- */
-export const compilerOf = (ops: Ops): ((doc: unknown) => Plan) => {
-  const machine = machineOf(ops);
-  return (doc) => prepare(machine, doc);
-};
-
 /** This function makes the state of an empty store. */
-export const makeState = (nodeOps: NodeOps, ops: Ops): StoreState =>
+export const makeState = (language: StoreLanguage, nodeOps: NodeOps, ops: Ops): StoreState =>
   withContext({
     nodes: new Map(),
     nodeOps,
     ops,
-    plan: compilerOf(ops),
-    ctx: context(),
+    language,
+    plan: language.compiler(ops),
+    ctx: undefined,
     epochStats: null,
     nextId: 0,
     dangling: new Map(),
@@ -133,35 +128,13 @@ export const makeState = (nodeOps: NodeOps, ops: Ops): StoreState =>
     epoch: 0,
   });
 
-const NO_READS: readonly DepPath[] = Object.freeze([]);
-
-/**
- * This function gives the read paths of an expression: the `world` references that the kernel finds (`refsOf`).
- * The paths have no duplicates and keep the order of the first read. A parameter of a `fn` is not a read.
- */
-export const readsOf = (expr: Expr): readonly DepPath[] => {
-  if (isLiteral(expr)) return NO_READS;
-  const out: DepPath[] = [];
-  const seen = new Set<string>();
-  for (const use of refsOf(renderWorld, expr)) {
-    if (!use.free || use.root !== "world") continue;
-    // The JSON form of a path is a key without ambiguity: ["a b"] and ["a", "b"] stay separate
-    const path = use.path.slice(1).map(String);
-    const key = JSON.stringify(path);
-    if (seen.has(key)) continue;
-    seen.add(key);
-    out.push(path);
-  }
-  return out;
-};
-
-/** This function makes a node that is not in a store yet. The kernel compiles its expression one time. */
+/** This function makes a node that is not in a store yet. The language compiles its expression one time. */
 export const makeNode = (s: StoreState, id: NodeId, expr: Expr): MutableNode => ({
   id,
   expr,
   plan: s.plan(expr),
   value: none,
-  reads: readsOf(expr),
+  reads: s.language.readsOf(expr),
   seats: new Set(),
   seatsStructural: new Set(),
   seatedOn: new Set(),
@@ -317,7 +290,7 @@ export const unwireNode = (s: StoreState, n: MutableNode): void => {
 };
 
 /** This function changes the expression of a node and keeps its reads correct. The caller touches the node. */
-export const replaceExpr = (s: StoreState, n: MutableNode, expr: Expr, reads: readonly DepPath[] = readsOf(expr)): void => {
+export const replaceExpr = (s: StoreState, n: MutableNode, expr: Expr, reads: readonly DepPath[] = s.language.readsOf(expr)): void => {
   unwireNode(s, n);
   n.expr = expr;
   n.plan = s.plan(expr);
@@ -617,7 +590,7 @@ const runEpoch = (
   // 2. The order: the components, with each component after its inputs
   const order = components(closure);
 
-  // 3. The evaluation of the dirty nodes, in order. The kernel evaluates the plan of each node.
+  // 3. The evaluation of the dirty nodes, in order. Each node evaluates its plan.
   const ctx = s.ctx;
   const evaluated = new Set<NodeId>();
   const changed = new Set<NodeId>();

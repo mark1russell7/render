@@ -14,7 +14,10 @@ const copy = (file: string): string | undefined => /\n\/\/ readme: start\n([\s\S
 
 describe("the examples of the README", () => {
   it.each([
+    ["The page", "page.ts"],
+    ["The fast start", "start.ts"],
     ["The mount", "mount.ts"],
+    ["The components of a catalog", "component.ts"],
     ["Accessibility", "accessibility.ts"],
   ])("has under %s the code of the typed copy %s", (heading, file) => {
     expect(copy(file)).toBeDefined();
