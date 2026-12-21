@@ -20,7 +20,7 @@ export default defineConfig({
     { name: "load", use: { ...devices["Desktop Chrome"] }, testMatch: LOAD, dependencies: ["chromium", "firefox", "webkit"], timeout: 120_000 },
   ],
   webServer: {
-    command: "pnpm exec vite build && pnpm exec vite preview --port 5301 --strictPort --host 127.0.0.1",
+    command: "pnpm exec vite build && pnpm exec vite build --config vite.load.config.ts && pnpm exec vite preview --port 5301 --strictPort --host 127.0.0.1",
     url: "http://127.0.0.1:5301/",
     reuseExistingServer: process.env["CI"] === undefined,
     timeout: 120_000,
