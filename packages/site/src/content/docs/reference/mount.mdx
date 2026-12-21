@@ -112,6 +112,18 @@ if (made.tag === "err") problems.append(errorView(made.error.record));
 - The page follows the theme of the document. With the option `theme`, the host gives each change to `setTheme`.
 - Start `mountPage` after the style sheets of the page load, and after the start of the telemetry.
 
+The function `startPage` of the entry `/start` takes the same options and gives a promise of the same result. It starts the first reads of the page while the runtime loads, so the page is ready sooner.
+
+```ts
+import { startPage } from "@mark1russell7/render-page/start";
+
+const made = await startPage(main, page.value, options);
+```
+
+- The entry is small, so put it in the first script of the page.
+- A bundler makes a file of the runtime. Put a `modulepreload` link of that file in the head of the page.
+- A runtime that does not load gives an error of the kind `runtime`.
+
 ## A host of single blocks
 
 A host with no page document makes one loader and one mounter. It reads the theme from its own token file, and it gives each change to the mounter.

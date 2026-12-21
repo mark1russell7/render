@@ -39,6 +39,7 @@ try {
     join(app, "smoke.mjs"),
     `import { app, lit, ref, parseExpr, formatExpr, isExpr } from "@mark1russell7/render-dsl";
 import { addNode, nodeStore, readValue, setValue } from "@mark1russell7/render-node";
+import { plainStore } from "@mark1russell7/render-node/plain";
 import { standardOps, standardClasses, splayKit, hydrate, dehydrate, defaultClassFor } from "@mark1russell7/render-splay";
 import { biblo, registerClasses, classNodeOps } from "@mark1russell7/render-biblo";
 import { some } from "@mark1russell7/render-optional";
@@ -48,6 +49,7 @@ import { closedPool, openPool, pushGroup, levelItems, parseSettings } from "@mar
 import { focusAfter } from "@mark1russell7/render-context-pool/dom";
 import { emptyValue, readPage, writeProblems } from "@mark1russell7/render-page";
 import { blockMounter, moduleLoader, preloadLinks, THEME_TOKENS } from "@mark1russell7/render-page/runtime";
+import { startPage } from "@mark1russell7/render-page/start";
 
 const store = nodeStore({ ops: standardOps });
 addNode(store, lit(2), "w");
@@ -63,6 +65,11 @@ const stored = JSON.parse(JSON.stringify(app("*", ref("w"), ref("h"))));
 addNode(store, stored, "area2");
 if (JSON.stringify(readValue(store, "area2")) !== JSON.stringify(some(12))) throw new Error("the document gave " + JSON.stringify(readValue(store, "area2")));
 if (!isExpr(stored) || formatExpr(stored) !== "w * h") throw new Error("the document round trip failed");
+
+const plain = plainStore();
+addNode(plain, lit(3), "n");
+addNode(plain, ref("n"), "copy");
+if (JSON.stringify(readValue(plain, "copy")) !== JSON.stringify(some(3))) throw new Error("the plain store gave " + JSON.stringify(readValue(plain, "copy")));
 
 const b = biblo();
 const classes = nodeStore({ nodeOps: classNodeOps(b), ops: standardOps });
@@ -95,6 +102,9 @@ if (loaded.tag !== "ok" || loaded.value.mount() !== 1) throw new Error("the load
 // The import of the platform: the address has no file, so the result is a typed problem
 const absent = await moduleLoader({ base: "file:///no-such-folder" }).load(draw);
 if (absent.tag !== "err" || absent.error.kind !== "import") throw new Error("a module that does not exist gave no problem");
+// The fast start: a runtime that does not load is a typed problem
+const startFailed = await startPage({}, page.value, { catalog: [], procedures: () => undefined, call: async () => 1, table: "t", loadRuntime: () => Promise.reject(new Error("no file")) });
+if (startFailed.tag !== "err" || startFailed.error.kind !== "runtime") throw new Error("the start of a page with no runtime gave no problem");
 console.info("package check: the tarballs install, import and run");
 `,
   );

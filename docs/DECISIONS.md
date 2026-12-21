@@ -339,7 +339,30 @@ The releases `0.5.0` to `0.6.3` of the kernel did not change render. Render has 
 - A source that can push its changes stays open (`bindLive` of splay). `pageState` keeps one read as its default, so its hosts see no change.
 - The runtime follows the theme with `followTheme`. A host that has its own theme gives the option `theme` and starts `setTheme`.
 - The load gate compares pairs of loads: a page document against a hand-written page with the same components and data. The network is slow, because the cost of a document is the code of its runtime.
-- The runtime does not pass that gate. On 2026-12-21, the 75th percentile is 214 ms for the document and 154 ms for the page of code. The ratio is 1.41, and the limit is 1.2. The document loads approximately 61 kB more of compressed code. The evaluator of coeval is approximately 30 kB of it, and `page/1` evaluates no formula. A page document must not replace a page of code until the gate passes.
+- The first version of the runtime did not pass that gate. AD-53 has the cause and the correction.
 - `mountPage` has no procedure. Its input is a DOM node and functions, and JSON holds none of them.
 
 **Why:** Each host wrote the same join of the parts by hand: the plans, the marks, the theme and the problems. A second host with a different join gives a different page for the same document.
+
+## AD-53: The fast start of a page
+
+**Question:** A page document loaded 1.43 times slower than its page of code. Where did the time go, and what makes the load fast? **Decision:** The state of a page uses a store with no evaluator, and the first reads of a page do not wait for its runtime.
+
+The document loaded approximately 61 kB more of compressed code than the page of code. That code had three costs:
+
+- **The evaluator.** The node store imported the kernel of coeval, approximately 29 kB. `page/1` evaluates no formula. The entry `/plain` of `render-node` has the same store for `lit`, `ref` and `record` documents. The engine takes its language as a parameter, so there is one engine. A property test compares the values, the reads and the epochs of the two languages. Another document throws, thus a formula cannot give a wrong value in silence.
+- **The chain of requests.** The reads of the data started only after the full runtime was there. The page is data, so its first reads are known before that. `startPage` of the entry `/start` starts them and loads the runtime at the same time.
+- **A second check.** `mountPage` checked the page, and then `pageState` checked it again. The load has one check after this change.
+
+The rules of the early reads:
+
+- An early read is a guess. The runtime makes each call as before, and it takes an answer only for the same procedure and the same input. Thus a wrong guess costs one read, and it does not give wrong data.
+- The read rule of AD-47 applies before each early read. Only a read procedure with the page flag starts.
+- The check of the page stays before the draw. A bad page still leaves the container empty, and its early reads get the abort.
+- A value of the address is input from outside. Only the runtime can check it, so a binding that reads such a value waits.
+
+Three gates hold the result. A unit test holds the size of the files before the first read, and it refuses an evaluator in the runtime. A browser test keeps the runtime back until the reads are out. The load gate of AD-52 holds the ratio, with the same limit of 1.2.
+
+Each fixture page of the load gate has a build of its own. One build of the two pages splits their shared code into more files, and that makes the page of code slower.
+
+**Why:** A smaller runtime alone was not sufficient, by an estimate from its bytes. A page of code starts its reads after 8 kB of code. A page document can do almost the same, because its reads are data.
