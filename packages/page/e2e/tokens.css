@@ -39,5 +39,8 @@
   color-scheme: dark;
 }
 
+/* The surface under each block. The axe check measures the contrast of a text against it. */
+body { color: var(--ink); background: var(--bg); }
+
 /* A rule of the page for each output. It must not reach the output of a component. */
 output { color: #ff0000; }
