@@ -354,6 +354,15 @@ The document loaded approximately 61 kB more of compressed code than the page of
 - **The chain of requests.** The reads of the data started only after the full runtime was there. The page is data, so its first reads are known before that. `startPage` of the entry `/start` starts them and loads the runtime at the same time.
 - **A second check.** `mountPage` checked the page, and then `pageState` checked it again. The load has one check after this change.
 
+The result in CI on 2026-12-21, with 40 pairs of loads in each run and the limit 1.2. Each time and each ratio is the 75th percentile:
+
+| Version | Page document | Page of code | Ratio | 95 % interval |
+| --- | --- | --- | --- | --- |
+| Before | 219.8 ms | 155.2 ms | 1.427 | 1.421 to 1.436 |
+| After | 161.9 ms | 152.3 ms | 1.069 | 1.063 to 1.076 |
+
+A host that calls `mountPage` in its first script gets only the smaller runtime. The gate measures the fast start, not that host.
+
 The rules of the early reads:
 
 - An early read is a guess. The runtime makes each call as before, and it takes an answer only for the same procedure and the same input. Thus a wrong guess costs one read, and it does not give wrong data.
@@ -365,4 +374,4 @@ Three gates hold the result. A unit test holds the size of the files before the 
 
 Each fixture page of the load gate has a build of its own. One build of the two pages splits their shared code into more files, and that makes the page of code slower.
 
-**Why:** A smaller runtime alone was not sufficient, by an estimate from its bytes. A page of code starts its reads after 8 kB of code. A page document can do almost the same, because its reads are data.
+**Why:** A smaller runtime alone is not sufficient, by an estimate from its bytes. No run measured it. A page of code starts its reads after 8 kB of code. A page document can do almost the same, because its reads are data.
