@@ -1,6 +1,6 @@
 // The load budgets of the page of ten blocks at the 75th percentile of the loads. The first budget is a time. The second
 // budget is a ratio: the page of a document against the page of code with the same blocks. The project `load` runs this
-// file after the other browser tests, so no other test shares the computer.
+// file after the other browser tests, with one worker, so no other test shares the computer.
 
 import { armOrder } from "@mark1russell7/rigor-bench";
 import { quantile } from "@mark1russell7/rigor-statistics";
@@ -33,6 +33,48 @@ const report = async (info: TestInfo, name: string, record: object): Promise<voi
   process.stdout.write(`${name} ${JSON.stringify(record)}\n`);
 };
 
+/** The count of loads that give the parts of the page of ten blocks. The gate does not use these loads. */
+const PART_LOADS = 10;
+
+/** This function gives the middle value of each part of a list of loads. */
+const middle = (list: readonly Readonly<Record<string, number>>[]): Record<string, number> =>
+  Object.fromEntries(Object.keys(list[0] ?? {}).map((part) => [part, round(quantile(list.map((l) => l[part] ?? Number.NaN), 0.5))]));
+
+/**
+ * This function gives the parts of one load of the page of ten blocks, in milliseconds. The browser counts the time of the
+ * scripts, the styles and the layout. These counts cost time, so the loads of the gate do not have them.
+ */
+const partsOfTen = async (browser: Browser): Promise<Record<string, number>> => {
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  const session = await context.newCDPSession(page);
+  await session.send("Performance.enable");
+  await page.goto("/layout.html");
+  await page.waitForFunction(() => window.layoutFixture?.readyMs !== undefined);
+  const { metrics } = await session.send("Performance.getMetrics");
+  const count = (name: string): number => metrics.find((metric) => metric.name === name)?.value ?? Number.NaN;
+  const marks = await page.evaluate(() => {
+    const at = Object.fromEntries(performance.getEntriesByType("mark").map((mark) => [mark.name, mark.startTime]));
+    const modules = (performance.getEntriesByType("resource") as PerformanceResourceTiming[]).filter((e) => new URL(e.name).pathname.startsWith("/shared/"));
+    return {
+      htmlMs: (performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming).responseEnd,
+      hostStartMs: at["host-start"] ?? Number.NaN,
+      mountsStartedMs: at["mounts-started"] ?? Number.NaN,
+      modulesMs: Math.max(...modules.map((e) => e.responseEnd)),
+      readyMs: window.layoutFixture.readyMs ?? Number.NaN,
+    };
+  });
+  await context.close();
+  return {
+    ...marks,
+    scriptMs: count("ScriptDuration") * 1000,
+    styleMs: count("RecalcStyleDuration") * 1000,
+    styles: count("RecalcStyleCount"),
+    layoutMs: count("LayoutDuration") * 1000,
+    layouts: count("LayoutCount"),
+  };
+};
+
 test("the page of ten blocks loads within its budget at the 75th percentile", async ({ browser }, info) => {
   const times: number[] = [];
   for (let i = 0; i < LOADS; i += 1) {
@@ -46,11 +88,14 @@ test("the page of ten blocks loads within its budget at the 75th percentile", as
   }
   const verdict = loadVerdict(times, BUDGET_MS);
   await report(info, "page-load", { loads: LOADS, p75Ms: p75(times), budgetMs: BUDGET_MS, outcome: verdict.outcome, timesMs: times.map((t) => round(t)) });
+  const parts: Record<string, number>[] = [];
+  for (let i = 0; i < PART_LOADS; i += 1) parts.push(await partsOfTen(browser));
+  await report(info, "page-load-work", middle(parts));
   expect(verdict.outcome, verdict.reason).toBe("within");
 });
 
 /** The parts of one load: where its time goes. The times are in milliseconds from the start of the navigation. */
-interface LoadParts {
+type LoadParts = {
   readonly readyMs: number;
   /** The end of the last script. */
   readonly scriptsMs: number;
@@ -59,7 +104,7 @@ interface LoadParts {
   readonly readEndMs: number;
   readonly scriptKb: number;
   readonly requests: number;
-}
+};
 
 /** This function gives the parts of one load on the slow network, in a new browser context with an empty cache. */
 const loadOf = async (browser: Browser, name: "document" | "code"): Promise<LoadParts> => {
@@ -118,8 +163,6 @@ test("the page of a document loads at most 20 % slower than its page of code at 
     timesMs: rounds.map((r) => [round(r.document), round(r.code), round(r.codeAgain)]),
   });
   // The middle load of each page, part by part: it shows where the time of a slow page goes.
-  const middle = (list: readonly LoadParts[]): Record<string, number> =>
-    Object.fromEntries((Object.keys(list[0] ?? {}) as (keyof LoadParts)[]).map((part) => [part, round(quantile(list.map((l) => l[part]), 0.5))]));
   await report(info, "page-load-parts", { document: middle(loads.document), code: middle(loads.code) });
   expect(verdict.outcome, verdict.reason).toBe("within");
 });
