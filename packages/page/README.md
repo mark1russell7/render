@@ -196,7 +196,7 @@ live.announce("The read failed.", "error"); // a routine word does not replace i
 - **Errors.** `announce(words, "error")` gives the words of an error. They go first, and a routine word does not replace them.
 - **Telemetry of the live region.** The metric `page.live.words` counts the announcements by their end.
 - **Motion.** `readTheme` reads the reduced motion setting into the field `motion` of the theme. Under that setting, the runtime stops each CSS animation and transition of a block. A component then shows each end value at once.
-- **Tests.** The browser tests do an axe check of three fixture pages, and they start each event with the keyboard only. A budget holds the load time of a page of ten blocks at the 75th percentile.
+- **Tests.** The browser tests do an axe check of three fixture pages, and they start each event with the keyboard only. A budget holds the load time of a page of ten blocks at the 75th percentile. The verdict comes from [`@mark1russell7/rigor-bench`](https://www.npmjs.com/package/@mark1russell7/rigor-bench). It passes only when the high end of the 95 % interval is within the budget.
 
 ## The page state
 
