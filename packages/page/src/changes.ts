@@ -9,7 +9,7 @@ import type { ChangeAlgebra } from "@mark1russell7/coeval/versions";
 import { err, ok, type Result } from "@mark1russell7/optional";
 import { readTime } from "@mark1russell7/optional/read";
 import type { Binding } from "@mark1russell7/splay/bind";
-import { readValue } from "./check.ts";
+import { layoutShapeProblems, readValue } from "./check.ts";
 import { emptyValue, type Block, type LayoutNode, type LayoutPath, type PageAction, type PageProblem, type PageValue, type StateField, type StoredPage } from "./format.ts";
 import { problem, problemText } from "./problem.ts";
 
@@ -102,6 +102,7 @@ export function changeProblems(change: unknown, at: number): PageProblem[] {
   if (op === "title.set" && typeof change["title"] !== "string") out.push(problem([at, "title"], "expected a text"));
   if (op === "block.set" && !(BLOCK_FIELDS as readonly unknown[]).includes(change["field"])) out.push(problem([at, "field"], `expected one of ${BLOCK_FIELDS.join(", ")}`));
   if (op === "action.order" && !(Array.isArray(change["ids"]) && change["ids"].every((id) => typeof id === "string"))) out.push(problem([at, "ids"], "expected a list of action ids"));
+  if (op === "layout.set" && Object.hasOwn(change, "layout")) out.push(...layoutShapeProblems(change["layout"], [at, "layout"]));
   if (change["place"] !== undefined && !isPlace(change["place"])) out.push(problem([at, "place"], "expected { parent: a list of indexes, index: a whole number }"));
   for (const key of ["block", "binding", "action", "field"]) {
     if (key === "field" && op === "block.set") continue;
@@ -188,7 +189,8 @@ function unplace(layout: LayoutNode, key: string): LayoutNode {
 /** This function puts a node at a place, or gives the words of the problem. */
 function insert(layout: LayoutNode, place: Place, node: LayoutNode): Result<LayoutNode, string> {
   const parent = nodeAt(layout, place.parent);
-  if (parent === undefined) return err(`the layout has no node at [${place.parent.join(", ")}]`);
+  // A stored page can hold a layout that is not a node. The `in` operator throws for null and for a value that is not an object.
+  if (parent === undefined || typeof parent !== "object" || (parent as unknown) === null) return err(`the layout has no node at [${place.parent.join(", ")}]`);
   const items = "row" in parent ? parent.row : "column" in parent ? parent.column : undefined;
   if (items === undefined) return err(`the node at [${place.parent.join(", ")}] is not a row or a column`);
   if (place.index > items.length) return err(`the index ${place.index} is after the end (${items.length})`);
