@@ -184,7 +184,9 @@ function blockProblems(blocks: unknown, state: ReadonlySet<string>, bindings: Re
   return names;
 }
 
-function layoutProblems(layout: unknown, blocks: ReadonlySet<string>, out: PageProblem[]): void {
+// With `blocks`, the walk also checks that each placed key names a block of the page. With no `blocks`, it checks only
+// the form of the layout: the kinds, the depth and the text of each key.
+function layoutProblems(layout: unknown, blocks: ReadonlySet<string> | undefined, out: PageProblem[], root: Path = ["layout"]): void {
   const placed = new Map<string, Path>();
   const walk = (node: unknown, path: Path, depth: number): void => {
     if (depth > PAGE_LIMITS.layoutDepth) {
@@ -200,13 +202,14 @@ function layoutProblems(layout: unknown, blocks: ReadonlySet<string>, out: PageP
     const inner = node[kind];
     if (kind === "row" || kind === "column") {
       if (!Array.isArray(inner)) out.push(problem([...path, kind], "expected a list of layout nodes"));
-      else inner.forEach((child, i) => walk(child, [...path, kind, i], depth + 1));
+      // `Array.from` gives `undefined` for a hole. `forEach` skips a hole, and the JSON copy of a change makes it `null`.
+      else Array.from(inner).forEach((child, i) => walk(child, [...path, kind, i], depth + 1));
     } else if (kind === "tabs") {
       if (!Array.isArray(inner) || inner.length === 0) {
         out.push(problem([...path, kind], "expected a list of one tab or more"));
         return;
       }
-      inner.forEach((tab: unknown, i) => {
+      Array.from(inner).forEach((tab: unknown, i) => {
         const at = [...path, kind, i];
         if (!isRecord(tab)) {
           out.push(problem(at, "expected a tab: { label, node }"));
@@ -217,7 +220,7 @@ function layoutProblems(layout: unknown, blocks: ReadonlySet<string>, out: PageP
         walk(tab["node"], [...at, "node"], depth + 1);
       });
     } else if (kind === "block") {
-      if (typeof inner !== "string" || !blocks.has(inner)) {
+      if (typeof inner !== "string" || (blocks !== undefined && !blocks.has(inner))) {
         out.push(problem([...path, kind], `expected the key of a block of the page, found ${foundText(inner)}`));
         return;
       }
@@ -227,7 +230,8 @@ function layoutProblems(layout: unknown, blocks: ReadonlySet<string>, out: PageP
       out.push(problem([...path, kind], "expected one of { row }, { column }, { tabs } or { block }"));
     }
   };
-  walk(layout, ["layout"], 1);
+  walk(layout, root, 1);
+  if (blocks === undefined) return;
   for (const key of blocks) if (!placed.has(key)) out.push(problem(["blocks", key], `expected a place in the layout for the block ${key}`));
 }
 
@@ -295,6 +299,16 @@ function actionProblems(actions: unknown, blocks: ReadonlySet<string>, state: Re
     }
     commandProblems(action["command"], [...at, "command"], state, out);
   });
+}
+
+/**
+ * This function gives the problems of the form of a layout: the kinds of its nodes, its depth and the text of each
+ * block key. It does not check that a key names a block of a page. The pointers start at `root`.
+ */
+export function layoutShapeProblems(layout: unknown, root: Path = []): PageProblem[] {
+  const out: PageProblem[] = [];
+  layoutProblems(layout, undefined, out, root);
+  return out;
 }
 
 /**
