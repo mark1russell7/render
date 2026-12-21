@@ -20,7 +20,7 @@ import { moduleLoader, type LoaderOptions } from "./loader.ts";
 import { blockMounter, type BlockProblem } from "./mount.ts";
 import { ATTR_PAGE_BLOCKS, ATTR_PAGE_CANCELLED, PAGE_SPAN, pageInstruments, reportPageProblem } from "./page-telemetry.ts";
 import { addPreloadLinks, preloadLinks } from "./preload.ts";
-import { pageState, type PageState, type PageStateOptions, type StateChange, type StateProblem } from "./state.ts";
+import { checkedState, type PageState, type PageStateOptions, type StateChange, type StateProblem } from "./state.ts";
 import { followTheme, type ReadThemeOptions } from "./theme.ts";
 
 /**
@@ -29,9 +29,10 @@ import { followTheme, type ReadThemeOptions } from "./theme.ts";
  * - `page`: the page fails the form check. The page does not mount.
  * - `theme`: the page of the host has no value for a token of the theme. The page does not mount.
  * - `table`: the catalog has no component with the id of the option `table`. The page does not mount.
+ * - `runtime`: the code of the runtime did not load. Only `startPage` gives it. The page does not mount.
  * - `view`: the catalog does not have the view of one block. The block shows the reason and the table view of its data.
  */
-export type PageMountProblemKind = "page" | "theme" | "table" | "view";
+export type PageMountProblemKind = "page" | "theme" | "table" | "runtime" | "view";
 
 /** A problem of the page itself, as data. */
 export interface PageMountProblem {
@@ -204,12 +205,7 @@ export function mountPage(container: Element, page: unknown, options: MountPageO
     if (options.onLink !== undefined && change.state.some((field) => value.state[field]?.keep === "link")) options.onLink(linkState(value, state.values()));
   };
 
-  const made = context.with(within, () => pageState(value, { ...options, follow: true, onChange, onProblem: onStateProblem }));
-  if (made.tag === "err") {
-    stopTheme?.();
-    return refuse("page", refusedWords(made.error), made.error);
-  }
-  const state = made.value;
+  const state = context.with(within, () => checkedState(value, { ...options, follow: true, onChange, onProblem: onStateProblem }));
 
   const plans = planPage(value, { catalog, ...state.facts() });
   const modules = options.modules ?? {};
