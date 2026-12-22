@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.4
+
+### Patch Changes
+
+- Updated dependencies [bb96021]
+  - @mark1russell7/render-node@0.7.4
+
 ## 0.7.3
 
 ### Patch Changes

@@ -1,5 +1,11 @@
 # @mark1russell7/render-context-pool
 
+## 0.2.4
+
+### Patch Changes
+
+- bb96021: The package comes from a build with newer versions of the build tools. Its API does not change.
+
 ## 0.2.3
 
 ### Patch Changes
