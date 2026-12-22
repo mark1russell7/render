@@ -22,6 +22,8 @@
     "src/**/*.tsx",
     "e2e/**/*.ts",
     "playwright.config.ts",
+    "astro.config.ts",
+    "scripts/**/*.ts",
     ".astro/types.d.ts"
   ],
   "exclude": [

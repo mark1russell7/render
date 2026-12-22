@@ -215,6 +215,9 @@ importers:
       '@stryker-mutator/vitest-runner':
         specifier: ^10.2.0
         version: 10.2.0(@stryker-mutator/core@10.2.0(@types/node@26.6.12))(vitest@5.1.2)
+      '@types/node':
+        specifier: ^26.6.4
+        version: 26.6.12
       '@vitest/coverage-v8':
         specifier: ^5.0.3
         version: 5.1.2(vitest@5.1.2)
