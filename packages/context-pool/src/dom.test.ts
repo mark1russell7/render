@@ -343,6 +343,30 @@ describe("the shell of the DOM", () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
+  it("draws the chain circle and the back circle with the icons and the names of the host", () => {
+    const chain = { ancestors: [act("root", { label: "Root" })], target: act("node", { label: "Node" }) };
+    const circle = (options: Partial<MountOptions>, kind: "chain" | "back") => {
+      const { buttons } = setup({ chain, ...options });
+      if (kind === "back") buttons()[1]?.click();
+      const drawn = buttons().find((b) => b.className.includes(`is-${kind}`));
+      return [drawn?.textContent, drawn?.getAttribute("aria-label")];
+    };
+    expect(circle({}, "chain")).toEqual(["⑂", "Hierarchy"]);
+    expect(circle({ chainIcon: "↥" }, "chain")).toEqual(["↥", "Hierarchy"]);
+    expect(circle({ chainLabel: "Parents" }, "chain")).toEqual(["⑂", "Parents"]);
+    expect(circle({}, "back")).toEqual(["←", "Back"]);
+    expect(circle({ backIcon: "↩" }, "back")).toEqual(["↩", "Back"]);
+    expect(circle({ backLabel: "Up" }, "back")).toEqual(["←", "Up"]);
+  });
+
+  it("names the circles of a pill face with the names of the host", () => {
+    const chain = { ancestors: [], target: act("node", { label: "Node" }) };
+    const { buttons, labels } = setup({ chain, chainLabel: "Parents", backLabel: "Up", settings: { style: "pill", hierarchy: "spiral" } });
+    expect(labels().at(-1)).toBe("Parents");
+    buttons()[1]?.click();
+    expect(buttons()[0]?.textContent).toBe("Up");
+  });
+
   it("selects the target in the chain with the index -1", () => {
     const onChain = vi.fn<NonNullable<MountOptions["onChain"]>>();
     const chain = { ancestors: [], target: act("node", { label: "Node" }) };

@@ -2,7 +2,7 @@
 // keyboard, the focus, the hover and a click outside. It uses only the DOM of the container's document.
 import type { ActionPath, ContextAction } from "./actions.ts";
 import { type Point, type Size, clampCentre } from "./geometry.ts";
-import { type ChainEntry, isLongPress, tubeText } from "./items.ts";
+import { type ChainEntry, type PoolCircleNames, circleNames, isLongPress, tubeText } from "./items.ts";
 import type { PoolSettings } from "./settings.ts";
 import {
   type PoolState,
@@ -17,7 +17,7 @@ import {
 import { type FaceCircle, type PoolChain, faceView } from "./view.ts";
 
 /** The options of `mountContextPool`. */
-export interface MountOptions {
+export interface MountOptions extends PoolCircleNames {
   /** The action tree of the target. */
   readonly actions: readonly ContextAction[];
   /** The target: the node that the pool acts on. */
@@ -242,6 +242,7 @@ export function mountContextPool(container: HTMLElement, options: MountOptions):
     const view = faceView(actions, state, {
       ...(options.settings === undefined ? {} : { settings: options.settings }),
       ...(options.chain === undefined ? {} : { chain: options.chain }),
+      ...circleNames(options),
       page,
     });
     page = view.page;
