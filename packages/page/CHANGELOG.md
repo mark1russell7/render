@@ -1,5 +1,12 @@
 # @mark1russell7/render-page
 
+## 0.4.6
+
+### Patch Changes
+
+- Updated dependencies [680f135]
+  - @mark1russell7/render-context-pool@0.2.3
+
 ## 0.4.5
 
 ### Patch Changes
