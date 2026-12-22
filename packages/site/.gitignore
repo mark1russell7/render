@@ -1,4 +1,4 @@
-# Made by scripts/gen-docs.mjs and scripts/test-report.mjs before each build
+# Made by scripts/gen-docs.ts and scripts/test-report.ts before each build
 src/content/docs/design/review.mdx
 src/content/docs/design/decisions.mdx
 src/data/test-report.json

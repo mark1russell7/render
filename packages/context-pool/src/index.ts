@@ -29,6 +29,7 @@ export {
   type ItemKind,
   type PoolItem,
   type LevelItemsOptions,
+  type PoolCircleNames,
   type ChainEntry,
   type ChainItem,
   BACK_KEY,

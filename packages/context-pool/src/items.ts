@@ -24,10 +24,8 @@ export interface PoolItem {
   readonly action?: ContextAction;
 }
 
-/** The options of `levelItems`. */
-export interface LevelItemsOptions {
-  /** True to show the chain circle at the top level. The default is false. */
-  readonly chain?: boolean;
+/** The names and the icons of the chain circle and the back circle. `levelItems`, `faceView` and `mountContextPool` take them. */
+export interface PoolCircleNames {
   /** The name of the chain circle. The default is `Hierarchy`. */
   readonly chainLabel?: string;
   /** The icon of the chain circle. The default is `⑂`, a text glyph that needs no icon font. */
@@ -36,6 +34,23 @@ export interface LevelItemsOptions {
   readonly backLabel?: string;
   /** The icon of the back circle. The default is `←`, a text glyph that needs no icon font. */
   readonly backIcon?: string;
+}
+
+/** The options of `levelItems`. */
+export interface LevelItemsOptions extends PoolCircleNames {
+  /** True to show the chain circle at the top level. The default is false. */
+  readonly chain?: boolean;
+}
+
+/** This function gives only the names and the icons of the options, so a caller passes them on with no other option. */
+export function circleNames(options: PoolCircleNames): PoolCircleNames {
+  const { chainLabel, chainIcon, backLabel, backIcon } = options;
+  return {
+    ...(chainLabel === undefined ? {} : { chainLabel }),
+    ...(chainIcon === undefined ? {} : { chainIcon }),
+    ...(backLabel === undefined ? {} : { backLabel }),
+    ...(backIcon === undefined ? {} : { backIcon }),
+  };
 }
 
 /**

@@ -4,6 +4,8 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   test: {
     projects: [
+      // The tests of the scripts of the repository
+      { test: { name: "scripts", include: ["scripts/**/*.test.ts"] } },
       "packages/optional",
       "packages/dsl",
       "packages/node",

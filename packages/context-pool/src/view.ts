@@ -10,7 +10,7 @@ import {
   ringSlots,
   spiralLayout,
 } from "./geometry.ts";
-import { type ChainEntry, type ItemKind, type PoolItem, chainItems, levelItems } from "./items.ts";
+import { type ChainEntry, type ItemKind, type PoolCircleNames, type PoolItem, chainItems, circleNames, levelItems } from "./items.ts";
 import { type PoolSettings, DEFAULT_SETTINGS } from "./settings.ts";
 import { type PoolState, isChainPath } from "./state.ts";
 
@@ -60,7 +60,7 @@ export interface FaceView {
 }
 
 /** The options of `faceView`. */
-export interface FaceViewOptions {
+export interface FaceViewOptions extends PoolCircleNames {
   readonly settings?: PoolSettings;
   /** The parent chain. With a chain, the top level shows the chain circle. */
   readonly chain?: PoolChain;
@@ -100,7 +100,7 @@ export function faceView(
   const settings = options.settings ?? DEFAULT_SETTINGS;
   const circle = options.circle ?? (settings.style === "standard" ? 64 : 40);
   const gap = options.gap ?? 8;
-  const items = levelItems(tree, state, { chain: options.chain !== undefined });
+  const items = levelItems(tree, state, { ...circleNames(options), chain: options.chain !== undefined });
   const backItem = items.find((i) => i.kind === "back");
   const ringItems = items.filter((i) => i.kind !== "back");
 

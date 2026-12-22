@@ -73,6 +73,8 @@ bindTrigger(nodeElement, (at) => {
 
 The shell draws each circle as a button with an accessible name. The arrows move the focus, `Enter` starts the action of the focused circle, `Backspace` goes back one level and `Escape` closes the pool. A click outside also closes it. On close, the focus goes back to the element that had it before.
 
+The options `chainIcon` and `chainLabel` set the icon and the name of the chain circle. The options `backIcon` and `backLabel` do this for the back circle. The defaults are the glyphs `⑂` and `←` with the names `Hierarchy` and `Back`. `faceView` takes the same four options.
+
 With the style `pill`, the pool goes inside the container, in the flow of the page, under the content of the container. Thus the container is the clicked box. It grows to hold the pills, and the browser moves the boxes after it. Until the close, the container has the attribute `data-context-pool="pill"` (`SWELL_ATTRIBUTE`), so the host can style the swelled box.
 
 ```ts

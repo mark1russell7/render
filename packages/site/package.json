@@ -6,14 +6,14 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "gen": "node scripts/gen-docs.mjs",
-    "report": "node scripts/test-report.mjs",
-    "dev": "node scripts/gen-docs.mjs && astro dev",
-    "build": "node scripts/gen-docs.mjs && astro build",
+    "gen": "tsx scripts/gen-docs.ts",
+    "report": "tsx scripts/test-report.ts",
+    "dev": "tsx scripts/gen-docs.ts && astro dev",
+    "build": "tsx scripts/gen-docs.ts && astro build",
     "preview": "astro preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json",
+    "typecheck": "astro sync && tsc -p tsconfig.json && tsc -p tsconfig.test.json",
     "test:e2e": "playwright test"
   },
   "dependencies": {
