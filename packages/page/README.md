@@ -235,6 +235,37 @@ The catalog of `@mark1russell7/splay` has one contract for each component: `(ele
 - **Scheme.** The contract gives the scheme only at the mount. Thus a new scheme destroys the component and mounts it again. The component then loses its own state.
 - **Telemetry.** By default, the warnings, the spans and the metrics of the component go to the OpenTelemetry providers of the page.
 
+## The telemetry of a block
+
+```ts
+import { mountPage } from "@mark1russell7/render-page/runtime";
+import { nodeRing, nodeSignals } from "@mark1russell7/render-page/inspect";
+
+const signals = nodeSignals(); // the last records of each block
+trace.setGlobalTracerProvider(new TracerProvider({ spanProcessors: [exportSpans, signals.spanProcessor] }));
+logs.setGlobalLoggerProvider(new LoggerProvider({ processors: [exportLogs, signals.logProcessor] }));
+metrics.setGlobalMeterProvider(signals.meterProvider(new MeterProvider({ readers: [exportMetrics] })));
+
+const mounted = mountPage(container, page, options); // after the providers
+if (mounted.tag === "ok") {
+  const ring = nodeRing({ page: mounted.value, signals }); // a right-click on a block opens the ring
+  button.addEventListener("click", () => ring.inspect("latency")); // the same panel with no ring
+}
+```
+
+Each block has an id: the page and the key of the block, for example `page/latency`. Each span and each log record of the block has this id in the attribute `page.node.id`. The action Telemetry of the ring opens a panel with the context of one block and its last spans, log records and metrics. A record of another block is not there.
+
+- **Context.** The panel shows the view, the module, the binding, the source and the actions of the block. It shows the names of the state fields that the block reads, and not their values.
+- **Metrics.** The id is not an attribute of a metric, because each new value of an attribute makes a new series. The store counts the measurements of each block in the page.
+- **Providers.** Set the providers before the mount of the page. The API of OpenTelemetry keeps the first provider, so give it the result of `meterProvider`.
+- **Limits.** The store keeps 20 spans, 20 log records and 50 metric rows of each block, for 200 blocks. The options `limit`, `metrics` and `nodes` change these counts.
+- **Your actions.** The option `actions` gives the other actions of a block. The ring shows them before Telemetry, and `onRun` gets the action of the person. A host with a ring of its own uses `TELEMETRY_ACTION` and `inspect`.
+- **Keyboard.** The menu key and Shift+F10 open the ring from an element with the focus in the block. For a block with no such element, use `inspect` from a button. The key Escape closes the panel, and the focus goes back.
+- **Data.** `inspectNode(page, block, signals)` gives the same facts as data, with no panel.
+- **End.** Use `ring.stop()` before the unmount of the page.
+
+Some records have no block. The first reads of `startPage` go out before the blocks are there. An instrument with a callback has no context. Two blocks with one module share its import, and its span goes to the first of them. That span needs a context manager on the page.
+
 ## Accessibility
 
 ```ts

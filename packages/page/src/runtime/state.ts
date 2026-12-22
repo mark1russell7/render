@@ -143,8 +143,11 @@ export interface PageState {
    * state changed. A write inside an outer batch of the store throws, because the bindings do not read the change.
    */
   batch(fn: () => void): void;
-  /** This function runs the actions that an event of a block starts, in the order of the page, one after the other. */
-  dispatch(block: string, event: string, payload?: unknown): Promise<ActionOutcome[]>;
+  /**
+   * This function runs the actions that an event of a block starts, in the order of the page, one after the other. Each
+   * run is in the context `from`. The default is the active context.
+   */
+  dispatch(block: string, event: string, payload?: unknown, from?: Context): Promise<ActionOutcome[]>;
   /** This function gives a promise that ends when no read of a binding runs. */
   settled(): Promise<void>;
   /** This function stops each call and each read. A result that comes later changes nothing. */
@@ -406,9 +409,9 @@ export function checkedState(value: PageValue, options: PageStateOptions): PageS
     write(() => put(callNode(block), data));
   };
 
-  const runOne = async (id: string, payload: unknown): Promise<ActionOutcome> => {
-    const span = instruments.tracer.startSpan(ACTION_SPAN, { attributes: { [ATTR_ACTION_ID]: id } }, context.active());
-    const ctx = trace.setSpan(context.active(), span);
+  const runOne = async (id: string, payload: unknown, from: Context): Promise<ActionOutcome> => {
+    const span = instruments.tracer.startSpan(ACTION_SPAN, { attributes: { [ATTR_ACTION_ID]: id } }, from);
+    const ctx = trace.setSpan(from, span);
     const start = performance.now();
     const action = value.actions.find((a) => a.id === id);
     let command = action !== undefined && "call" in action.command ? "call" : "set";
@@ -520,11 +523,11 @@ export function checkedState(value: PageValue, options: PageStateOptions): PageS
       return ok(undefined);
     },
     batch: (fn) => write(fn),
-    dispatch: async (block, event, payload) => {
+    dispatch: async (block, event, payload, from = context.active()) => {
       const out: ActionOutcome[] = [];
       for (const id of actionsOn(value, block, event)) {
         if (stopped) break;
-        out.push(await runOne(id, payload));
+        out.push(await runOne(id, payload, from));
       }
       return out;
     },

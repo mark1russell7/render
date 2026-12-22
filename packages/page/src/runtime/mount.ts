@@ -14,6 +14,7 @@ import type { LoadProblem, LoadProblemKind, ModuleLoader } from "./loader.ts";
 import { ATTR_BLOCK_FALLBACK, ATTR_BLOCK_VIEW, ATTR_MOUNT_CANCELLED, ATTR_UPDATE_REASON, blockAttributes, blockInstruments, MOUNT_SPAN, reportBlockProblem, UPDATE_SPAN, type BlockPart, type UpdateReason } from "./block-telemetry.ts";
 import { blockFallback, FALLBACK_ATTRIBUTE, missingWords, type Fallback, type TableHandle, type TableView } from "./fallback.ts";
 import type { LivePriority, LiveRegion } from "./live.ts";
+import { nodeContext, nodeId } from "./node-context.ts";
 import { paintTheme, sameTheme } from "./theme.ts";
 
 /** The attribute of the host element of a block. Its value is the key of the block. */
@@ -71,6 +72,11 @@ export interface MounterOptions {
   readonly document?: Document;
   /** The polite live region of the page (`liveRegion`). The `announce` function of each block gives words to it. */
   readonly live?: Pick<LiveRegion, "announce">;
+  /**
+   * The id of the page, the first part of the id of each node (`page.node.id`). Give two pages of one document two ids.
+   * The default is `page`.
+   */
+  readonly id?: string;
 }
 
 /** The handle of one block. */
@@ -159,6 +165,10 @@ export function blockMounter(options: MounterOptions): BlockMounter {
 
   const mountPart = (container: Element | ShadowRoot, first: BlockPart, place: PartPlace): PartHandle => {
     const { block } = first;
+    // The table view of a block that failed is in the same node as the block.
+    const node = nodeId(options.id ?? "page", block);
+    /** This function runs a part of the block in the context of its node, also when another block started that part. */
+    const inNode = <T>(run: () => T): T => context.with(nodeContext(node), run);
     const element = document.createElement("div");
     element.setAttribute(place.attribute, block);
     const root = element.attachShadow({ mode: "open" });
@@ -168,7 +178,7 @@ export function blockMounter(options: MounterOptions): BlockMounter {
     const isTable = place.attribute === FALLBACK_ATTRIBUTE;
     const name = isTable ? `the table view of the block ${block}` : `the block ${block}`;
     const inFallback: Attributes = isTable ? { [ATTR_BLOCK_FALLBACK]: true } : {};
-    const spanAttributes = { ...blockAttributes(first), ...inFallback };
+    const spanAttributes = { ...blockAttributes(node, first), ...inFallback };
     const metricAttributes = { [ATTR_BLOCK_VIEW]: first.view, ...inFallback };
 
     let plan = first;
@@ -187,7 +197,7 @@ export function blockMounter(options: MounterOptions): BlockMounter {
 
     const problem = (kind: BlockProblemKind, words: string, record: ErrorRecord): void => onProblem({ kind, block, module: first.module, version: first.version, words, record });
     const reportFailure = (kind: Exclude<BlockProblemKind, LoadProblemKind>, words: string, within: Context, cause?: unknown): ErrorRecord =>
-      reportBlockProblem(instruments, kind, new Error(words, cause === undefined ? {} : { cause }), first, within);
+      reportBlockProblem(instruments, kind, new Error(words, cause === undefined ? {} : { cause }), node, first, within);
 
     const facts = (): ViewInput => {
       drawn = { plan, theme };
@@ -211,10 +221,10 @@ export function blockMounter(options: MounterOptions): BlockMounter {
 
     const stop = (made: Mounted): void => {
       try {
-        made.unmount();
+        inNode(() => made.unmount());
       } catch (error) {
         const words = `the unmount of ${name} failed`;
-        problem("unmount", words, reportFailure("unmount", words, context.active(), error));
+        problem("unmount", words, reportFailure("unmount", words, nodeContext(node), error));
       }
     };
 
@@ -247,9 +257,10 @@ export function blockMounter(options: MounterOptions): BlockMounter {
       if (closed || mounted === undefined || (drawn?.plan === plan && drawn.theme === theme)) return;
       const made = mounted;
       const why = { [ATTR_UPDATE_REASON]: reason };
-      const span = instruments.tracer.startSpan(UPDATE_SPAN, { attributes: { ...spanAttributes, ...why } });
       // The context is a value here, because a page can have no context manager.
-      const within = trace.setSpan(context.active(), span);
+      const from = nodeContext(node);
+      const span = instruments.tracer.startSpan(UPDATE_SPAN, { attributes: { ...spanAttributes, ...why } }, from);
+      const within = trace.setSpan(from, span);
       const start = performance.now();
       let failed: Attributes = {};
       try {
@@ -270,7 +281,8 @@ export function blockMounter(options: MounterOptions): BlockMounter {
     const redrawTheme = (): void => redraw("theme");
 
     /** This function starts the span of one mount. */
-    const beginMount = (from: Context): MountTry => {
+    const beginMount = (caller: Context): MountTry => {
+      const from = nodeContext(node, caller);
       const span = instruments.tracer.startSpan(MOUNT_SPAN, { attributes: spanAttributes }, from);
       const within = trace.setSpan(from, span);
       const began = performance.now();
@@ -298,14 +310,15 @@ export function blockMounter(options: MounterOptions): BlockMounter {
       const now = { live: true };
       turn = now;
       const input = {
+        node,
         emit: (event: string, payload?: unknown): void => {
-          if (!closed && now.live) onEvent(block, event, payload);
+          if (!closed && now.live) inNode(() => onEvent(block, event, payload));
         },
         addStyle: (css: string): void => {
           if (now.live) addStyle(css);
         },
         announce: (words: string, priority?: LivePriority): void => {
-          if (!closed && now.live) options.live?.announce(words, priority);
+          if (!closed && now.live) inNode(() => options.live?.announce(words, priority));
         },
       };
       const failMount = (words: string, cause?: unknown): void => {
@@ -371,7 +384,7 @@ export function blockMounter(options: MounterOptions): BlockMounter {
         if (closed) return;
         if (!sameModule(first, next)) {
           const words = `the new plan of the block ${block} has another module: unmount the block and mount the plan`;
-          problem("module", words, reportFailure("module", words, context.active()));
+          problem("module", words, reportFailure("module", words, nodeContext(node)));
           return;
         }
         plan = next;

@@ -147,7 +147,7 @@ describe("the layout of a page", () => {
       expect(bar?.dispatch("keydown", { key: k, target: tabs[0] as FakeNode, [modifier]: true }).prevented ?? false).toBe(false);
     }
     expect(state().selected).toEqual(["true", "false", "false"]);
-    expect(document.activeElement).toBeUndefined();
+    expect(document.activeElement).toBeNull();
     expect(changes).toEqual([]);
   });
 

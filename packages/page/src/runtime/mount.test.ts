@@ -13,6 +13,7 @@ import { ATTR_BLOCK_ID, ATTR_BLOCK_VIEW, ATTR_MOUNT_CANCELLED, ATTR_UPDATE_REASO
 import type { Mount, MountInput, Theme, ViewInput } from "./contract.ts";
 import { moduleLoader } from "./loader.ts";
 import { BLOCK_ATTRIBUTE, blockMounter, type BlockProblem, type MounterOptions } from "./mount.ts";
+import { ATTR_NODE_ID, nodeContext, nodeIdOf } from "./node-context.ts";
 import { ATTR_MODULE_EXPORT, ATTR_MODULE_VERSION, LOAD_SPAN } from "./telemetry.ts";
 
 const plan = (block: string, props: unknown = {}, rest: Partial<DrawPlan> = {}): DrawPlan => ({ kind: "draw", block, slot: [0], view: "gauge.level", major: 1, props, ...moduleRef("gauge", "1.0.0", "mount"), ...rest });
@@ -459,7 +460,7 @@ describe("the telemetry of the mounter", () => {
     await capture.shutdown();
   });
 
-  const BLOCK = { [ATTR_BLOCK_ID]: "b", [ATTR_BLOCK_VIEW]: "gauge.level", "url.path": "/shared/gauge.js", [ATTR_MODULE_VERSION]: "1.0.0" };
+  const BLOCK = { [ATTR_NODE_ID]: "page/b", [ATTR_BLOCK_ID]: "b", [ATTR_BLOCK_VIEW]: "gauge.level", "url.path": "/shared/gauge.js", [ATTR_MODULE_VERSION]: "1.0.0" };
 
   it("gives one span and one duration for a mount and for each update, in the trace of the page", async () => {
     const { mounter, mount } = page();
@@ -521,6 +522,34 @@ describe("the telemetry of the mounter", () => {
     });
     const counts = (await capture.metricPoints()).filter((p) => p.name === BLOCK_METRICS.problems);
     expect(counts.map((p) => p.attributes["error.type"])).toEqual(["mount", "update"]);
+  });
+
+  it("runs each part of a block in the context of its node, also when another block starts it", async () => {
+    const seen: [string, string | undefined][] = [];
+    const see = (part: string): void => void seen.push([part, nodeIdOf()]);
+    const { mounter, mount } = page({
+      component: (_root, input) => {
+        see("mount");
+        return {
+          update: () => {
+            see("update");
+            input.emit("e");
+            input.announce("words");
+          },
+          unmount: () => see("unmount"),
+        };
+      },
+      onEvent: () => see("event"),
+      live: { announce: () => see("announce") },
+    });
+    const block = mount(plan("b"));
+    await block.ready;
+    context.with(nodeContext("page/other"), () => {
+      mounter.setTheme(DARK);
+      block.unmount();
+      see("caller");
+    });
+    expect(seen).toEqual([["mount", "page/b"], ["update", "page/b"], ["event", "page/b"], ["announce", "page/b"], ["unmount", "page/b"], ["caller", "page/other"]]);
   });
 
   it("gives one error record for a module that does not load: the record of the loader", async () => {

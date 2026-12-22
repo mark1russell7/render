@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { context } from "@opentelemetry/api";
+import { context, INVALID_SPAN_CONTEXT, trace, type Tracer } from "@opentelemetry/api";
 import { AsyncLocalStorageContextManager } from "@opentelemetry/context-async-hooks";
 import { captureTelemetry, type OwnSdkTelemetryCapture } from "@mark1russell7/rigor-testkit/otel";
 import { BARS_RECORD, BARS_SPAN, BARS_WARNING, CHARTS_CSS, CHIPS_RECORD, mountBars, mountChips, type Categories, type ChartProps, type Named } from "../../test/charts.ts";
@@ -11,6 +11,7 @@ import { mountPlan, type ComponentInput, type ComponentMount, type MountedCompon
 import type { Mount } from "./contract.ts";
 import { moduleLoader } from "./loader.ts";
 import { blockMounter, type AdaptMount, type BlockProblem } from "./mount.ts";
+import { ATTR_NODE_ID } from "./node-context.ts";
 import { RUNTIME_SCOPE } from "./telemetry.ts";
 
 type Chart = typeof BARS_RECORD | typeof CHIPS_RECORD;
@@ -267,10 +268,24 @@ describe("the telemetry of a component", () => {
 
   it("gives the logger and the telemetry of the host in the place of the defaults", async () => {
     const warn = vi.fn<(message: string) => void>();
-    const telemetry = {};
+    const startSpan = vi.fn<Tracer["startSpan"]>(() => trace.wrapSpanContext(INVALID_SPAN_CONTEXT));
+    const telemetry = { tracer: { startSpan } as unknown as Tracer };
     const { starts, module } = kept(({ logger }) => logger?.warn("w", {}));
     await page(module, (mount) => mountPlan(mount, { logger: { warn }, telemetry })).mount(planOf(BARS_RECORD, ROWS));
-    expect(warn).toHaveBeenCalledWith("w", {});
-    expect(starts[0]?.input.telemetry).toBe(telemetry);
+    expect(warn).toHaveBeenCalledWith("w", { [ATTR_NODE_ID]: "page/chart.bars" });
+    // A component starts a span after the mount, for example in a timer. The span still has the node.
+    starts[0]?.input.telemetry?.tracer?.startSpan("late");
+    expect(startSpan.mock.calls[0]?.slice(0, 2)).toEqual(["late", { attributes: { [ATTR_NODE_ID]: "page/chart.bars" } }]);
+    expect(starts[0]?.input.telemetry).not.toHaveProperty("meter");
+  });
+
+  it("gives the parts of the host as they are when the runtime gives no node", () => {
+    const { starts, module } = kept();
+    const logger = { warn: () => undefined };
+    const telemetry = {};
+    const root = { ownerDocument: new FakeDocument(), append: () => undefined } as unknown as ShadowRoot;
+    mountPlan(module.mountBars, { logger, telemetry })(root, { props: {}, theme: LIGHT, emit: () => undefined, announce: () => undefined, addStyle: () => undefined });
+    expect([starts[0]?.input.logger, starts[0]?.input.telemetry]).toEqual([logger, telemetry]);
+    expect(starts[0]?.input.logger).toBe(logger);
   });
 });
