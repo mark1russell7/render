@@ -114,13 +114,13 @@ export type PlainStoreOptions = Pick<StoreOptions, "nodeOps">;
 export declare const plainStore: (options?: PlainStoreOptions) => NodeStore;
 
 ### build/writes.chunk.d.ts#DepPath
-type DepPath = readonly string[];
+export type DepPath = readonly string[];
 
 ### build/writes.chunk.d.ts#DerefFn
-type DerefFn = (root: Node, path: readonly string[], store: NodeStore) => Optional<unknown>;
+export type DerefFn = (root: Node, path: readonly string[], store: NodeStore) => Optional<unknown>;
 
 ### build/writes.chunk.d.ts#EpochStats
-type EpochStats = {
+export type EpochStats = {
   readonly evaluated: ReadonlySet<NodeId>;
   readonly changed: ReadonlySet<NodeId>;
   readonly cyclic: ReadonlySet<NodeId>;
@@ -128,10 +128,10 @@ type EpochStats = {
 };
 
 ### build/writes.chunk.d.ts#FlowFn
-type FlowFn = (target: Node, store: NodeStore) => ReadonlySet<NodeId>;
+export type FlowFn = (target: Node, store: NodeStore) => ReadonlySet<NodeId>;
 
 ### build/writes.chunk.d.ts#Node
-type Node = {
+export type Node = {
   readonly id: NodeId;
   readonly expr: Expr;
   readonly value: Optional<unknown>;
@@ -145,10 +145,10 @@ type Node = {
 };
 
 ### build/writes.chunk.d.ts#NodeId
-type NodeId = string;
+export type NodeId = string;
 
 ### build/writes.chunk.d.ts#NodeOps
-type NodeOps = {
+export type NodeOps = {
   readonly splash: SplashFn;
   readonly flow: FlowFn;
   readonly deref: DerefFn;
@@ -156,7 +156,7 @@ type NodeOps = {
 };
 
 ### build/writes.chunk.d.ts#NodeStore
-type NodeStore = {
+export type NodeStore = {
   readonly nodes: ReadonlyMap<NodeId, Node>;
   readonly nodeOps: NodeOps;
   readonly ops: Ops;
@@ -164,65 +164,65 @@ type NodeStore = {
 };
 
 ### build/writes.chunk.d.ts#ReadTargets
-type ReadTargets = {
+export type ReadTargets = {
   readonly through: readonly Node[];
   readonly terminal: Node | undefined;
 };
 
 ### build/writes.chunk.d.ts#SlotOptions
-type SlotOptions = {
+export type SlotOptions = {
   readonly own?: boolean;
 };
 
 ### build/writes.chunk.d.ts#SplashFn
-type SplashFn = (value: Optional<unknown>, target: SplashTarget, store: NodeStore) => boolean;
+export type SplashFn = (value: Optional<unknown>, target: SplashTarget, store: NodeStore) => boolean;
 
 ### build/writes.chunk.d.ts#SplashTarget
-type SplashTarget = Omit<Node, "value"> & {
+export type SplashTarget = Omit<Node, "value"> & {
   value: Optional<unknown>;
 };
 
 ### build/writes.chunk.d.ts#StoreOptions
-type StoreOptions = {
+export type StoreOptions = {
   readonly nodeOps?: NodeOps | undefined;
   readonly ops?: Ops | undefined;
 };
 
 ### build/writes.chunk.d.ts#TargetsFn
-type TargetsFn = (root: Node, path: readonly string[], store: NodeStore) => ReadTargets;
+export type TargetsFn = (root: Node, path: readonly string[], store: NodeStore) => ReadTargets;
 
 ### build/writes.chunk.d.ts#addNode
-declare const addNode: (store: NodeStore, expr: Expr, idHint?: string) => NodeId;
+export declare const addNode: (store: NodeStore, expr: Expr, idHint?: string) => NodeId;
 
 ### build/writes.chunk.d.ts#batch
-declare const batch: <T>(store: NodeStore, fn: () => T) => T;
+export declare const batch: <T>(store: NodeStore, fn: () => T) => T;
 
 ### build/writes.chunk.d.ts#expandNode
-declare const expandNode: (store: NodeStore, id: NodeId) => void;
+export declare const expandNode: (store: NodeStore, id: NodeId) => void;
 
 ### build/writes.chunk.d.ts#fillMany
-declare const fillMany: (store: NodeStore, writes: Iterable<readonly [NodeId, unknown]>) => void;
+export declare const fillMany: (store: NodeStore, writes: Iterable<readonly [NodeId, unknown]>) => void;
 
 ### build/writes.chunk.d.ts#forkStore
-declare const forkStore: (store: NodeStore, options?: StoreOptions) => NodeStore;
+export declare const forkStore: (store: NodeStore, options?: StoreOptions) => NodeStore;
 
 ### build/writes.chunk.d.ts#getNode
-declare const getNode: (store: NodeStore, id: NodeId) => Node | undefined;
+export declare const getNode: (store: NodeStore, id: NodeId) => Node | undefined;
 
 ### build/writes.chunk.d.ts#readValue
-declare const readValue: (store: NodeStore, id: NodeId) => Optional<unknown>;
+export declare const readValue: (store: NodeStore, id: NodeId) => Optional<unknown>;
 
 ### build/writes.chunk.d.ts#removeNode
-declare const removeNode: (store: NodeStore, id: NodeId) => void;
+export declare const removeNode: (store: NodeStore, id: NodeId) => void;
 
 ### build/writes.chunk.d.ts#resolveAll
-declare const resolveAll: (store: NodeStore) => void;
+export declare const resolveAll: (store: NodeStore) => void;
 
 ### build/writes.chunk.d.ts#setExpr
-declare const setExpr: (store: NodeStore, id: NodeId, expr: Expr) => void;
+export declare const setExpr: (store: NodeStore, id: NodeId, expr: Expr) => void;
 
 ### build/writes.chunk.d.ts#setSlot
-declare const setSlot: (store: NodeStore, parentId: NodeId, name: string, childId: NodeId | undefined, options?: SlotOptions) => void;
+export declare const setSlot: (store: NodeStore, parentId: NodeId, name: string, childId: NodeId | undefined, options?: SlotOptions) => void;
 
 ### build/writes.chunk.d.ts#setValue
-declare const setValue: (store: NodeStore, id: NodeId, value: unknown) => void;
+export declare const setValue: (store: NodeStore, id: NodeId, value: unknown) => void;

@@ -264,32 +264,32 @@ export declare function roomMeasures(before: readonly RoomBox[], id: string, roo
 export declare function swellRect(node: PillRect, block: Size, options?: SwellOptions): PillRect;
 
 ### build/view.chunk.d.ts#ActionLevel
-interface ActionLevel {
+export interface ActionLevel {
   readonly groups: readonly ContextAction[];
   readonly actions: readonly ContextAction[];
 }
 
 ### build/view.chunk.d.ts#ActionPath
-type ActionPath = readonly string[];
+export type ActionPath = readonly string[];
 
 ### build/view.chunk.d.ts#BACK_KEY
-declare const BACK_KEY = "back";
+export declare const BACK_KEY = "back";
 
 ### build/view.chunk.d.ts#CHAIN_KEY
-declare const CHAIN_KEY = "chain";
+export declare const CHAIN_KEY = "chain";
 
 ### build/view.chunk.d.ts#CHAIN_STEP
-declare const CHAIN_STEP = "@chain";
+export declare const CHAIN_STEP = "@chain";
 
 ### build/view.chunk.d.ts#ChainEntry
-interface ChainEntry {
+export interface ChainEntry {
   readonly id: string;
   readonly label: string;
   readonly icon?: string;
 }
 
 ### build/view.chunk.d.ts#ChainItem
-interface ChainItem {
+export interface ChainItem {
   readonly entry: ChainEntry;
   readonly index: number;
   readonly order: number;
@@ -299,13 +299,13 @@ interface ChainItem {
 }
 
 ### build/view.chunk.d.ts#CircleLayout
-interface CircleLayout {
+export interface CircleLayout {
   readonly circle: number;
   readonly places: readonly Point[];
 }
 
 ### build/view.chunk.d.ts#ContextAction
-interface ContextAction {
+export interface ContextAction {
   readonly id: string;
   readonly label: string;
   readonly icon?: string;
@@ -315,10 +315,10 @@ interface ContextAction {
 }
 
 ### build/view.chunk.d.ts#DEFAULT_SETTINGS
-declare const DEFAULT_SETTINGS: PoolSettings;
+export declare const DEFAULT_SETTINGS: PoolSettings;
 
 ### build/view.chunk.d.ts#FaceCircle
-interface FaceCircle extends Point {
+export interface FaceCircle extends Point {
   readonly key: string;
   readonly kind: ItemKind | "ancestor";
   readonly label: string;
@@ -331,7 +331,7 @@ interface FaceCircle extends Point {
 }
 
 ### build/view.chunk.d.ts#FaceView
-interface FaceView {
+export interface FaceView {
   readonly style: PoolSettings["style"];
   readonly layout: "ring" | "row";
   readonly side: number;
@@ -346,7 +346,7 @@ interface FaceView {
 }
 
 ### build/view.chunk.d.ts#FaceViewOptions
-interface FaceViewOptions extends PoolCircleNames {
+export interface FaceViewOptions extends PoolCircleNames {
   readonly settings?: PoolSettings;
   readonly chain?: PoolChain;
   readonly circle?: number;
@@ -356,27 +356,27 @@ interface FaceViewOptions extends PoolCircleNames {
 }
 
 ### build/view.chunk.d.ts#HIERARCHY_MODES
-declare const HIERARCHY_MODES: readonly ["spiral", "line"];
+export declare const HIERARCHY_MODES: readonly ["spiral", "line"];
 
 ### build/view.chunk.d.ts#HierarchyMode
-type HierarchyMode = (typeof HIERARCHY_MODES)[number];
+export type HierarchyMode = (typeof HIERARCHY_MODES)[number];
 
 ### build/view.chunk.d.ts#ItemKind
-type ItemKind = "back" | "group" | "action" | "chain";
+export type ItemKind = "back" | "group" | "action" | "chain";
 
 ### build/view.chunk.d.ts#LINE_VIEW_START
-declare const LINE_VIEW_START: LineView;
+export declare const LINE_VIEW_START: LineView;
 
 ### build/view.chunk.d.ts#LONG_PRESS_MS
-declare const LONG_PRESS_MS = 650;
+export declare const LONG_PRESS_MS = 650;
 
 ### build/view.chunk.d.ts#LevelItemsOptions
-interface LevelItemsOptions extends PoolCircleNames {
+export interface LevelItemsOptions extends PoolCircleNames {
   readonly chain?: boolean;
 }
 
 ### build/view.chunk.d.ts#LineDrag
-interface LineDrag {
+export interface LineDrag {
   readonly x: number;
   readonly y: number;
   readonly panX: number;
@@ -385,48 +385,48 @@ interface LineDrag {
 }
 
 ### build/view.chunk.d.ts#LineOptions
-interface LineOptions {
+export interface LineOptions {
   readonly pitch?: number;
   readonly ratio?: number;
   readonly view?: LineView;
 }
 
 ### build/view.chunk.d.ts#LineView
-interface LineView {
+export interface LineView {
   readonly zoom: number;
   readonly panX: number;
   readonly panY: number;
 }
 
 ### build/view.chunk.d.ts#PAN_SLOP
-declare const PAN_SLOP = 4;
+export declare const PAN_SLOP = 4;
 
 ### build/view.chunk.d.ts#POOL_SHAPE
-declare const POOL_SHAPE: PoolShape;
+export declare const POOL_SHAPE: PoolShape;
 
 ### build/view.chunk.d.ts#POOL_STYLES
-declare const POOL_STYLES: readonly ["watch", "bar", "standard", "pill"];
+export declare const POOL_STYLES: readonly ["watch", "bar", "standard", "pill"];
 
 ### build/view.chunk.d.ts#PlacedAction
-interface PlacedAction {
+export interface PlacedAction {
   readonly action: ContextAction;
   readonly path: ActionPath;
 }
 
 ### build/view.chunk.d.ts#Point
-interface Point {
+export interface Point {
   readonly x: number;
   readonly y: number;
 }
 
 ### build/view.chunk.d.ts#PoolChain
-interface PoolChain {
+export interface PoolChain {
   readonly ancestors: readonly ChainEntry[];
   readonly target: ChainEntry;
 }
 
 ### build/view.chunk.d.ts#PoolCircleNames
-interface PoolCircleNames {
+export interface PoolCircleNames {
   readonly chainLabel?: string;
   readonly chainIcon?: string;
   readonly backLabel?: string;
@@ -434,7 +434,7 @@ interface PoolCircleNames {
 }
 
 ### build/view.chunk.d.ts#PoolItem
-interface PoolItem {
+export interface PoolItem {
   readonly key: string;
   readonly kind: ItemKind;
   readonly label: string;
@@ -445,35 +445,35 @@ interface PoolItem {
 }
 
 ### build/view.chunk.d.ts#PoolLayout
-interface PoolLayout extends CircleLayout {
+export interface PoolLayout extends CircleLayout {
   readonly pitch: number;
 }
 
 ### build/view.chunk.d.ts#PoolSettings
-interface PoolSettings {
+export interface PoolSettings {
   readonly style: PoolStyle;
   readonly hierarchy: HierarchyMode;
 }
 
 ### build/view.chunk.d.ts#PoolShape
-interface PoolShape {
+export interface PoolShape {
   readonly fill: number;
   readonly ratio: number;
   readonly maxCircle: number;
 }
 
 ### build/view.chunk.d.ts#PoolState
-interface PoolState<T = unknown> {
+export interface PoolState<T = unknown> {
   readonly open: boolean;
   readonly target: T | undefined;
   readonly path: ActionPath;
 }
 
 ### build/view.chunk.d.ts#PoolStyle
-type PoolStyle = (typeof POOL_STYLES)[number];
+export type PoolStyle = (typeof POOL_STYLES)[number];
 
 ### build/view.chunk.d.ts#RingLayout
-interface RingLayout {
+export interface RingLayout {
   readonly slots: readonly RingSlot[];
   readonly perPage: number;
   readonly pages: number;
@@ -481,7 +481,7 @@ interface RingLayout {
 }
 
 ### build/view.chunk.d.ts#RingOptions
-interface RingOptions {
+export interface RingOptions {
   readonly radius: number;
   readonly circle: number;
   readonly gap?: number;
@@ -490,23 +490,23 @@ interface RingOptions {
 }
 
 ### build/view.chunk.d.ts#RingSlot
-interface RingSlot extends Point {
+export interface RingSlot extends Point {
   readonly index: number;
   readonly page: number;
   readonly ring: number;
 }
 
 ### build/view.chunk.d.ts#SPIRAL_SHAPE
-declare const SPIRAL_SHAPE: SpiralShape;
+export declare const SPIRAL_SHAPE: SpiralShape;
 
 ### build/view.chunk.d.ts#Size
-interface Size {
+export interface Size {
   readonly width: number;
   readonly height: number;
 }
 
 ### build/view.chunk.d.ts#SpiralShape
-interface SpiralShape {
+export interface SpiralShape {
   readonly inner: number;
   readonly gap: number;
   readonly fill: number;
@@ -514,133 +514,133 @@ interface SpiralShape {
 }
 
 ### build/view.chunk.d.ts#TOP_ANGLE
-declare const TOP_ANGLE: number;
+export declare const TOP_ANGLE: number;
 
 ### build/view.chunk.d.ts#ZOOM_MAX
-declare const ZOOM_MAX = 3;
+export declare const ZOOM_MAX = 3;
 
 ### build/view.chunk.d.ts#ZOOM_MIN
-declare const ZOOM_MIN = .35;
+export declare const ZOOM_MIN = .35;
 
 ### build/view.chunk.d.ts#actionAt
-declare function actionAt(tree: readonly ContextAction[], path: ActionPath, id: string): ContextAction | undefined;
+export declare function actionAt(tree: readonly ContextAction[], path: ActionPath, id: string): ContextAction | undefined;
 
 ### build/view.chunk.d.ts#chainItems
-declare function chainItems(ancestors: readonly ChainEntry[], target: ChainEntry): ChainItem[];
+export declare function chainItems(ancestors: readonly ChainEntry[], target: ChainEntry): ChainItem[];
 
 ### build/view.chunk.d.ts#clampCentre
-declare function clampCentre(centre: Point, size: Size, viewport: Size, margin?: number): Point;
+export declare function clampCentre(centre: Point, size: Size, viewport: Size, margin?: number): Point;
 
 ### build/view.chunk.d.ts#closePool
-declare function closePool<T>(state: PoolState<T>): PoolState<T>;
+export declare function closePool<T>(state: PoolState<T>): PoolState<T>;
 
 ### build/view.chunk.d.ts#closedPool
-declare const closedPool: PoolState<never>;
+export declare const closedPool: PoolState<never>;
 
 ### build/view.chunk.d.ts#faceSideFor
-declare function faceSideFor(count: number, circle: number, minSide?: number, shape?: PoolShape): number;
+export declare function faceSideFor(count: number, circle: number, minSide?: number, shape?: PoolShape): number;
 
 ### build/view.chunk.d.ts#faceView
-declare function faceView(tree: readonly ContextAction[], state: PoolState, options?: FaceViewOptions): FaceView;
+export declare function faceView(tree: readonly ContextAction[], state: PoolState, options?: FaceViewOptions): FaceView;
 
 ### build/view.chunk.d.ts#hexRing
-declare function hexRing(i: number): number;
+export declare function hexRing(i: number): number;
 
 ### build/view.chunk.d.ts#honeycombPlaces
-declare function honeycombPlaces(count: number, pitch: number): Point[];
+export declare function honeycombPlaces(count: number, pitch: number): Point[];
 
 ### build/view.chunk.d.ts#honeycombRings
-declare function honeycombRings(count: number): number;
+export declare function honeycombRings(count: number): number;
 
 ### build/view.chunk.d.ts#isChainPath
-declare function isChainPath(path: ActionPath): boolean;
+export declare function isChainPath(path: ActionPath): boolean;
 
 ### build/view.chunk.d.ts#isDeep
-declare function isDeep(tree: readonly ContextAction[], state: PoolState): boolean;
+export declare function isDeep(tree: readonly ContextAction[], state: PoolState): boolean;
 
 ### build/view.chunk.d.ts#isGroup
-declare function isGroup(action: ContextAction): boolean;
+export declare function isGroup(action: ContextAction): boolean;
 
 ### build/view.chunk.d.ts#isHierarchyMode
-declare function isHierarchyMode(value: unknown): value is HierarchyMode;
+export declare function isHierarchyMode(value: unknown): value is HierarchyMode;
 
 ### build/view.chunk.d.ts#isLongPress
-declare function isLongPress(pressedAt: number | undefined, now: number, threshold?: number): boolean;
+export declare function isLongPress(pressedAt: number | undefined, now: number, threshold?: number): boolean;
 
 ### build/view.chunk.d.ts#isPoolStyle
-declare function isPoolStyle(value: unknown): value is PoolStyle;
+export declare function isPoolStyle(value: unknown): value is PoolStyle;
 
 ### build/view.chunk.d.ts#levelCapacity
-declare function levelCapacity(tree: readonly ContextAction[], extraTop?: number, extraNested?: number): number;
+export declare function levelCapacity(tree: readonly ContextAction[], extraTop?: number, extraNested?: number): number;
 
 ### build/view.chunk.d.ts#levelItems
-declare function levelItems(tree: readonly ContextAction[], state: PoolState, options?: LevelItemsOptions): PoolItem[];
+export declare function levelItems(tree: readonly ContextAction[], state: PoolState, options?: LevelItemsOptions): PoolItem[];
 
 ### build/view.chunk.d.ts#levelOf
-declare function levelOf(tree: readonly ContextAction[], path: ActionPath): ActionLevel;
+export declare function levelOf(tree: readonly ContextAction[], path: ActionPath): ActionLevel;
 
 ### build/view.chunk.d.ts#lineLayout
-declare function lineLayout(count: number, side: number, options?: LineOptions): CircleLayout;
+export declare function lineLayout(count: number, side: number, options?: LineOptions): CircleLayout;
 
 ### build/view.chunk.d.ts#openChain
-declare function openChain<T>(state: PoolState<T>): PoolState<T>;
+export declare function openChain<T>(state: PoolState<T>): PoolState<T>;
 
 ### build/view.chunk.d.ts#openPool
-declare function openPool<T>(state: PoolState<T>, target: T): PoolState<T>;
+export declare function openPool<T>(state: PoolState<T>, target: T): PoolState<T>;
 
 ### build/view.chunk.d.ts#panAfter
-declare function panAfter(view: LineView, drag: LineDrag, x: number, y: number, slop?: number): {
+export declare function panAfter(view: LineView, drag: LineDrag, x: number, y: number, slop?: number): {
   readonly view: LineView;
   readonly moved: boolean;
 };
 
 ### build/view.chunk.d.ts#parseSettings
-declare function parseSettings(input: unknown): Result<PoolSettings, DecodeError>;
+export declare function parseSettings(input: unknown): Result<PoolSettings, DecodeError>;
 
 ### build/view.chunk.d.ts#poolLayout
-declare function poolLayout(count: number, side: number, shape?: PoolShape): PoolLayout;
+export declare function poolLayout(count: number, side: number, shape?: PoolShape): PoolLayout;
 
 ### build/view.chunk.d.ts#poolLevel
-declare function poolLevel(tree: readonly ContextAction[], state: PoolState): ActionLevel;
+export declare function poolLevel(tree: readonly ContextAction[], state: PoolState): ActionLevel;
 
 ### build/view.chunk.d.ts#popLevel
-declare function popLevel<T>(state: PoolState<T>): PoolState<T>;
+export declare function popLevel<T>(state: PoolState<T>): PoolState<T>;
 
 ### build/view.chunk.d.ts#popToTop
-declare function popToTop<T>(state: PoolState<T>): PoolState<T>;
+export declare function popToTop<T>(state: PoolState<T>): PoolState<T>;
 
 ### build/view.chunk.d.ts#pushGroup
-declare function pushGroup<T>(state: PoolState<T>, tree: readonly ContextAction[], groupId: string): PoolState<T>;
+export declare function pushGroup<T>(state: PoolState<T>, tree: readonly ContextAction[], groupId: string): PoolState<T>;
 
 ### build/view.chunk.d.ts#retarget
-declare function retarget<T>(state: PoolState<T>, target: T): PoolState<T>;
+export declare function retarget<T>(state: PoolState<T>, target: T): PoolState<T>;
 
 ### build/view.chunk.d.ts#ringCapacity
-declare function ringCapacity(radius: number, circle: number, gap?: number): number;
+export declare function ringCapacity(radius: number, circle: number, gap?: number): number;
 
 ### build/view.chunk.d.ts#ringPlace
-declare function ringPlace(index: number, count: number, radius: number, startAngle?: number): Point;
+export declare function ringPlace(index: number, count: number, radius: number, startAngle?: number): Point;
 
 ### build/view.chunk.d.ts#ringPlaces
-declare function ringPlaces(count: number, radius: number, startAngle?: number): Point[];
+export declare function ringPlaces(count: number, radius: number, startAngle?: number): Point[];
 
 ### build/view.chunk.d.ts#ringSlots
-declare function ringSlots(count: number, options: RingOptions): RingLayout;
+export declare function ringSlots(count: number, options: RingOptions): RingLayout;
 
 ### build/view.chunk.d.ts#settingsOf
-declare function settingsOf(input: unknown): PoolSettings;
+export declare function settingsOf(input: unknown): PoolSettings;
 
 ### build/view.chunk.d.ts#spiralLayout
-declare function spiralLayout(count: number, side: number, shape?: SpiralShape): CircleLayout;
+export declare function spiralLayout(count: number, side: number, shape?: SpiralShape): CircleLayout;
 
 ### build/view.chunk.d.ts#tubeText
-declare function tubeText(hoverLabel: string | undefined, level: ActionLevel, targetName: string): string;
+export declare function tubeText(hoverLabel: string | undefined, level: ActionLevel, targetName: string): string;
 
 ### build/view.chunk.d.ts#validPath
-declare function validPath(tree: readonly ContextAction[], path: ActionPath): ActionPath;
+export declare function validPath(tree: readonly ContextAction[], path: ActionPath): ActionPath;
 
 ### build/view.chunk.d.ts#walkActions
-declare function walkActions(tree: readonly ContextAction[]): PlacedAction[];
+export declare function walkActions(tree: readonly ContextAction[]): PlacedAction[];
 
 ### build/view.chunk.d.ts#zoomAfter
-declare function zoomAfter(zoom: number, deltaY: number, min?: number, max?: number): number;
+export declare function zoomAfter(zoom: number, deltaY: number, min?: number, max?: number): number;
