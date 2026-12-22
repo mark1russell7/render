@@ -3,10 +3,10 @@ import react from "@astrojs/react";
 import starlight from "@astrojs/starlight";
 import { defineConfig } from "astro/config";
 
-const base = process.env.SITE_BASE ?? "/render";
+const base = process.env["SITE_BASE"] ?? "/render";
 const site = "https://mark1russell7.github.io";
 
-// The share card of each page (Open Graph and Twitter). scripts/brand-images.mjs renders it.
+// The share card of each page (Open Graph and Twitter). scripts/brand-images.ts renders it.
 const card = `${site}${base}/og.png`;
 const cardAlt =
   "render: an interface that renders its own expressions. A graph of nodes on graph paper, with the order of one epoch.";

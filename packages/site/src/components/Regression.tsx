@@ -1,6 +1,6 @@
 /**
  * The status chip of a defect: its ID and the status of its regression tests. The status comes from the test
- * report that `scripts/test-report.mjs` writes before the build. Without a report, the status is "unknown".
+ * report that `scripts/test-report.ts` writes before the build. Without a report, the status is "unknown".
  */
 import type { ReactElement } from "react";
 

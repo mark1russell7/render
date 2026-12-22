@@ -10,9 +10,15 @@
     "declarationMap": false,
     "isolatedDeclarations": false,
     "rootDir": "${configDir}",
-    "types": []
+    "types": [
+      "node"
+    ]
   },
   "include": [
-    "*.config.ts"
+    "*.config.ts",
+    "scripts/*.ts"
+  ],
+  "exclude": [
+    "node_modules"
   ]
 }

@@ -26,7 +26,7 @@ Write all prose of this repository in the style of ASD-STE100 Simplified Technic
 ## npm
 
 - The seven library packages publish as `@mark1russell7/render-<name>`, because another npm user has the scope `@render`. The site and the CLI stay private (`@render/site`, `@render/cli`).
-- `pnpm package add` makes a package with the scope `@render`. Before the first release of a new library package, change its name to `@mark1russell7/render-<name>`. Give it a `tsdown.config.ts`, the fields of the other packages, a `README.md` and a `LICENSE`. Add it to `scripts/check-packages.mjs` and `scripts/set-version.mjs`.
+- `pnpm package add` makes a package with the scope `@render`. Before the first release of a new library package, change its name to `@mark1russell7/render-<name>`. Give it a `tsdown.config.ts`, the fields of the other packages, a `README.md` and a `LICENSE`. Add it to `scripts/packages.ts`.
 - The workspace uses the source (`main` is `src/index.ts`). `publishConfig` points the published package at `build/`, which `pnpm build` makes with tsdown.
 - `pnpm check:packages` packs each package, checks it with publint and attw, installs the tarballs in an empty project, runs them, and type-checks a strict consumer.
 - To release, start `pnpm version:set <version>` and merge the change to `main`. The workflow `release.yml` checks and publishes with npm trusted publishing (no token).
@@ -42,6 +42,6 @@ Write all prose of this repository in the style of ASD-STE100 Simplified Technic
 ## The site
 
 - `packages/site` is the site of GitHub Pages (Astro and Starlight).
-- `scripts/gen-docs.mjs` makes the review page and the decisions page from `docs/REVIEW.md` and `docs/DECISIONS.md`. Change the documents, not the generated pages.
+- `scripts/gen-docs.ts` makes the review page and the decisions page from `docs/REVIEW.md` and `docs/DECISIONS.md`. Change the documents, not the generated pages.
 - `pnpm --filter @render/site run report` writes the test report. The review page shows the status of each defect from it.
 - `pnpm --filter @render/site run test:e2e` tests the built site in Chromium, Firefox, WebKit and on a phone. Its preview server uses port 4331.
