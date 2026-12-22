@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.9.4
+
+### Patch Changes
+
+- Updated dependencies [bb96021]
+  - @mark1russell7/render-node@0.7.4
+  - @mark1russell7/render-biblo@0.7.4
+  - @mark1russell7/render-splay@0.7.4
+
 ## 0.9.3
 
 ### Patch Changes

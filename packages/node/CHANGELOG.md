@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.4
+
+### Patch Changes
+
+- bb96021: The package comes from a build with newer versions of the build tools. Its API does not change.
+
 ## 0.7.3
 
 ### Patch Changes

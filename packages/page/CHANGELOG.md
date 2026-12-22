@@ -1,5 +1,14 @@
 # @mark1russell7/render-page
 
+## 0.4.7
+
+### Patch Changes
+
+- bb96021: The package comes from a build with newer versions of the build tools. Its API does not change.
+- Updated dependencies [bb96021]
+  - @mark1russell7/render-context-pool@0.2.4
+  - @mark1russell7/render-node@0.7.4
+
 ## 0.4.6
 
 ### Patch Changes
