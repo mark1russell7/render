@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { docEquals } from "@mark1russell7/coeval";
-import { lit, ref, app, isExpr, formatExpr, parseExpr } from "@mark1russell7/render-dsl";
+import { checkSyntax, docEquals } from "@mark1russell7/coeval";
+import { FORMULA_SYNTAX, lit, ref, app, isExpr, formatExpr, parseExpr } from "@mark1russell7/render-dsl";
 import type { Expr, ParseResult } from "@mark1russell7/render-dsl";
 
 const self = (...path: string[]): Expr => ref("self", ...path);
@@ -51,7 +51,12 @@ describe("formatExpr", () => {
     expect(formatExpr(lit(Number.NEGATIVE_INFINITY))).toBe("-Infinity");
     expect(formatExpr(lit(-0))).toBe("-0");
     expect(formatExpr(lit(() => 1))).toBe("undefined");
-    expect(formatExpr(lit({ a: [1, "x"] }))).toBe('{"a":[1,"x"]}');
+    expect(formatExpr(lit({ a: [1, "x"] }))).toBe('{"a": [1, "x"]}');
+  });
+
+  it("writes a segment of digits that a number does not write again in backticks", () => {
+    expect(formatExpr(ref("items", "007"))).toBe("items.`007`");
+    expect(parsed("items.007")).toEqual(ref("items", "007"));
   });
 });
 
@@ -79,23 +84,31 @@ describe("parseExpr", () => {
   });
 
   it("gives a message and an offset for each error", () => {
-    expect(failure("")).toEqual({ ok: false, message: "An expression is missing.", offset: 0 });
-    expect(failure("f(1,)")).toEqual({ ok: false, message: "An argument is missing after the comma.", offset: 4 });
+    expect(failure("")).toEqual({ ok: false, message: "The text is empty.", offset: 0, issues: [{ offset: 0, length: 0, message: "The text is empty." }] });
+    expect(failure("f(1,)")).toMatchObject({ message: "A term is missing.", offset: 4 });
     expect(failure("f(1, 2")).toMatchObject({ message: "A closing parenthesis is missing.", offset: 1 });
-    expect(failure("f(1 2)")).toMatchObject({ message: "A comma or a closing parenthesis is missing.", offset: 4 });
+    expect(failure("f(1 2)")).toMatchObject({ message: 'A "," or a closing parenthesis is missing.', offset: 4 });
     expect(failure("x y")).toMatchObject({ message: "The text continues after the expression.", offset: 2 });
-    expect(failure("x.")).toMatchObject({ message: "A segment is missing after the dot.", offset: 2 });
-    expect(failure("`abc")).toMatchObject({ message: "A backtick is missing at the end of the name.", offset: 0 });
+    expect(failure("x.")).toMatchObject({ message: "A name is missing after the dot.", offset: 2 });
+    expect(failure("`abc")).toMatchObject({ message: "A closing backtick is missing.", offset: 0 });
     expect(failure('"abc')).toMatchObject({ message: "A closing quote is missing.", offset: 0 });
     expect(failure("-x")).toMatchObject({ offset: 0 });
     expect(failure("-x").message).toContain("0 - x");
     expect(failure("[1, x]")).toMatchObject({ offset: 4 });
-    expect(failure("[1, x]").message).toContain("array(...)");
-    expect(failure('{"a": x}').message).toContain("record(...)");
-    expect(failure("{a: 1}").message).toBe("A key of an object literal is not a JSON string.");
-    expect(failure("a.b(1)")).toMatchObject({ message: "An op name has no dots. Write the name in backticks.", offset: 0 });
-    expect(failure("1 +")).toMatchObject({ message: "An operand is missing after +." });
-    expect(failure("#")).toMatchObject({ message: "This character is not valid here: #", offset: 0 });
+    expect(failure("[1, x]").message).toContain("not a document");
+    expect(failure('{"a": x}')).toMatchObject({ offset: 6 });
+    expect(failure("{a: 1}").message).toContain("a text");
+    expect(failure("a.b(1)")).toMatchObject({ message: "The name of a call has no dots. Write the name in backticks.", offset: 0 });
+    expect(failure("1 +")).toMatchObject({ message: "A term is missing at the end of the text.", offset: 3 });
+    expect(failure("#")).toMatchObject({ message: 'The text "#" cannot start a term.', offset: 0 });
+  });
+
+  it("gives each issue of a text with its length", () => {
+    expect(failure("f(1 2, 3, a.b(3), [x])").issues.map(({ offset, length }) => [offset, length])).toEqual([[4, 1], [10, 3], [19, 1]]);
+  });
+
+  it("holds a profile whose entries come back from their text", () => {
+    expect(checkSyntax(FORMULA_SYNTAX)).toEqual([]);
   });
 
   it("refuses a very deep text, and does not throw", () => {

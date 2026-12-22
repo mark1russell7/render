@@ -10,6 +10,7 @@ type Chain: build/index.d.ts#Chain
 type CheckExprOptions: build/index.d.ts#CheckExprOptions
 type EvalIssue: build/index.d.ts#EvalIssue
 type Expr: build/index.d.ts#Expr
+FORMULA_SYNTAX: build/index.d.ts#FORMULA_SYNTAX
 NO_VALUE: build/index.d.ts#NO_VALUE
 type Ops: build/index.d.ts#Ops
 type ParseResult: build/index.d.ts#ParseResult
@@ -61,6 +62,9 @@ type EvalIssue = {
 ### build/index.d.ts#Expr
 type Expr = Envelope;
 
+### build/index.d.ts#FORMULA_SYNTAX
+export declare const FORMULA_SYNTAX: SyntaxProfile;
+
 ### build/index.d.ts#NO_VALUE
 export declare const NO_VALUE: unique symbol;
 
@@ -75,6 +79,7 @@ type ParseResult = {
   readonly ok: false;
   readonly message: string;
   readonly offset: number;
+  readonly issues: readonly SyntaxIssue[];
 };
 
 ### build/index.d.ts#Parts

@@ -1,466 +1,203 @@
 /**
- * The formula language: the text form of an expression. The parser gives a coeval document, and the formatter reads one.
+ * The formula language: the text form of an expression. A profile of the syntax kit of coeval holds the rules, thus
+ * `parse` and `print` of the kit read and write the text.
  *
  * - A literal is JSON, or `undefined`, `NaN`, `Infinity` or `-Infinity`.
  * - A reference is a path with dots: `self.cells`. A segment that is not a name goes in backticks: `` self.`my key` ``.
  *   Inside `fn(["x"], ...)`, a path that starts with `x` reads the parameter (`names`). Each other path reads the
  *   host (`world`).
  * - An application is a call: `textView(get(self.cells, "value"), self.setCell)`. The forms `if`, `and`, `or`, `fn`
- *   and `record` are the constructs of the kernel (`app`).
+ *   and `record` are the constructs of the kernel (`app`). An op name that is not a plain name goes in backticks: `` `+`(1, 2, 3) ``.
  * - The ops `* /`, `+ -` and `< > <= >=` with two arguments are infix, in that order of precedence.
  */
-import type { Envelope, Json } from "@mark1russell7/coeval";
-import { isEnvelope, isKey, typePath } from "@mark1russell7/coeval";
+import type { Envelope, Json, SyntaxIssue, SyntaxProfile } from "@mark1russell7/coeval";
+import { isEnvelope, isKey, parse, print, typePath } from "@mark1russell7/coeval";
 import type { Expr } from "./expr.ts";
-import { app, lit, literalOf, opOf, ref } from "./expr.ts";
+import { app, lit, literalOf, opOf } from "./expr.ts";
 
-/** The deepest nesting of the text and of a document that the formatter writes. It is the depth limit of the kernel. */
-const MAX_DEPTH = 1000;
-
-/** The result of `parseExpr`: an expression, or the reason of the failure and its character offset. */
-export type ParseResult =
-  | { readonly ok: true; readonly expr: Expr }
-  | { readonly ok: false; readonly message: string; readonly offset: number };
-
-/** The precedence of each infix op. A larger number binds more tightly. */
-const PRECEDENCE: Readonly<Record<string, number>> = {
-  "<": 1, ">": 1, "<=": 1, ">=": 1,
-  "+": 2, "-": 2,
-  "*": 3, "/": 3,
-};
-
-const KEYWORDS: ReadonlyMap<string, unknown> = new Map<string, unknown>([
-  ["true", true],
-  ["false", false],
-  ["null", null],
-  ["undefined", undefined],
-  ["NaN", Number.NaN],
-  ["Infinity", Number.POSITIVE_INFINITY],
-]);
-
-const NAME = /^[A-Za-z_$][A-Za-z0-9_$]*$/;
-const DIGITS = /^[0-9]+$/;
-
-const hasOwn = (o: object, key: string): boolean => Object.prototype.hasOwnProperty.call(o, key);
-
-
-// === Format ===
-
-/** This function quotes a name in backticks. A backtick in the name becomes two backticks. */
-const quote = (name: string): string => `\`${name.replaceAll("`", "``")}\``;
-
-/** This function gives the text of a literal value. A value that JSON cannot write gives `undefined`. */
-const literalText = (value: unknown): string => {
-  if (value === undefined) return "undefined";
-  if (typeof value === "number") {
-    if (Number.isNaN(value)) return "NaN";
-    if (value === Number.POSITIVE_INFINITY) return "Infinity";
-    if (value === Number.NEGATIVE_INFINITY) return "-Infinity";
-    if (Object.is(value, -0)) return "-0";
-  }
-  try {
-    return JSON.stringify(value) ?? "undefined";
-  } catch {
-    return "undefined";
-  }
-};
-
-/** This function gives the text of a path. The first segment is in backticks when it is not a plain name. */
-const pathText = (path: readonly string[]): string => {
-  if (path.length === 0) return ".";
-  return path
-    .map((segment, i) => {
-      if (i === 0) return NAME.test(segment) && !KEYWORDS.has(segment) ? segment : quote(segment);
-      return NAME.test(segment) || DIGITS.test(segment) ? segment : quote(segment);
-    })
-    .join(".");
-};
+/**
+ * The deepest nesting of the text and of a document that the formatter writes. The parser of the kit reads this depth
+ * on the default stack of a browser and of Node. The kernel evaluates a deeper document, with a limit of 1000 levels.
+ */
+const MAX_DEPTH = 512;
 
 /** The text of a part that the formula language cannot write, for example a `let`. The parser refuses it. */
 const NO_TEXT = "…";
 
-/** This function gives the text of a reference, or `undefined` when the text cannot write it. */
-const refText = (value: Json, scope: ReadonlySet<string>): string | undefined => {
-  if (!Array.isArray(value) || value.length === 0) return undefined;
-  const [root, ...steps] = value as readonly Json[];
-  if (!steps.every(isKey)) return undefined;
-  const path = steps.map(String);
-  const head = path[0];
-  // A names path reads a parameter of an enclosing fn. A world path must not have the name of such a parameter.
-  if (root === "names") return head !== undefined && scope.has(head) ? pathText(path) : undefined;
-  if (root === "world") return head !== undefined && scope.has(head) ? undefined : pathText(path);
-  return undefined;
+/** The reference that stands for a part without a text. Its pattern reads no text, thus only the formatter uses it. */
+const HOLE: Json = { type: "ref", value: ["hole"] };
+
+/**
+ * The syntax of the formula language, as a profile of the syntax kit of coeval. Each name is a path from `world`.
+ * `parseExpr` gives a parameter of a `fn` its root `names`, because the profile has no scope.
+ */
+export const FORMULA_SYNTAX: SyntaxProfile = {
+  operators: [
+    ...["<", ">", "<=", ">="].map((symbol) => ({ symbol, fixity: "infix", prec: 1, kind: `ops.${symbol}` }) as const),
+    ...["+", "-"].map((symbol) => ({ symbol, fixity: "infix", prec: 2, kind: `ops.${symbol}` }) as const),
+    ...["*", "/"].map((symbol) => ({ symbol, fixity: "infix", prec: 3, kind: `ops.${symbol}` }) as const),
+  ],
+  literals: {
+    data: true,
+    signed: "words",
+    words: { true: true, false: false, null: null, undefined, NaN: Number.NaN, Infinity: Number.POSITIVE_INFINITY },
+  },
+  refs: {
+    bare: "world",
+    roots: [],
+    dollar: true,
+    patterns: [
+      { pattern: /\./, read: () => ["world"], write: (path) => (path.length === 1 && path[0] === "world" ? "." : undefined) },
+      { pattern: /(?!)/, read: () => ["hole"], write: (path) => (path[0] === "hole" ? NO_TEXT : undefined) },
+    ],
+  },
+  calls: {
+    quoted: true,
+    forms: [
+      { name: "if", kind: "if", fields: ["test", "then", "else"], min: 2 },
+      { name: "and", kind: "and" },
+      { name: "or", kind: "or" },
+      { name: "fn", kind: "fn", fields: ["params", "body"] },
+      { name: "record", kind: "record", args: "pairs" },
+    ],
+  },
+  // The parser counts a literal or a reference as a level of its own.
+  maxDepth: MAX_DEPTH + 1,
 };
 
-/** This function gives the name of an op or a form in the text: in backticks when it is not a plain name. */
-const nameText = (name: string): string => (NAME.test(name) ? name : quote(name));
+/**
+ * The result of `parseExpr`: an expression, or the reason of the failure and its character offset. `issues` has each
+ * issue of the text in the order of the offsets, and `message` and `offset` are the first one.
+ */
+export type ParseResult =
+  | { readonly ok: true; readonly expr: Expr }
+  | { readonly ok: false; readonly message: string; readonly offset: number; readonly issues: readonly SyntaxIssue[] };
 
-/** This function gives the text of a term in a position with the minimum precedence. */
-const formatAt = (term: unknown, minPrecedence: number, depth: number, scope: ReadonlySet<string>): string => {
-  if (depth > MAX_DEPTH) return NO_TEXT;
-  if (!isEnvelope(term)) return literalText(term);
-  const literal = literalOf(term);
-  if (literal !== undefined) return literalText(literal.value);
-  const doc = term as Envelope;
-  const keys = typePath(doc.type);
-  const value = doc.value as unknown;
-  const call = (name: string, args: readonly unknown[], inner: ReadonlySet<string> = scope): string =>
-    `${nameText(name)}(${args.map((a) => formatAt(a, 0, depth + 1, inner)).join(", ")})`;
-  if (doc.name !== undefined || doc.own !== undefined || keys === undefined) return NO_TEXT;
+type Fields = Readonly<Record<string, Json>>;
+type Scope = ReadonlySet<string>;
+
+/** This function gives a record of the same keys with a new value for each. It makes own properties, thus a key `__proto__` stays a key. */
+const mapFields = (fields: Fields, change: (value: Json) => Json): Json =>
+  Object.fromEntries(Object.entries(fields).map(([key, value]) => [key, change(value)]));
+
+/** This function gives the names of a list of different texts, or `undefined` for another value. */
+const paramsOf = (value: unknown): readonly string[] | undefined =>
+  Array.isArray(value) && value.every((each) => typeof each === "string") && new Set(value).size === value.length ? value : undefined;
+
+/** This function gives the scope inside a `fn` with these parameters. */
+const within = (scope: Scope, params: readonly string[]): Scope => new Set([...scope, ...params]);
+
+/** The names of the calls that make a construct of the kernel. */
+const FORMS: ReadonlySet<string> = new Set(["if", "and", "or", "fn", "record"]);
+
+/**
+ * This function gives the construct of an op with the name of a form, for example `ops.if` with three arguments. Such
+ * documents come from version 0.1.1 and from a name in backticks. Another document gives `undefined`.
+ */
+const constructOf = (doc: Envelope): Expr | undefined => {
   const op = opOf(doc);
-  if (op !== undefined) {
-    if (!Array.isArray(value)) return NO_TEXT;
-    const precedence = value.length === 2 && hasOwn(PRECEDENCE, op) ? PRECEDENCE[op] : undefined;
-    if (precedence === undefined) return call(op, value);
-    const text = `${formatAt(value[0], precedence, depth + 1, scope)} ${op} ${formatAt(value[1], precedence + 1, depth + 1, scope)}`;
-    return precedence < minPrecedence ? `(${text})` : text;
+  if (op === undefined || !FORMS.has(op) || !Array.isArray(doc.value)) return undefined;
+  const made = app(op, ...(doc.value as readonly unknown[]).map((arg) => (isEnvelope(arg) ? (arg as Expr) : lit(arg))));
+  return opOf(made) === undefined ? made : undefined;
+};
+
+// === Format ===
+
+/** This function gives a segment as the step that the profile writes. A segment of digits is a number in the text. */
+const step = (segment: string, index: number): Json => (index > 0 && /^[0-9]+$/.test(segment) && String(Number(segment)) === segment ? Number(segment) : segment);
+
+/** This function gives a literal as data that the text writes. A value that JSON cannot write becomes `undefined`. */
+const literalData = (value: unknown): Json => {
+  const special = lit(value);
+  if (special.type !== "lit") return special;
+  try {
+    const text = JSON.stringify(value) as string | undefined;
+    return text === undefined ? lit(undefined) : { type: "lit", value: JSON.parse(text) as Json };
+  } catch {
+    return lit(undefined);
   }
-  const kind = keys.length === 1 ? String(keys[0]) : "";
-  const fields = value !== null && typeof value === "object" && !Array.isArray(value) ? (value as Readonly<Record<string, unknown>>) : undefined;
-  switch (kind) {
-    case "ref":
-      return refText(doc.value, scope) ?? NO_TEXT;
-    case "and":
-    case "or":
-      return Array.isArray(value) ? call(kind, value) : NO_TEXT;
-    case "if": {
-      if (fields === undefined || !hasOwn(fields, "test") || !hasOwn(fields, "then")) return NO_TEXT;
-      if (Object.keys(fields).some((k) => k !== "test" && k !== "then" && k !== "else")) return NO_TEXT;
-      return call("if", hasOwn(fields, "else") ? [fields["test"], fields["then"], fields["else"]] : [fields["test"], fields["then"]]);
-    }
-    case "fn": {
-      const params = fields?.["params"];
-      if (fields === undefined || Object.keys(fields).length !== 2 || !hasOwn(fields, "body")) return NO_TEXT;
-      if (!Array.isArray(params) || !params.every((p) => typeof p === "string")) return NO_TEXT;
-      const inner = new Set([...scope, ...(params as readonly string[])]);
-      return `fn(${JSON.stringify(params)}, ${formatAt(fields["body"], 0, depth + 1, inner)})`;
-    }
-    case "record": {
-      if (fields === undefined) return NO_TEXT;
-      const parts = Object.entries(fields).map(([name, field]) => `${JSON.stringify(name)}, ${formatAt(field, 0, depth + 1, scope)}`);
-      return `record(${parts.join(", ")})`;
-    }
-    default:
-      return NO_TEXT;
-  }
+};
+
+/** This function gives a reference as a path from `world`, or a hole when the text reads it as another reference. */
+const refData = (value: Json, scope: Scope): Json => {
+  if (!Array.isArray(value)) return HOLE;
+  const [root, ...steps] = value as readonly Json[];
+  if (!steps.every(isKey)) return HOLE;
+  const path = steps.map(String);
+  const bound = path[0] !== undefined && scope.has(path[0]);
+  // A names path reads a parameter of an enclosing fn. A world path must not have the name of such a parameter.
+  return root === (bound ? "names" : "world") ? { type: "ref", value: ["world", ...path.map(step)] } : HOLE;
+};
+
+/** This function gives the document that the profile writes for a term. A part without a text becomes a hole. */
+const writable = (term: unknown, depth: number, scope: Scope): Json => {
+  if (depth > MAX_DEPTH) return HOLE;
+  if (!isEnvelope(term)) return literalData(term);
+  const literal = literalOf(term);
+  if (literal !== undefined) return literalData(literal.value);
+  const doc = term as Envelope;
+  const value = doc.value;
+  if (doc.name !== undefined || doc.own !== undefined) return HOLE;
+  const sub = (child: Json): Json => writable(child, depth + 1, scope);
+  const construct = constructOf(doc);
+  if (construct !== undefined) return writable(construct, depth, scope);
+  const op = opOf(doc);
+  if (op !== undefined) return Array.isArray(value) ? { type: ["ops", ...op.split(".")], value: value.map(sub) } : HOLE;
+  const keys = typePath(doc.type);
+  const kind = keys?.length === 1 ? String(keys[0]) : "";
+  if (kind === "ref") return refData(value, scope);
+  if (kind === "and" || kind === "or") return Array.isArray(value) ? { type: kind, value: value.map(sub) } : HOLE;
+  if (value === null || typeof value !== "object" || Array.isArray(value)) return HOLE;
+  const fields = value as Fields;
+  if (kind === "record") return { type: kind, value: mapFields(fields, sub) };
+  const names = Object.keys(fields).toSorted().join();
+  if (kind === "if") return names === "test,then" || names === "else,test,then" ? { type: kind, value: mapFields(fields, sub) } : HOLE;
+  const params = kind === "fn" && names === "body,params" ? paramsOf(fields["params"]) : undefined;
+  if (params === undefined) return HOLE;
+  return { type: "fn", value: { params: [...params], body: writable(fields["body"], depth + 1, within(scope, params)) } };
 };
 
 /**
  * This function gives the canonical one-line text of an expression. `parseExpr` reads the text back to an equal
  * document. Three limits apply. A literal that JSON cannot write gives `undefined`, and a special value inside an
  * array or an object gives its JSON form. A part that the text cannot write gives `…`, which is not valid text.
- * Examples are a `let`, a `list`, a `call` construct and a part deeper than 1000 levels.
+ * Examples are a `let`, a `list`, a `call` construct and a part deeper than 512 levels.
  */
-export const formatExpr = (e: Expr): string => formatAt(e, 0, 0, new Set());
+export const formatExpr = (e: Expr): string => {
+  const text = print(FORMULA_SYNTAX, writable(e, 0, new Set()));
+  return text.ok ? text.value : NO_TEXT;
+};
 
 // === Parse ===
 
-/** The failure of a parse. The parser throws it, and `parseExpr` gives it as a result. */
-class ParseFailure extends Error {
-  readonly offset: number;
-  constructor(message: string, offset: number) {
-    super(message);
-    this.offset = offset;
+/** The stop of a document that is deeper than the kernel evaluates, for example a long chain of `+`. */
+class TooDeep extends Error {}
+
+/** This function gives each reference its root and each segment its text. `depth` is the level of the term. */
+const resolved = (term: Json, depth: number, scope: Scope): Json => {
+  if (depth > MAX_DEPTH) throw new TooDeep();
+  if (!isEnvelope(term) || literalOf(term) !== undefined) return term;
+  const construct = constructOf(term);
+  if (construct !== undefined) return resolved(construct, depth, scope);
+  const { type, value } = term;
+  const sub = (child: Json): Json => resolved(child, depth + 1, scope);
+  if (type === "ref") {
+    const path = (value as readonly Json[]).slice(1).map(String);
+    return { type, value: [path[0] !== undefined && scope.has(path[0]) ? "names" : "world", ...path] };
   }
-}
-
-/** A parsed expression with its height: the number of levels below its root. */
-type Parsed = { readonly expr: Expr; readonly height: number };
-
-const NUMBER = /(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?/y;
-const NAME_AT = /[A-Za-z_$][A-Za-z0-9_$]*/y;
-const DIGITS_AT = /[0-9]+/y;
-
-const leaf = (expr: Expr): Parsed => ({ expr, height: 0 });
-
-/** The parser keeps its position and its nesting in one object. Each method reads at the position. */
-const makeParser = (text: string) => {
-  let pos = 0;
-  let nesting = 0;
-
-  const fail = (message: string, offset: number = pos): never => {
-    throw new ParseFailure(message, offset);
-  };
-  const skip = (): void => {
-    while (pos < text.length && /\s/.test(text[pos]!)) pos++;
-  };
-  const at = (pattern: RegExp): string | undefined => {
-    pattern.lastIndex = pos;
-    const m = pattern.exec(text);
-    return m ? m[0] : undefined;
-  };
-  const enter = (offset: number): void => {
-    if (++nesting > MAX_DEPTH) fail(`The expression is deeper than ${String(MAX_DEPTH)} levels.`, offset);
-  };
-  const apply = (op: string, args: readonly Parsed[], offset: number): Parsed => {
-    const height = 1 + args.reduce((h, a) => Math.max(h, a.height), 0);
-    if (height > MAX_DEPTH) fail(`The expression is deeper than ${String(MAX_DEPTH)} levels.`, offset);
-    return { expr: app(op, ...args.map((a) => a.expr)), height };
-  };
-
-  /** This function reads a backtick name. Two backticks in the name are one backtick. */
-  const quoted = (): string => {
-    const start = pos;
-    pos++;
-    let out = "";
-    for (;;) {
-      if (pos >= text.length) return fail("A backtick is missing at the end of the name.", start);
-      const c = text[pos]!;
-      if (c === "`") {
-        if (text[pos + 1] === "`") {
-          out += "`";
-          pos += 2;
-          continue;
-        }
-        pos++;
-        return out;
-      }
-      out += c;
-      pos++;
-    }
-  };
-
-  const string = (): Parsed => {
-    const start = pos;
-    pos++;
-    while (pos < text.length && text[pos] !== '"') pos += text[pos] === "\\" ? 2 : 1;
-    if (pos >= text.length) return fail("A closing quote is missing.", start);
-    pos++;
-    try {
-      return leaf(lit(JSON.parse(text.slice(start, pos)) as unknown));
-    } catch {
-      return fail("The string is not valid JSON.", start);
-    }
-  };
-
-  const number = (negative: boolean, start: number): Parsed => {
-    const digits = at(NUMBER);
-    if (digits !== undefined) {
-      pos += digits.length;
-      const n = Number(digits);
-      return leaf(lit(negative ? -n : n));
-    }
-    const name = at(NAME_AT);
-    if (name === "Infinity" || name === "NaN") {
-      pos += name.length;
-      const n = KEYWORDS.get(name) as number;
-      return leaf(lit(negative ? -n : n));
-    }
-    return fail("A minus sign is valid only before a number. For another value, write 0 - x.", start);
-  };
-
-  /** This function reads the elements of an array or an object literal. Each element must be a literal. */
-  const literalValue = (kind: "array" | "object"): unknown => {
-    skip();
-    const start = pos;
-    const element = literalOf(binary(0).expr);
-    if (element === undefined) {
-      return fail(
-        kind === "array"
-          ? "An element of an array literal is not a literal. Write array(...) for computed elements."
-          : "A value of an object literal is not a literal. Write record(...) for computed values.",
-        start,
-      );
-    }
-    return element.value;
-  };
-
-  const array = (): Parsed => {
-    const open = pos;
-    enter(open);
-    pos++;
-    const values: unknown[] = [];
-    skip();
-    if (text[pos] === "]") {
-      pos++;
-    } else {
-      for (;;) {
-        values.push(literalValue("array"));
-        skip();
-        if (text[pos] === ",") {
-          pos++;
-          skip();
-          if (text[pos] === "]") fail("An element is missing after the comma.");
-          continue;
-        }
-        if (text[pos] === "]") {
-          pos++;
-          break;
-        }
-        if (pos >= text.length) fail("A closing bracket is missing.", open);
-        fail("A comma or a closing bracket is missing.");
-      }
-    }
-    nesting--;
-    return leaf(lit(values));
-  };
-
-  const object = (): Parsed => {
-    const open = pos;
-    enter(open);
-    pos++;
-    const entries: [string, unknown][] = [];
-    skip();
-    if (text[pos] === "}") {
-      pos++;
-    } else {
-      for (;;) {
-        skip();
-        if (text[pos] !== '"') fail("A key of an object literal is not a JSON string.");
-        const key = string().expr;
-        skip();
-        if (text[pos] !== ":") fail("A colon is missing after the key.");
-        pos++;
-        entries.push([String((key as { value: unknown }).value), literalValue("object")]);
-        skip();
-        if (text[pos] === ",") {
-          pos++;
-          continue;
-        }
-        if (text[pos] === "}") {
-          pos++;
-          break;
-        }
-        if (pos >= text.length) fail("A closing brace is missing.", open);
-        fail("A comma or a closing brace is missing.");
-      }
-    }
-    nesting--;
-    // fromEntries makes own data properties, thus a key "__proto__" stays a key
-    return leaf(lit(Object.fromEntries(entries)));
-  };
-
-  const args = (op: string, start: number): Parsed => {
-    const open = pos;
-    enter(open);
-    pos++;
-    const out: Parsed[] = [];
-    skip();
-    if (text[pos] === ")") {
-      pos++;
-    } else {
-      for (;;) {
-        skip();
-        if (text[pos] === ")" || text[pos] === ",") fail("An argument is missing.");
-        out.push(binary(0));
-        skip();
-        if (text[pos] === ",") {
-          pos++;
-          skip();
-          if (text[pos] === ")") fail("An argument is missing after the comma.");
-          continue;
-        }
-        if (text[pos] === ")") {
-          pos++;
-          break;
-        }
-        if (pos >= text.length) fail("A closing parenthesis is missing.", open);
-        fail("A comma or a closing parenthesis is missing.");
-      }
-    }
-    nesting--;
-    return apply(op, out, start);
-  };
-
-  /** This function reads a name, then a call, a path or a keyword literal. */
-  const named = (): Parsed => {
-    const start = pos;
-    let first: string;
-    let plain = false;
-    if (text[pos] === "`") {
-      first = quoted();
-    } else {
-      first = at(NAME_AT)!;
-      pos += first.length;
-      plain = true;
-    }
-    skip();
-    if (text[pos] === "(") return args(first, start);
-    if (text[pos] !== "." && plain && KEYWORDS.has(first)) return leaf(lit(KEYWORDS.get(first)));
-    const path = [first];
-    while (text[pos] === ".") {
-      pos++;
-      skip();
-      const c = text[pos];
-      if (c === "`") path.push(quoted());
-      else {
-        const segment = at(NAME_AT) ?? at(DIGITS_AT);
-        if (segment === undefined) return fail("A segment is missing after the dot.");
-        pos += segment.length;
-        path.push(segment);
-      }
-      skip();
-    }
-    if (text[pos] === "(") fail("An op name has no dots. Write the name in backticks.", start);
-    return leaf(ref(...path));
-  };
-
-  const primary = (): Parsed => {
-    skip();
-    const c = text[pos];
-    if (c === undefined) return fail("An expression is missing.");
-    if (c === '"') return string();
-    if (c === "[") return array();
-    if (c === "{") return object();
-    if (c === "`" || /[A-Za-z_$]/.test(c)) return named();
-    if (c === "-") {
-      const start = pos;
-      pos++;
-      skip();
-      return number(true, start);
-    }
-    if (/[0-9]/.test(c)) return number(false, pos);
-    if (c === ".") {
-      pos++;
-      return leaf(ref());
-    }
-    if (c === "(") {
-      const open = pos;
-      enter(open);
-      pos++;
-      const inner = binary(0);
-      skip();
-      if (text[pos] !== ")") fail("A closing parenthesis is missing.", pos >= text.length ? open : pos);
-      pos++;
-      nesting--;
-      return inner;
-    }
-    return fail(`This character is not valid here: ${c}`);
-  };
-
-  const operator = (): string | undefined => {
-    const two = text.slice(pos, pos + 2);
-    if (two === "<=" || two === ">=") return two;
-    const one = text[pos];
-    return one !== undefined && hasOwn(PRECEDENCE, one) ? one : undefined;
-  };
-
-  /** This function reads an infix expression by precedence climbing. Each op is left-associative. */
-  function binary(minPrecedence: number): Parsed {
-    let left = primary();
-    for (;;) {
-      skip();
-      const op = operator();
-      if (op === undefined) return left;
-      const precedence = PRECEDENCE[op]!;
-      if (precedence < minPrecedence) return left;
-      const offset = pos;
-      pos += op.length;
-      skip();
-      if (pos >= text.length) fail(`An operand is missing after ${op}.`);
-      const right = binary(precedence + 1);
-      left = apply(op, [left, right], offset);
-    }
+  if (type === "fn") {
+    const { params, body } = value as Fields;
+    const names = paramsOf(params);
+    // A fn without a list of different names is not the construct. It stays an op, thus the evaluation names the fault.
+    if (names === undefined) return { type: ["ops", "fn"], value: [sub(params as Json), sub(body as Json)] };
+    return { type, value: { params: [...names], body: resolved(body as Json, depth + 1, within(scope, names)) } };
   }
+  return { type, value: Array.isArray(value) ? value.map(sub) : mapFields(value as Fields, sub) };
+};
 
-  const parse = (): Expr => {
-    const result = binary(0).expr;
-    skip();
-    if (pos < text.length) fail("The text continues after the expression.");
-    return result;
-  };
-
-  return { parse, position: (): number => pos };
+const failure = (issues: readonly SyntaxIssue[]): ParseResult => {
+  const [first] = issues;
+  return { ok: false, message: first?.message ?? "The text is not valid.", offset: first?.offset ?? 0, issues };
 };
 
 /**
@@ -468,12 +205,13 @@ const makeParser = (text: string) => {
  * message and the 0-based character offset of the problem.
  */
 export const parseExpr = (text: string): ParseResult => {
-  const parser = makeParser(text);
+  const result = parse(FORMULA_SYNTAX, text);
+  if (!result.ok) return failure(result.issues);
   try {
-    return { ok: true, expr: parser.parse() };
+    const doc = resolved(result.doc, 0, new Set());
+    return { ok: true, expr: isEnvelope(doc) ? doc : lit(doc) };
   } catch (error) {
-    if (error instanceof ParseFailure) return { ok: false, message: error.message, offset: error.offset };
-    if (error instanceof RangeError) return { ok: false, message: "The expression is too deep.", offset: parser.position() };
-    throw error;
+    if (!(error instanceof TooDeep)) throw error;
+    return failure([{ offset: 0, length: text.length, message: `The expression is deeper than ${String(MAX_DEPTH)} levels.` }]);
   }
 };
