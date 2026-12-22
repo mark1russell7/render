@@ -387,28 +387,28 @@ export declare function upgradeFormat(data: unknown, options?: ReadOptions & {
 export declare function upgradeShipped(page: StoredPage, upgrade: ShippedUpgrade, at: string): Result<UpgradeResult, readonly PageProblem[]>;
 
 ### build/page.chunk.d.ts#ATTR_BLOCK_FALLBACK
-declare const ATTR_BLOCK_FALLBACK = "page.block.fallback";
+export declare const ATTR_BLOCK_FALLBACK = "page.block.fallback";
 
 ### build/page.chunk.d.ts#ATTR_BLOCK_ID
-declare const ATTR_BLOCK_ID = "page.block.id";
+export declare const ATTR_BLOCK_ID = "page.block.id";
 
 ### build/page.chunk.d.ts#ATTR_BLOCK_VIEW
-declare const ATTR_BLOCK_VIEW = "page.block.view";
+export declare const ATTR_BLOCK_VIEW = "page.block.view";
 
 ### build/page.chunk.d.ts#ATTR_LIVE_OUTCOME
-declare const ATTR_LIVE_OUTCOME = "page.live.outcome";
+export declare const ATTR_LIVE_OUTCOME = "page.live.outcome";
 
 ### build/page.chunk.d.ts#ATTR_MOUNT_CANCELLED
-declare const ATTR_MOUNT_CANCELLED = "page.block.mount.cancelled";
+export declare const ATTR_MOUNT_CANCELLED = "page.block.mount.cancelled";
 
 ### build/page.chunk.d.ts#ATTR_TAB_CAUSE
-declare const ATTR_TAB_CAUSE = "page.layout.tab.cause";
+export declare const ATTR_TAB_CAUSE = "page.layout.tab.cause";
 
 ### build/page.chunk.d.ts#ATTR_UPDATE_REASON
-declare const ATTR_UPDATE_REASON = "page.block.update.reason";
+export declare const ATTR_UPDATE_REASON = "page.block.update.reason";
 
 ### build/page.chunk.d.ts#ActionOutcome
-type ActionOutcome = {
+export type ActionOutcome = {
   readonly kind: "set";
   readonly action: string;
   readonly field: string;
@@ -427,32 +427,32 @@ type ActionOutcome = {
 };
 
 ### build/page.chunk.d.ts#AdaptMount
-type AdaptMount = (mount: Mount & ComponentMount, plan: BlockPart) => Mount;
+export type AdaptMount = (mount: Mount & ComponentMount, plan: BlockPart) => Mount;
 
 ### build/page.chunk.d.ts#AddressOptions
-interface AddressOptions {
+export interface AddressOptions {
   readonly base?: string;
   readonly address?: (module: ModuleAddress, version: string) => string | undefined;
 }
 
 ### build/page.chunk.d.ts#AddressProblem
-interface AddressProblem {
+export interface AddressProblem {
   readonly kind: "address" | "version";
   readonly words: string;
 }
 
 ### build/page.chunk.d.ts#BLOCK_ATTRIBUTE
-declare const BLOCK_ATTRIBUTE = "data-page-block";
+export declare const BLOCK_ATTRIBUTE = "data-page-block";
 
 ### build/page.chunk.d.ts#BLOCK_METRICS
-declare const BLOCK_METRICS: {
+export declare const BLOCK_METRICS: {
   readonly mountDuration: "page.block.mount.duration";
   readonly updateDuration: "page.block.update.duration";
   readonly problems: "page.block.problems";
 };
 
 ### build/page.chunk.d.ts#BlockHandle
-interface BlockHandle {
+export interface BlockHandle {
   readonly element: HTMLElement;
   readonly ready: Promise<boolean>;
   update(plan: DrawPlan): void;
@@ -460,25 +460,25 @@ interface BlockHandle {
 }
 
 ### build/page.chunk.d.ts#BlockMounter
-interface BlockMounter {
+export interface BlockMounter {
   mount(container: Element, plan: DrawPlan): BlockHandle;
   setTheme(theme: Theme): void;
 }
 
 ### build/page.chunk.d.ts#BlockPart
-type BlockPart = Pick<DrawPlan, "block" | "view" | "module" | "version" | "props" | "data">;
+export type BlockPart = Pick<DrawPlan, "block" | "view" | "module" | "version" | "props" | "data">;
 
 ### build/page.chunk.d.ts#BlockProblem
-interface BlockProblem extends Omit<LoadProblem, "kind"> {
+export interface BlockProblem extends Omit<LoadProblem, "kind"> {
   readonly kind: BlockProblemKind;
   readonly block: string;
 }
 
 ### build/page.chunk.d.ts#BlockProblemKind
-type BlockProblemKind = LoadProblemKind | "mount" | "update" | "module" | "unmount";
+export type BlockProblemKind = LoadProblemKind | "mount" | "update" | "module" | "unmount";
 
 ### build/page.chunk.d.ts#CallRequest
-interface CallRequest {
+export interface CallRequest {
   readonly procedure: string;
   readonly input: Json;
   readonly from: string;
@@ -486,7 +486,7 @@ interface CallRequest {
 }
 
 ### build/page.chunk.d.ts#ComponentInput
-interface ComponentInput<Props = unknown, Rows = unknown> {
+export interface ComponentInput<Props = unknown, Rows = unknown> {
   readonly props?: Props | null | undefined;
   readonly rows?: Rows | null | undefined;
   readonly emit: (event: string, payload?: unknown) => void;
@@ -496,49 +496,49 @@ interface ComponentInput<Props = unknown, Rows = unknown> {
 }
 
 ### build/page.chunk.d.ts#ComponentLogger
-interface ComponentLogger {
+export interface ComponentLogger {
   warn(message: string, attributes: Readonly<Record<string, string>>): void;
 }
 
 ### build/page.chunk.d.ts#ComponentMount
-type ComponentMount<Props = unknown, Rows = unknown> = (element: HTMLElement, input: ComponentInput<Props, Rows>) => MountedComponent<Props, Rows>;
+export type ComponentMount<Props = unknown, Rows = unknown> = (element: HTMLElement, input: ComponentInput<Props, Rows>) => MountedComponent<Props, Rows>;
 
 ### build/page.chunk.d.ts#ComponentTelemetry
-interface ComponentTelemetry {
+export interface ComponentTelemetry {
   readonly tracer?: Tracer | undefined;
   readonly meter?: Meter | undefined;
 }
 
 ### build/page.chunk.d.ts#FALLBACK_ATTRIBUTE
-declare const FALLBACK_ATTRIBUTE = "data-page-fallback";
+export declare const FALLBACK_ATTRIBUTE = "data-page-fallback";
 
 ### build/page.chunk.d.ts#FollowedTheme
-interface FollowedTheme {
+export interface FollowedTheme {
   readonly theme: Theme;
   stop(): void;
 }
 
 ### build/page.chunk.d.ts#LAYOUT_ATTRIBUTE
-declare const LAYOUT_ATTRIBUTE = "data-page-layout";
+export declare const LAYOUT_ATTRIBUTE = "data-page-layout";
 
 ### build/page.chunk.d.ts#LAYOUT_METRICS
-declare const LAYOUT_METRICS: {
+export declare const LAYOUT_METRICS: {
   readonly tabChanges: "page.layout.tab.changes";
 };
 
 ### build/page.chunk.d.ts#LIVE_ATTRIBUTE
-declare const LIVE_ATTRIBUTE = "data-page-live";
+export declare const LIVE_ATTRIBUTE = "data-page-live";
 
 ### build/page.chunk.d.ts#LIVE_GAP_MS
-declare const LIVE_GAP_MS = 2e3;
+export declare const LIVE_GAP_MS = 2e3;
 
 ### build/page.chunk.d.ts#LIVE_METRICS
-declare const LIVE_METRICS: {
+export declare const LIVE_METRICS: {
   readonly words: "page.live.words";
 };
 
 ### build/page.chunk.d.ts#LayoutOptions
-interface LayoutOptions {
+export interface LayoutOptions {
   readonly document?: Document;
   readonly id?: string;
   readonly onTab?: (path: LayoutPath, index: number) => void;
@@ -546,32 +546,32 @@ interface LayoutOptions {
 }
 
 ### build/page.chunk.d.ts#LiveClock
-interface LiveClock {
+export interface LiveClock {
   now(): number;
   after(ms: number, run: () => void): () => void;
 }
 
 ### build/page.chunk.d.ts#LiveGate
-interface LiveGate {
+export interface LiveGate {
   say(words: string, priority?: LivePriority): void;
   stop(): void;
 }
 
 ### build/page.chunk.d.ts#LiveOutcome
-type LiveOutcome = "said" | "waited" | "replaced" | "dropped";
+export type LiveOutcome = "said" | "waited" | "replaced" | "dropped";
 
 ### build/page.chunk.d.ts#LivePriority
-type LivePriority = "routine" | "error";
+export type LivePriority = "routine" | "error";
 
 ### build/page.chunk.d.ts#LiveRegion
-interface LiveRegion {
+export interface LiveRegion {
   readonly element: HTMLElement;
   announce(words: string, priority?: LivePriority): void;
   remove(): void;
 }
 
 ### build/page.chunk.d.ts#LiveRegionOptions
-interface LiveRegionOptions {
+export interface LiveRegionOptions {
   readonly document?: Document;
   readonly parent?: Element;
   readonly gapMs?: number;
@@ -579,7 +579,7 @@ interface LiveRegionOptions {
 }
 
 ### build/page.chunk.d.ts#LoadProblem
-interface LoadProblem {
+export interface LoadProblem {
   readonly kind: LoadProblemKind;
   readonly module: ModuleAddress;
   readonly version: string;
@@ -588,48 +588,48 @@ interface LoadProblem {
 }
 
 ### build/page.chunk.d.ts#LoadProblemKind
-type LoadProblemKind = "address" | "version" | "import" | "export";
+export type LoadProblemKind = "address" | "version" | "import" | "export";
 
 ### build/page.chunk.d.ts#LoadedModule
-interface LoadedModule {
+export interface LoadedModule {
   readonly url: string;
   readonly mount: ModuleExport;
 }
 
 ### build/page.chunk.d.ts#LoaderOptions
-interface LoaderOptions extends AddressOptions {
+export interface LoaderOptions extends AddressOptions {
   readonly load?: (url: string) => Promise<unknown>;
 }
 
 ### build/page.chunk.d.ts#MISSING_PART
-declare const MISSING_PART = "missing";
+export declare const MISSING_PART = "missing";
 
 ### build/page.chunk.d.ts#MOUNT_SPAN
-declare const MOUNT_SPAN = "page.block.mount";
+export declare const MOUNT_SPAN = "page.block.mount";
 
 ### build/page.chunk.d.ts#ModuleExport
-type ModuleExport = (...args: never[]) => unknown;
+export type ModuleExport = (...args: never[]) => unknown;
 
 ### build/page.chunk.d.ts#ModuleLoader
-interface ModuleLoader {
+export interface ModuleLoader {
   load(plan: ModuleRef): Promise<Result<LoadedModule, LoadProblem>>;
 }
 
 ### build/page.chunk.d.ts#ModuleRef
-type ModuleRef = Pick<DrawPlan, "module" | "version">;
+export type ModuleRef = Pick<DrawPlan, "module" | "version">;
 
 ### build/page.chunk.d.ts#Mount
-type Mount<Props = unknown, Data = unknown> = (root: ShadowRoot, input: MountInput<Props, Data>) => Mounted<Props, Data>;
+export type Mount<Props = unknown, Data = unknown> = (root: ShadowRoot, input: MountInput<Props, Data>) => Mounted<Props, Data>;
 
 ### build/page.chunk.d.ts#MountInput
-interface MountInput<Props = unknown, Data = unknown> extends ViewInput<Props, Data> {
+export interface MountInput<Props = unknown, Data = unknown> extends ViewInput<Props, Data> {
   readonly emit: (event: string, payload?: unknown) => void;
   readonly announce: (words: string, priority?: LivePriority) => void;
   readonly addStyle: (css: string) => void;
 }
 
 ### build/page.chunk.d.ts#MountPageOptions
-interface MountPageOptions extends Pick<PageStateOptions, "procedures" | "call" | "adapters" | "runStep" | "shapes" | "link"> {
+export interface MountPageOptions extends Pick<PageStateOptions, "procedures" | "call" | "adapters" | "runStep" | "shapes" | "link"> {
   readonly catalog: Catalog;
   readonly onLink?: (link: Record<string, Json>) => void;
   readonly table?: string;
@@ -645,26 +645,26 @@ interface MountPageOptions extends Pick<PageStateOptions, "procedures" | "call" 
 }
 
 ### build/page.chunk.d.ts#MountPlanOptions
-interface MountPlanOptions {
+export interface MountPlanOptions {
   readonly css?: string;
   readonly logger?: ComponentLogger;
   readonly telemetry?: ComponentTelemetry;
 }
 
 ### build/page.chunk.d.ts#Mounted
-interface Mounted<Props = unknown, Data = unknown> {
+export interface Mounted<Props = unknown, Data = unknown> {
   update(input: ViewInput<Props, Data>): void;
   unmount(): void;
 }
 
 ### build/page.chunk.d.ts#MountedComponent
-interface MountedComponent<Props = unknown, Rows = unknown> {
+export interface MountedComponent<Props = unknown, Rows = unknown> {
   update(rows: Rows | null | undefined, props?: Props | null): void;
   destroy(): void;
 }
 
 ### build/page.chunk.d.ts#MountedPage
-interface MountedPage {
+export interface MountedPage {
   readonly state: PageState;
   readonly layout: PageLayout;
   readonly ready: Promise<boolean>;
@@ -673,7 +673,7 @@ interface MountedPage {
 }
 
 ### build/page.chunk.d.ts#MounterOptions
-interface MounterOptions {
+export interface MounterOptions {
   readonly loader: ModuleLoader;
   readonly theme: Theme;
   readonly onEvent: (block: string, event: string, payload: unknown) => void;
@@ -685,13 +685,13 @@ interface MounterOptions {
 }
 
 ### build/page.chunk.d.ts#PROCEDURE_SOURCE
-declare const PROCEDURE_SOURCE = "procedure";
+export declare const PROCEDURE_SOURCE = "procedure";
 
 ### build/page.chunk.d.ts#PageCaller
-type PageCaller = (request: CallRequest) => unknown;
+export type PageCaller = (request: CallRequest) => unknown;
 
 ### build/page.chunk.d.ts#PageLayout
-interface PageLayout {
+export interface PageLayout {
   readonly element: HTMLElement;
   slot(block: string): HTMLElement | undefined;
   select(path: LayoutPath, index: number): boolean;
@@ -699,7 +699,7 @@ interface PageLayout {
 }
 
 ### build/page.chunk.d.ts#PageMountProblem
-interface PageMountProblem {
+export interface PageMountProblem {
   readonly kind: PageMountProblemKind;
   readonly block?: string;
   readonly words: string;
@@ -708,10 +708,10 @@ interface PageMountProblem {
 }
 
 ### build/page.chunk.d.ts#PageMountProblemKind
-type PageMountProblemKind = "page" | "theme" | "table" | "runtime" | "view";
+export type PageMountProblemKind = "page" | "theme" | "table" | "runtime" | "view";
 
 ### build/page.chunk.d.ts#PageState
-interface PageState {
+export interface PageState {
   readonly store: PageStore;
   values(): Record<string, Json>;
   facts(): {
@@ -727,7 +727,7 @@ interface PageState {
 }
 
 ### build/page.chunk.d.ts#PageStateOptions
-interface PageStateOptions {
+export interface PageStateOptions {
   readonly procedures: ProcedureLookup;
   readonly call: PageCaller;
   readonly adapters?: SourceAdapters;
@@ -740,41 +740,41 @@ interface PageStateOptions {
 }
 
 ### build/page.chunk.d.ts#PageStore
-interface PageStore {
+export interface PageStore {
   readonly nodes: ReadonlyMap<NodeId, Node>;
   readonly epochStats: EpochStats | null;
 }
 
 ### build/page.chunk.d.ts#REDUCED_MOTION
-declare const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
+export declare const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
 
 ### build/page.chunk.d.ts#ROW_BREAK_PX
-declare const ROW_BREAK_PX = 600;
+export declare const ROW_BREAK_PX = 600;
 
 ### build/page.chunk.d.ts#ReadThemeOptions
-interface ReadThemeOptions {
+export interface ReadThemeOptions {
   readonly from?: Readonly<Partial<Record<ThemeToken, TokenName>>>;
   readonly more?: readonly TokenName[];
 }
 
 ### build/page.chunk.d.ts#RuntimeProblem
-type RuntimeProblem = PageMountProblem | BlockProblem | StateProblem;
+export type RuntimeProblem = PageMountProblem | BlockProblem | StateProblem;
 
 ### build/page.chunk.d.ts#SLOT_ATTRIBUTE
-declare const SLOT_ATTRIBUTE = "data-page-slot";
+export declare const SLOT_ATTRIBUTE = "data-page-slot";
 
 ### build/page.chunk.d.ts#STATE_SOURCE
-declare const STATE_SOURCE = "state";
+export declare const STATE_SOURCE = "state";
 
 ### build/page.chunk.d.ts#StateChange
-interface StateChange {
+export interface StateChange {
   readonly state: readonly string[];
   readonly bound: readonly string[];
   readonly calls: readonly string[];
 }
 
 ### build/page.chunk.d.ts#StateProblem
-interface StateProblem {
+export interface StateProblem {
   readonly kind: StateProblemKind;
   readonly action?: string;
   readonly binding?: string;
@@ -784,106 +784,106 @@ interface StateProblem {
 }
 
 ### build/page.chunk.d.ts#StateProblemKind
-type StateProblemKind = "refused" | "invalid" | "call" | "output" | "binding";
+export type StateProblemKind = "refused" | "invalid" | "call" | "output" | "binding";
 
 ### build/page.chunk.d.ts#THEME_TOKENS
-declare const THEME_TOKENS: readonly ["--bg", "--panel", "--soft", "--line", "--ink", "--muted", "--faint", "--accent", "--accent-soft", "--on-accent", "--series-1", "--series-2", "--series-3", "--series-4", "--font-body", "--font-mono"];
+export declare const THEME_TOKENS: readonly ["--bg", "--panel", "--soft", "--line", "--ink", "--muted", "--faint", "--accent", "--accent-soft", "--on-accent", "--series-1", "--series-2", "--series-3", "--series-4", "--font-body", "--font-mono"];
 
 ### build/page.chunk.d.ts#TabCause
-type TabCause = "click" | "key" | "host";
+export type TabCause = "click" | "key" | "host";
 
 ### build/page.chunk.d.ts#TabListName
-type TabListName = {
+export type TabListName = {
   readonly label: string;
 } | {
   readonly labelledBy: string;
 };
 
 ### build/page.chunk.d.ts#TableView
-interface TableView extends ModuleRef {
+export interface TableView extends ModuleRef {
   readonly view: string;
   readonly props?: unknown;
 }
 
 ### build/page.chunk.d.ts#Theme
-interface Theme {
+export interface Theme {
   readonly scheme: "light" | "dark";
   readonly tokens: ThemeTokens;
   readonly motion?: "full" | "reduce";
 }
 
 ### build/page.chunk.d.ts#ThemeToken
-type ThemeToken = (typeof THEME_TOKENS)[number];
+export type ThemeToken = (typeof THEME_TOKENS)[number];
 
 ### build/page.chunk.d.ts#ThemeTokens
-type ThemeTokens = Readonly<Record<ThemeToken, string>> & Readonly<Record<TokenName, string>>;
+export type ThemeTokens = Readonly<Record<ThemeToken, string>> & Readonly<Record<TokenName, string>>;
 
 ### build/page.chunk.d.ts#TokenName
-type TokenName = `--${string}`;
+export type TokenName = `--${string}`;
 
 ### build/page.chunk.d.ts#UPDATE_SPAN
-declare const UPDATE_SPAN = "page.block.update";
+export declare const UPDATE_SPAN = "page.block.update";
 
 ### build/page.chunk.d.ts#ViewInput
-interface ViewInput<Props = unknown, Data = unknown> {
+export interface ViewInput<Props = unknown, Data = unknown> {
   readonly props: Props;
   readonly data?: Data;
   readonly theme: Theme;
 }
 
 ### build/page.chunk.d.ts#bindNode
-declare const bindNode: (binding: string) => NodeId;
+export declare const bindNode: (binding: string) => NodeId;
 
 ### build/page.chunk.d.ts#bindingReads
-declare function bindingReads(binding: Binding, fields: readonly string[]): string[];
+export declare function bindingReads(binding: Binding, fields: readonly string[]): string[];
 
 ### build/page.chunk.d.ts#blockMounter
-declare function blockMounter(options: MounterOptions): BlockMounter;
+export declare function blockMounter(options: MounterOptions): BlockMounter;
 
 ### build/page.chunk.d.ts#boundNode
-declare const boundNode: (binding: string) => NodeId;
+export declare const boundNode: (binding: string) => NodeId;
 
 ### build/page.chunk.d.ts#callNode
-declare const callNode: (block: string) => NodeId;
+export declare const callNode: (block: string) => NodeId;
 
 ### build/page.chunk.d.ts#followTheme
-declare function followTheme(element: Element, onTheme: (theme: Theme) => void, options?: ReadThemeOptions): Result<FollowedTheme, readonly TokenName[]>;
+export declare function followTheme(element: Element, onTheme: (theme: Theme) => void, options?: ReadThemeOptions): Result<FollowedTheme, readonly TokenName[]>;
 
 ### build/page.chunk.d.ts#liveGate
-declare function liveGate(write: (words: string) => void, gapMs?: number, clock?: LiveClock): LiveGate;
+export declare function liveGate(write: (words: string) => void, gapMs?: number, clock?: LiveClock): LiveGate;
 
 ### build/page.chunk.d.ts#liveRegion
-declare function liveRegion(options?: LiveRegionOptions): LiveRegion;
+export declare function liveRegion(options?: LiveRegionOptions): LiveRegion;
 
 ### build/page.chunk.d.ts#moduleAddress
-declare function moduleAddress(plan: ModuleRef, options?: AddressOptions): Result<string, AddressProblem>;
+export declare function moduleAddress(plan: ModuleRef, options?: AddressOptions): Result<string, AddressProblem>;
 
 ### build/page.chunk.d.ts#moduleLoader
-declare function moduleLoader(options?: LoaderOptions): ModuleLoader;
+export declare function moduleLoader(options?: LoaderOptions): ModuleLoader;
 
 ### build/page.chunk.d.ts#mountPage
-declare function mountPage(container: Element, page: unknown, options: MountPageOptions): Result<MountedPage, PageMountProblem>;
+export declare function mountPage(container: Element, page: unknown, options: MountPageOptions): Result<MountedPage, PageMountProblem>;
 
 ### build/page.chunk.d.ts#mountPlan
-declare function mountPlan<Props = unknown, Rows = unknown>(mount: ComponentMount<Props, Rows>, options?: MountPlanOptions): Mount<Props, Rows>;
+export declare function mountPlan<Props = unknown, Rows = unknown>(mount: ComponentMount<Props, Rows>, options?: MountPlanOptions): Mount<Props, Rows>;
 
 ### build/page.chunk.d.ts#pageLayout
-declare function pageLayout(container: Element, layout: LayoutNode, options?: LayoutOptions): PageLayout;
+export declare function pageLayout(container: Element, layout: LayoutNode, options?: LayoutOptions): PageLayout;
 
 ### build/page.chunk.d.ts#pageState
-declare function pageState(page: unknown, options: PageStateOptions): Result<PageState, readonly PageProblem[]>;
+export declare function pageState(page: unknown, options: PageStateOptions): Result<PageState, readonly PageProblem[]>;
 
 ### build/page.chunk.d.ts#readTheme
-declare function readTheme(element: Element, options?: ReadThemeOptions): Result<Theme, readonly TokenName[]>;
+export declare function readTheme(element: Element, options?: ReadThemeOptions): Result<Theme, readonly TokenName[]>;
 
 ### build/page.chunk.d.ts#stateNode
-declare const stateNode: (field: string) => NodeId;
+export declare const stateNode: (field: string) => NodeId;
 
 ### build/page.chunk.d.ts#tabKeyTarget
-declare function tabKeyTarget(key: string, index: number, count: number, rtl?: boolean): number | undefined;
+export declare function tabKeyTarget(key: string, index: number, count: number, rtl?: boolean): number | undefined;
 
 ### build/plan.chunk.d.ts#ActionRun
-type ActionRun = {
+export type ActionRun = {
   readonly kind: "call";
   readonly action: string;
   readonly procedure: string;
@@ -897,16 +897,16 @@ type ActionRun = {
 };
 
 ### build/plan.chunk.d.ts#Arg
-type Arg = Json;
+export type Arg = Json;
 
 ### build/plan.chunk.d.ts#ArgValues
-interface ArgValues {
+export interface ArgValues {
   readonly event?: Json;
   readonly state?: Readonly<Record<string, Json>>;
 }
 
 ### build/plan.chunk.d.ts#Block
-interface Block {
+export interface Block {
   readonly view: string;
   readonly major?: number;
   readonly props?: Json;
@@ -918,32 +918,32 @@ interface Block {
 }
 
 ### build/plan.chunk.d.ts#BlockPlan
-type BlockPlan = DrawPlan | MissingPlan | HiddenPlan;
+export type BlockPlan = DrawPlan | MissingPlan | HiddenPlan;
 
 ### build/plan.chunk.d.ts#CallCommand
-interface CallCommand {
+export interface CallCommand {
   readonly call: Envelope;
   readonly into?: string;
 }
 
 ### build/plan.chunk.d.ts#CallMark
-type CallMark = {
+export type CallMark = {
   readonly busy: true;
 } | {
   readonly failed: string;
 };
 
 ### build/plan.chunk.d.ts#Command
-type Command = CallCommand | SetCommand;
+export type Command = CallCommand | SetCommand;
 
 ### build/plan.chunk.d.ts#Cut
-interface Cut {
+export interface Cut {
   readonly shown: number;
   readonly total?: number;
 }
 
 ### build/plan.chunk.d.ts#DrawFacts
-interface DrawFacts {
+export interface DrawFacts {
   readonly catalog: Catalog;
   readonly state?: Readonly<Record<string, Json>>;
   readonly bound?: Readonly<Record<string, Result<Bound, BindError>>>;
@@ -951,7 +951,7 @@ interface DrawFacts {
 }
 
 ### build/plan.chunk.d.ts#DrawPlan
-interface DrawPlan {
+export interface DrawPlan {
   readonly kind: "draw";
   readonly block: string;
   readonly slot: LayoutPath;
@@ -969,23 +969,23 @@ interface DrawPlan {
 }
 
 ### build/plan.chunk.d.ts#HiddenPlan
-interface HiddenPlan {
+export interface HiddenPlan {
   readonly kind: "hidden";
   readonly block: string;
   readonly slot: LayoutPath;
 }
 
 ### build/plan.chunk.d.ts#HostFacts
-interface HostFacts extends ReadOptions {
+export interface HostFacts extends ReadOptions {
   readonly catalog: Catalog;
   readonly procedures: ProcedureLookup;
 }
 
 ### build/plan.chunk.d.ts#KEY_RULE
-declare const KEY_RULE: RegExp;
+export declare const KEY_RULE: RegExp;
 
 ### build/plan.chunk.d.ts#LayoutNode
-type LayoutNode = {
+export type LayoutNode = {
   readonly row: readonly LayoutNode[];
 } | {
   readonly column: readonly LayoutNode[];
@@ -996,16 +996,16 @@ type LayoutNode = {
 };
 
 ### build/plan.chunk.d.ts#LayoutPath
-type LayoutPath = readonly number[];
+export type LayoutPath = readonly number[];
 
 ### build/plan.chunk.d.ts#LayoutTab
-interface LayoutTab {
+export interface LayoutTab {
   readonly label: string;
   readonly node: LayoutNode;
 }
 
 ### build/plan.chunk.d.ts#MissingPlan
-interface MissingPlan {
+export interface MissingPlan {
   readonly kind: "missing";
   readonly block: string;
   readonly slot: LayoutPath;
@@ -1018,10 +1018,10 @@ interface MissingPlan {
 }
 
 ### build/plan.chunk.d.ts#PAGE_FORMAT
-declare const PAGE_FORMAT = "page/1";
+export declare const PAGE_FORMAT = "page/1";
 
 ### build/plan.chunk.d.ts#PAGE_LIMITS
-declare const PAGE_LIMITS: {
+export declare const PAGE_LIMITS: {
   readonly blocks: 60;
   readonly bindings: 40;
   readonly actions: 60;
@@ -1031,10 +1031,10 @@ declare const PAGE_LIMITS: {
 };
 
 ### build/plan.chunk.d.ts#PAGE_TYPE
-declare const PAGE_TYPE = "page";
+export declare const PAGE_TYPE = "page";
 
 ### build/plan.chunk.d.ts#PageAction
-interface PageAction extends Omit<ContextAction, "children"> {
+export interface PageAction extends Omit<ContextAction, "children"> {
   readonly on: {
     readonly block: string;
     readonly event: string;
@@ -1043,10 +1043,10 @@ interface PageAction extends Omit<ContextAction, "children"> {
 }
 
 ### build/plan.chunk.d.ts#PageProblem
-type PageProblem = CatalogProblem;
+export type PageProblem = CatalogProblem;
 
 ### build/plan.chunk.d.ts#PageValue
-interface PageValue {
+export interface PageValue {
   readonly title: string;
   readonly layout: LayoutNode;
   readonly blocks: Readonly<Record<string, Block>>;
@@ -1056,47 +1056,47 @@ interface PageValue {
 }
 
 ### build/plan.chunk.d.ts#ProcedureFacts
-interface ProcedureFacts {
+export interface ProcedureFacts {
   readonly effect: "read" | "write";
   readonly page: boolean;
 }
 
 ### build/plan.chunk.d.ts#ProcedureLookup
-type ProcedureLookup = (name: string) => ProcedureFacts | undefined;
+export type ProcedureLookup = (name: string) => ProcedureFacts | undefined;
 
 ### build/plan.chunk.d.ts#ReadOptions
-interface ReadOptions {
+export interface ReadOptions {
   readonly shapes?: readonly Shape[];
 }
 
 ### build/plan.chunk.d.ts#STATE_ROOT
-declare const STATE_ROOT: readonly ["names", "state"];
+export declare const STATE_ROOT: readonly ["names", "state"];
 
 ### build/plan.chunk.d.ts#STORE_KEYS
-declare const STORE_KEYS: readonly string[];
+export declare const STORE_KEYS: readonly string[];
 
 ### build/plan.chunk.d.ts#SetCommand
-interface SetCommand {
+export interface SetCommand {
   readonly set: string;
   readonly value?: Arg;
 }
 
 ### build/plan.chunk.d.ts#ShowIf
-type ShowIf = {
+export type ShowIf = {
   readonly state: string;
 } | {
   readonly bind: string;
 };
 
 ### build/plan.chunk.d.ts#StateField
-interface StateField {
+export interface StateField {
   readonly schema: JsonSchema;
   readonly initial?: Json;
   readonly keep?: "view" | "link";
 }
 
 ### build/plan.chunk.d.ts#StoredPage
-interface StoredPage {
+export interface StoredPage {
   readonly format: typeof PAGE_FORMAT;
   readonly id: string;
   readonly version: number;
@@ -1108,97 +1108,97 @@ interface StoredPage {
 }
 
 ### build/plan.chunk.d.ts#actionsOn
-declare function actionsOn(value: PageValue, block: string, event: string): string[];
+export declare function actionsOn(value: PageValue, block: string, event: string): string[];
 
 ### build/plan.chunk.d.ts#callRefusal
-declare function callRefusal(name: string | undefined, procedures: ProcedureLookup): string | undefined;
+export declare function callRefusal(name: string | undefined, procedures: ProcedureLookup): string | undefined;
 
 ### build/plan.chunk.d.ts#checkWrite
-declare function checkWrite(data: unknown, host: HostFacts): Result<StoredPage, readonly PageProblem[]>;
+export declare function checkWrite(data: unknown, host: HostFacts): Result<StoredPage, readonly PageProblem[]>;
 
 ### build/plan.chunk.d.ts#cutOf
-declare function cutOf(cuts: readonly StepCut[]): Cut | undefined;
+export declare function cutOf(cuts: readonly StepCut[]): Cut | undefined;
 
 ### build/plan.chunk.d.ts#emptyValue
-declare function emptyValue(): PageValue;
+export declare function emptyValue(): PageValue;
 
 ### build/plan.chunk.d.ts#eventRef
-declare function eventRef(...keys: readonly (string | number)[]): Envelope;
+export declare function eventRef(...keys: readonly (string | number)[]): Envelope;
 
 ### build/plan.chunk.d.ts#formatNumber
-declare function formatNumber(format: unknown): number | undefined;
+export declare function formatNumber(format: unknown): number | undefined;
 
 ### build/plan.chunk.d.ts#hostProblems
-declare function hostProblems(value: PageValue, host: HostFacts): PageProblem[];
+export declare function hostProblems(value: PageValue, host: HostFacts): PageProblem[];
 
 ### build/plan.chunk.d.ts#initialState
-declare function initialState(value: PageValue): Record<string, Json>;
+export declare function initialState(value: PageValue): Record<string, Json>;
 
 ### build/plan.chunk.d.ts#jsonProblems
-declare function jsonProblems(value: unknown, path: Path, mode: {
+export declare function jsonProblems(value: unknown, path: Path, mode: {
   readonly envelopes: "none" | "args";
   readonly state: ReadonlySet<string>;
 }): PageProblem[];
 
 ### build/plan.chunk.d.ts#layoutOrder
-declare function layoutOrder(layout: LayoutNode): string[];
+export declare function layoutOrder(layout: LayoutNode): string[];
 
 ### build/plan.chunk.d.ts#linkState
-declare function linkState(value: PageValue, state: Readonly<Record<string, Json>>): Record<string, Json>;
+export declare function linkState(value: PageValue, state: Readonly<Record<string, Json>>): Record<string, Json>;
 
 ### build/plan.chunk.d.ts#pageProblems
-declare function pageProblems(data: unknown, options?: ReadOptions): PageProblem[];
+export declare function pageProblems(data: unknown, options?: ReadOptions): PageProblem[];
 
 ### build/plan.chunk.d.ts#plainData
-declare function plainData(value: Json): Json;
+export declare function plainData(value: Json): Json;
 
 ### build/plan.chunk.d.ts#planBlock
-declare function planBlock(value: PageValue, key: string, facts: DrawFacts): BlockPlan;
+export declare function planBlock(value: PageValue, key: string, facts: DrawFacts): BlockPlan;
 
 ### build/plan.chunk.d.ts#planPage
-declare function planPage(value: PageValue, facts: DrawFacts): BlockPlan[];
+export declare function planPage(value: PageValue, facts: DrawFacts): BlockPlan[];
 
 ### build/plan.chunk.d.ts#problem
-declare function problem(path: Path$1, words: string): PageProblem;
+export declare function problem(path: Path$1, words: string): PageProblem;
 
 ### build/plan.chunk.d.ts#problemText
-declare function problemText(p: PageProblem): string;
+export declare function problemText(p: PageProblem): string;
 
 ### build/plan.chunk.d.ts#procedureName
-declare function procedureName(type: unknown): string | undefined;
+export declare function procedureName(type: unknown): string | undefined;
 
 ### build/plan.chunk.d.ts#readLinkState
-declare function readLinkState(value: PageValue, fromLink: Readonly<Record<string, unknown>>): Record<string, Json>;
+export declare function readLinkState(value: PageValue, fromLink: Readonly<Record<string, unknown>>): Record<string, Json>;
 
 ### build/plan.chunk.d.ts#readPage
-declare function readPage(data: unknown, options?: ReadOptions): Result<StoredPage, readonly PageProblem[]>;
+export declare function readPage(data: unknown, options?: ReadOptions): Result<StoredPage, readonly PageProblem[]>;
 
 ### build/plan.chunk.d.ts#readValue
-declare function readValue(value: unknown, options?: ReadOptions): Result<PageValue, readonly PageProblem[]>;
+export declare function readValue(value: unknown, options?: ReadOptions): Result<PageValue, readonly PageProblem[]>;
 
 ### build/plan.chunk.d.ts#refProblems
-declare function refProblems(list: unknown, path: Path, state: ReadonlySet<string>): PageProblem[];
+export declare function refProblems(list: unknown, path: Path, state: ReadonlySet<string>): PageProblem[];
 
 ### build/plan.chunk.d.ts#resolveArg
-declare function resolveArg(arg: Arg, values: ArgValues): Result<Json, string>;
+export declare function resolveArg(arg: Arg, values: ArgValues): Result<Json, string>;
 
 ### build/plan.chunk.d.ts#runAction
-declare function runAction(value: unknown, id: string, values: ArgValues, procedures: ProcedureLookup, options?: ReadOptions): Result<ActionRun, readonly PageProblem[]>;
+export declare function runAction(value: unknown, id: string, values: ArgValues, procedures: ProcedureLookup, options?: ReadOptions): Result<ActionRun, readonly PageProblem[]>;
 
 ### build/plan.chunk.d.ts#shows
-declare function shows(block: Block, state: Readonly<Record<string, Json>>, bound?: DrawFacts["bound"]): boolean;
+export declare function shows(block: Block, state: Readonly<Record<string, Json>>, bound?: DrawFacts["bound"]): boolean;
 
 ### build/plan.chunk.d.ts#stateRef
-declare function stateRef(field: string, ...keys: readonly (string | number)[]): Envelope;
+export declare function stateRef(field: string, ...keys: readonly (string | number)[]): Envelope;
 
 ### build/plan.chunk.d.ts#under
-declare function under(path: Path$1, problems: readonly PageProblem[]): PageProblem[];
+export declare function under(path: Path$1, problems: readonly PageProblem[]): PageProblem[];
 
 ### build/plan.chunk.d.ts#valueProblems
-declare function valueProblems(value: unknown, options?: ReadOptions): PageProblem[];
+export declare function valueProblems(value: unknown, options?: ReadOptions): PageProblem[];
 
 ### build/plan.chunk.d.ts#writeProblems
-declare function writeProblems(data: unknown, host: HostFacts): PageProblem[];
+export declare function writeProblems(data: unknown, host: HostFacts): PageProblem[];
 
 ### build/runtime.d.ts#ACTION_SPAN
 export declare const ACTION_SPAN = "page.action.run";
