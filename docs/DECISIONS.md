@@ -317,7 +317,7 @@ The releases `0.5.0` to `0.6.3` of the kernel did not change render. Render has 
 
 **Question:** Where does a page keep its state, and how does an action run? **Decision:** The function `pageState` of the entry `/runtime` keeps the state in the node store of `@mark1russell7/render-node`. An action runs through `runAction`, and a call goes to the caller of the host.
 
-- Each state field is a node. Each binding has a node: a record of the fields that its read uses. A binding with steps uses each field, because a step program can read the full state.
+- Each state field is a node. Each binding has a node: a record of the fields that its read uses. A binding with steps uses each field, because a step program can read the full state. A step gets `null` for a declared field with no value, so it can tell "no value" from an unknown name.
 - The epoch of a write gives the binding nodes that changed. The runtime reads only these bindings again. A field that keeps its value starts no read.
 - The result of each binding and the call mark of each block are nodes too. `facts()` gives the facts of the draw plan from the store.
 - A set writes a field. A call runs a read procedure and writes the output to the field `into`. An output that does not fit the schema of the field is a problem, and the field keeps its value.

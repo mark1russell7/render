@@ -106,7 +106,10 @@ export interface PageStateOptions {
    * false: the state reads each source one time.
    */
   readonly follow?: boolean;
-  /** The step runner of the host, for a binding with steps. */
+  /**
+   * The step runner of the host, for a binding with steps. Its state has each declared state field: a field with no value
+   * is `null`. So a step can tell "no value" from a name that the page does not have.
+   */
   readonly runStep?: StepRunner;
   /** The shapes of the bindings. The default is the shapes of splay. */
   readonly shapes?: readonly Shape[];
@@ -227,6 +230,10 @@ export function checkedState(value: PageValue, options: PageStateOptions): PageS
   const reading = new Map<string, Promise<void>>();
   /** The call that owns the mark of each block: the last call that the block started. */
   const marks = new Map<string, number>();
+  const hostStep = options.runStep;
+  /** The step runner with each declared state field. An argument `{ $state }` still needs a value, so only a step gets the nulls. */
+  const runStep: StepRunner | undefined =
+    hostStep === undefined ? undefined : (step, rows, from) => hostStep(step, rows, { ...from, state: Object.fromEntries(fields.map((field) => [field, Object.hasOwn(from.state, field) ? from.state[field] : null])) });
   let seq = 0;
   let stopped = false;
   /** The depth of the writes in progress. A write inside a write joins the epoch of the outer write. */
@@ -282,7 +289,7 @@ export function checkedState(value: PageValue, options: PageStateOptions): PageS
       },
     };
     const adapters: SourceAdapters = { ...options.adapters, [PROCEDURE_SOURCE]: procedure, [STATE_SOURCE]: stateSource };
-    const bindOptions: BindOptions = { state: inputs, ...shapes, ...(options.runStep === undefined ? {} : { runStep: options.runStep }) };
+    const bindOptions: BindOptions = { state: inputs, ...shapes, ...(runStep === undefined ? {} : { runStep }) };
     const start = performance.now();
     const timed = (extra: Attributes): void => instruments.bindingDuration.record(seconds(start), { [ATTR_BINDING_SOURCE]: binding.source.kind, ...extra }, ctx);
     const old = (): void => {

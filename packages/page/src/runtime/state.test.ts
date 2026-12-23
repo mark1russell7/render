@@ -44,6 +44,7 @@ const host = (page: PageValue, options: Partial<PageStateOptions> = {}): Host =>
     ...(options.link === undefined ? {} : { link: options.link }),
     ...(options.adapters === undefined ? {} : { adapters: options.adapters }),
     ...(options.follow === undefined ? {} : { follow: options.follow }),
+    ...(options.runStep === undefined ? {} : { runStep: options.runStep }),
   });
   if (made.tag === "err") throw new Error(JSON.stringify(made.error));
   return { state: made.value, calls, problems, changes };
@@ -112,6 +113,49 @@ describe("the page state in the node store", () => {
     // A binding with steps reads each field, because a step program can read the full state.
     expect(bindingReads(sample.bindings["latency"]!, ["service", "detail"])).toEqual(["service", "detail"]);
     expect(bindingReads({ ...sample.bindings["latency"]!, steps: [] }, ["service", "detail"])).toEqual(["service"]);
+  });
+
+  it("gives a step each declared state field, with null for a field with no value", async () => {
+    const page = filterValue();
+    const items = page.bindings["items"]!;
+    const stepped: PageValue = {
+      ...page,
+      state: { ...page.state, picked: { schema: { type: "string" } } },
+      bindings: { ...page.bindings, items: { ...items, steps: [{ program: { keep: "all" }, limit: 100, budgetMs: 50 }] } },
+    };
+    const seen: unknown[] = [];
+    const { state, problems, calls } = host(stepped, {
+      runStep: (_step, rows, stepContext) => {
+        seen.push(stepContext.state);
+        return { tag: "ok", value: rows };
+      },
+    });
+    await state.settled();
+    expect(seen).toEqual([{ filter: "", found: [], picked: null }]);
+    // The state of the page keeps the difference: a field with no value is not in it.
+    expect(state.values()).toEqual({ filter: "", found: [] });
+
+    state.set("picked", "a");
+    await state.settled();
+    expect(seen.at(-1)).toEqual({ filter: "", found: [], picked: "a" });
+    expect(problems).toEqual([]);
+    expect(calls).toHaveLength(2);
+  });
+
+  it("keeps the error of an argument that reads a field with no value, for a binding with steps", async () => {
+    const page = filterValue();
+    const items = page.bindings["items"]!;
+    const { state, problems, calls } = host(
+      {
+        ...page,
+        state: { ...page.state, picked: { schema: { type: "string" } } },
+        bindings: { ...page.bindings, items: { ...items, source: { ...items.source, args: { q: { $state: "picked" } } }, steps: [{ program: {}, limit: 100, budgetMs: 50 }] } },
+      },
+      { runStep: (_step, rows) => ({ tag: "ok", value: rows }) },
+    );
+    await state.settled();
+    expect(calls).toEqual([]);
+    expect(problems.map((p) => p.kind)).toEqual(["binding"]);
   });
 
   it("refuses a page that fails the form check", () => {
