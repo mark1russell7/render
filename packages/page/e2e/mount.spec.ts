@@ -86,6 +86,35 @@ test("a change of the system setting is one update for each block", async ({ pag
   expect(await page.locator("output").evaluateAll((all) => all.map((el) => getComputedStyle(el).color))).toEqual([INK.dark, INK.dark]);
 });
 
+test("a page with no single color scheme has the scheme of its tokens, in each form of a CSS color", async ({ page }) => {
+  await mountGauge(page);
+  const steps: [colorScheme: string, bg: string, ink: string, scheme: string][] = [
+    ["normal", "#101418", "white", "dark"],
+    ["light dark", "hsl(0 0% 96%)", "oklch(0.2 0.02 250)", "light"],
+    ["normal", "rgb(10 20 30)", "lab(90 0 0)", "dark"],
+    ["light dark", "light-dark(#ffffff, #101418)", "light-dark(#101418, #ffffff)", "light"],
+  ];
+  const updates: string[] = [];
+  for (const [colorScheme, bg, ink, scheme] of steps) {
+    await page.evaluate(
+      ([scheme_, bg_, ink_]) => {
+        const root = document.documentElement;
+        root.style.setProperty("color-scheme", scheme_);
+        root.style.setProperty("--bg", bg_);
+        root.style.setProperty("--ink", ink_);
+        root.setAttribute("data-theme", "light");
+      },
+      [colorScheme, bg, ink] as const,
+    );
+    updates.push(scheme);
+    await expect.poll(async () => (await counts(page))?.updates).toEqual(updates);
+  }
+  // The page follows the system here through its own colors.
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect.poll(async () => (await counts(page))?.updates).toEqual([...updates, "dark"]);
+  expect(await page.locator("html > i").count()).toBe(0);
+});
+
 test("a component that mounts on a dark page draws dark with no update", async ({ page }) => {
   await page.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"));
   await mountGauge(page);

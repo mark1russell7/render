@@ -147,7 +147,7 @@ else await made.value.ready; // true when each block shows its component
 - **Checks first.** A bad page, a missing theme token or an unknown `table` gives an error with its record. The container stays empty.
 - **Changes.** A change of the state plans and draws only the blocks that depend on it. A hidden block has no component.
 - **Live data.** An adapter of the host with `subscribe` gives new data to its blocks, with no new read.
-- **Theme.** With no option `theme`, the page follows the theme of the document and the settings of the system (`followTheme`).
+- **Theme.** With no option `theme`, the page follows the theme of the document (`followTheme`). The document decides the color scheme: with `color-scheme`, or with its tokens.
 - **Problems.** `onProblem` gets each problem of the page, of a block, of an action and of a binding. The runtime writes nothing on the console.
 - **Title and marks.** Each block has its title, and words for a cut list, a read in progress and a failed call. A failure after the first draw goes to the live region.
 - **Address.** `link` gives the state fields with `keep: "link"` at the start, and `onLink` gives them after each change.
