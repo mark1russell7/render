@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.8.0
+
+### Minor Changes
+
+- ac0037f: The range of `@mark1russell7/coeval` is `^0.42.0`. The formula language uses options of its syntax kit that `0.39` does not have.
+  
+  MINOR: the old range does not hold the new version, and the public types name `@mark1russell7/coeval`.
+
+### Patch Changes
+
+- Updated dependencies [ac0037f]
+- Updated dependencies [ac0037f]
+  - @mark1russell7/render-dsl@0.8.0
+  - @mark1russell7/render-node@0.8.0
+
 ## 0.7.4
 
 ### Patch Changes
