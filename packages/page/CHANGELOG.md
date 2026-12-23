@@ -1,5 +1,27 @@
 # @mark1russell7/render-page
 
+## 0.5.0
+
+### Minor Changes
+
+- ac0037f: The range of `@mark1russell7/coeval` is `^0.42.0`. The formula language uses options of its syntax kit that `0.39` does not have.
+  
+  MINOR: the old range does not hold the new version, and the public types name `@mark1russell7/coeval`.
+
+### Patch Changes
+
+- ac0037f: The telemetry of one block of a page.
+  
+  - Each span and each log record of a block has the id of its node in the attribute `page.node.id`. A component gets a tracer, a meter and a logger that are bound to its node.
+  - The new entry `/inspect` has `nodeSignals`, the store of the last records of each node. `nodeRing` adds the action Telemetry to an action ring on each block. The action opens a panel with the context and the records of that block only.
+  - A mounted page has `value`, `plan(block)` and `nodeId(block)`. The mount input has `node`.
+  - The package uses `@mark1russell7/otel-ts` 0.19.
+- ac0037f: The step runner of a page state gets each declared state field. A field with no value is `null`, and before it was absent. So a step can tell "no value" from a name that the page does not have. The arguments of a source do not change: `{ $state }` of a field with no value is still an error.
+- Updated dependencies [ac0037f]
+- Updated dependencies [ac0037f]
+  - @mark1russell7/render-dsl@0.8.0
+  - @mark1russell7/render-node@0.8.0
+
 ## 0.4.7
 
 ### Patch Changes
