@@ -409,3 +409,19 @@ The table has the results of CI on 2026-12-21, with 40 loads in each result:
 - The runtime writes the style sheets of a new root one time, and not two times. A unit test counts the writes.
 
 **Why:** A budget in milliseconds measures the page only when no other test uses the processors.
+
+## AD-56: The telemetry of one block of a page
+
+**Question:** A page has many components, and their records are in one stream. How does a person see the records of one component? **Decision:** Each block has an id, and the runtime puts it on each span and each log record of that block. The entry `/inspect` keeps the last records by id and shows them from the action ring of the block.
+
+- The id is the id of the page and the key of the block. It is the context key `page.node.id`. The runtime gives the context as a value, so the id is there also with no context manager.
+- A component gets a tracer, a meter and a logger that are bound to its node. Thus a component needs no code for this.
+- The id is not on a metric. A page with many blocks makes a new series for each one. The store counts the measurements of each node by the context of the call.
+- The store is in the page and holds a fixed count of nodes and records. It sends nothing.
+- The panel is the context inspector of `@mark1russell7/otel-ts`, with a table for the metrics. It shows the names of the state fields, and not their values, because a field can hold private words.
+- The entry is separate from `/runtime`, so a page with no inspector loads none of its code.
+- The entry has no procedure, for the reason of AD-52: its input is a mounted page.
+
+A span of a shared module goes to the first block that uses it. The import then needs a context manager, because the loader reads the active context.
+
+**Why:** A filter by the name of a view gives the records of each block with that view. Only an id of the block gives the records of one.

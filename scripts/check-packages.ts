@@ -63,6 +63,7 @@ async function checkPackages(root: string): Promise<void> {
   import { emptyValue, readPage, writeProblems } from "@mark1russell7/render-page";
   import { blockMounter, moduleLoader, preloadLinks, THEME_TOKENS } from "@mark1russell7/render-page/runtime";
   import { startPage } from "@mark1russell7/render-page/start";
+  import { nodeSignals, TELEMETRY_ACTION } from "@mark1russell7/render-page/inspect";
 
   const store = nodeStore({ ops: standardOps });
   addNode(store, lit(2), "w");
@@ -118,6 +119,7 @@ async function checkPackages(root: string): Promise<void> {
   // The fast start: a runtime that does not load is a typed problem
   const startFailed = await startPage({}, page.value, { catalog: [], procedures: () => undefined, call: async () => 1, table: "t", loadRuntime: () => Promise.reject(new Error("no file")) });
   if (startFailed.tag !== "err" || startFailed.error.kind !== "runtime") throw new Error("the start of a page with no runtime gave no problem");
+  if (TELEMETRY_ACTION.label !== "Telemetry" || nodeSignals().of("page/b").spans.length !== 0) throw new Error("the inspect entry of the page failed");
   console.info("package check: the tarballs install, import and run");
   `,
     );
@@ -144,6 +146,7 @@ async function checkPackages(root: string): Promise<void> {
   import type { MountOptions } from "@mark1russell7/render-context-pool/dom";
   import { pageAlgebra, type PageChange, type StoredPage } from "@mark1russell7/render-page";
   import type { BlockMounter, LoadProblem, ModuleLoader, Mount } from "@mark1russell7/render-page/runtime";
+  import type { NodeInspection, NodeRing } from "@mark1russell7/render-page/inspect";
 
   const ops: Ops = { ...standardOps, double: (x: number) => x * 2 };
   const store: NodeStore = nodeStore({ ops });
@@ -154,7 +157,7 @@ async function checkPackages(root: string): Promise<void> {
   const saved: SavedSession = new ViewerSession().save();
   const actions: readonly ContextAction[] = [{ id: "copy", label: "Copy" }];
   const pool: PoolState<string> = { open: true, target: "n", path: [] };
-  export const all: readonly unknown[] = [x, saved, ref("x"), App, null as Biblo | null, null as SeatRegistry | null, faceView(actions, pool), null as MountOptions | null, pageAlgebra, null as StoredPage | null, null as ModuleLoader | null, null as LoadProblem | null, null as BlockMounter | null, null as Mount | null, [{ op: "title.set", title: "T" }] satisfies PageChange[]];
+  export const all: readonly unknown[] = [x, saved, ref("x"), App, null as Biblo | null, null as SeatRegistry | null, faceView(actions, pool), null as MountOptions | null, pageAlgebra, null as StoredPage | null, null as ModuleLoader | null, null as LoadProblem | null, null as BlockMounter | null, null as Mount | null, null as NodeInspection | null, null as NodeRing | null, [{ op: "title.set", title: "T" }] satisfies PageChange[]];
   `,
     );
     run("pnpm", ["exec", "tsc", "-p", join(app, "tsconfig.json")], root);

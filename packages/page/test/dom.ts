@@ -124,6 +124,7 @@ export class FakeNode {
     const full = {
       ...event,
       composedPath: () => path,
+      stopPropagation: () => undefined,
       preventDefault: () => {
         full.prevented = true;
       },
@@ -134,6 +135,19 @@ export class FakeNode {
   /** This function gives the direction of the node: the `dir` attribute of the node or of its nearest parent. */
   direction(): string {
     return this.attributes.get("dir") ?? this.parent?.direction() ?? "ltr";
+  }
+  removeEventListener(type: string, listener: (event: unknown) => void): void {
+    this.listeners.set(type, (this.listeners.get(type) ?? []).filter((l) => l !== listener));
+  }
+  /** This getter tells if the node is in the body of its document. It does not look through a shadow root. */
+  get isConnected(): boolean {
+    return this.owner?.body.contains(this) === true;
+  }
+  contains(node: FakeNode): boolean {
+    return node === this || (node.parent !== undefined && this.contains(node.parent));
+  }
+  click(): void {
+    this.dispatch("click", {});
   }
   focus(): void {
     if (this.owner !== undefined) this.owner.activeElement = this;
@@ -186,7 +200,7 @@ export class FakeDocument {
   readonly mutations: Set<() => void> = new Set();
   readonly sheets: FakeSheet[] = [];
   adoptedStyleSheets: readonly FakeSheet[] = [];
-  activeElement: FakeNode | undefined;
+  activeElement: FakeNode | null = null;
   /** The resize observers that observe a node. */
   readonly observers: Set<FakeResizeObserver> = new Set();
   readonly defaultView: {
@@ -238,6 +252,13 @@ export class FakeDocument {
   /** This function runs each resize observer, as a browser does after a change of a box. */
   resize(): void {
     this.observers.forEach((observer) => observer.notify());
+  }
+  /** The listeners of the document go to its root node. */
+  addEventListener(type: string, listener: (event: unknown) => void): void {
+    this.documentElement.addEventListener(type, listener);
+  }
+  removeEventListener(type: string, listener: (event: unknown) => void): void {
+    this.documentElement.removeEventListener(type, listener);
   }
   createElement(tag: string): FakeNode {
     return new FakeNode(tag, this);

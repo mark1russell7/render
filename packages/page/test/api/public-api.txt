@@ -94,6 +94,28 @@ upgradeShipped: build/index.d.ts#upgradeShipped
 valueProblems: build/plan.chunk.d.ts#valueProblems
 writeProblems: build/plan.chunk.d.ts#writeProblems
 
+## ./inspect (build/inspect.d.ts): names
+
+INSPECT_METRICS: build/inspect.d.ts#INSPECT_METRICS
+INSPECT_SCOPE: build/inspect.d.ts#INSPECT_SCOPE
+type InspectedPage: build/inspect.d.ts#InspectedPage
+NODE_FACTS: build/inspect.d.ts#NODE_FACTS
+type NodeInspection: build/inspect.d.ts#NodeInspection
+type NodeMetric: build/inspect.d.ts#NodeMetric
+type NodeRecords: build/inspect.d.ts#NodeRecords
+type NodeRing: build/inspect.d.ts#NodeRing
+type NodeRingOptions: build/inspect.d.ts#NodeRingOptions
+type NodeSignals: build/inspect.d.ts#NodeSignals
+type NodeSignalsOptions: build/inspect.d.ts#NodeSignalsOptions
+PAGE_SOURCE: build/inspect.d.ts#PAGE_SOURCE
+PANEL_ATTRIBUTE: build/inspect.d.ts#PANEL_ATTRIBUTE
+type StartedSpanLike: build/inspect.d.ts#StartedSpanLike
+TELEMETRY_ACTION: build/inspect.d.ts#TELEMETRY_ACTION
+inspectNode: build/inspect.d.ts#inspectNode
+nodeFacts: build/inspect.d.ts#nodeFacts
+nodeRing: build/inspect.d.ts#nodeRing
+nodeSignals: build/inspect.d.ts#nodeSignals
+
 ## ./runtime (build/runtime.d.ts): names
 
 ACTION_SPAN: build/runtime.d.ts#ACTION_SPAN
@@ -109,6 +131,7 @@ ATTR_LIVE_OUTCOME: build/page.chunk.d.ts#ATTR_LIVE_OUTCOME
 ATTR_MODULE_EXPORT: build/runtime.d.ts#ATTR_MODULE_EXPORT
 ATTR_MODULE_VERSION: build/runtime.d.ts#ATTR_MODULE_VERSION
 ATTR_MOUNT_CANCELLED: build/page.chunk.d.ts#ATTR_MOUNT_CANCELLED
+ATTR_NODE_ID: build/runtime.d.ts#ATTR_NODE_ID
 ATTR_PAGE_BLOCKS: build/runtime.d.ts#ATTR_PAGE_BLOCKS
 ATTR_PAGE_CANCELLED: build/runtime.d.ts#ATTR_PAGE_CANCELLED
 ATTR_STALE: build/runtime.d.ts#ATTR_STALE
@@ -215,6 +238,8 @@ moduleAddress: build/page.chunk.d.ts#moduleAddress
 moduleLoader: build/page.chunk.d.ts#moduleLoader
 mountPage: build/page.chunk.d.ts#mountPage
 mountPlan: build/page.chunk.d.ts#mountPlan
+nodeContext: build/runtime.d.ts#nodeContext
+nodeIdOf: build/runtime.d.ts#nodeIdOf
 pageLayout: build/page.chunk.d.ts#pageLayout
 pageState: build/page.chunk.d.ts#pageState
 planMarks: build/runtime.d.ts#planMarks
@@ -385,6 +410,115 @@ export declare function upgradeFormat(data: unknown, options?: ReadOptions & {
 
 ### build/index.d.ts#upgradeShipped
 export declare function upgradeShipped(page: StoredPage, upgrade: ShippedUpgrade, at: string): Result<UpgradeResult, readonly PageProblem[]>;
+
+### build/inspect.d.ts#INSPECT_METRICS
+export declare const INSPECT_METRICS: {
+  readonly opens: "page.inspector.opens";
+};
+
+### build/inspect.d.ts#INSPECT_SCOPE
+export declare const INSPECT_SCOPE = "@mark1russell7/render-page/inspect";
+
+### build/inspect.d.ts#InspectedPage
+type InspectedPage = Pick<MountedPage, "value" | "plan" | "nodeId">;
+
+### build/inspect.d.ts#NODE_FACTS
+export declare const NODE_FACTS: {
+  readonly plan: "page.block.plan";
+  readonly source: "page.binding.source.name";
+  readonly shape: "page.binding.shape";
+  readonly fields: "page.state.fields";
+};
+
+### build/inspect.d.ts#NodeInspection
+interface NodeInspection {
+  readonly node: string;
+  readonly context: ContextInspection;
+  readonly metrics: readonly NodeMetric[];
+}
+
+### build/inspect.d.ts#NodeMetric
+interface NodeMetric extends InstrumentFacts {
+  readonly attributes: Attributes;
+  readonly count: number;
+  readonly sum: number;
+  readonly last: number;
+}
+
+### build/inspect.d.ts#NodeRecords
+interface NodeRecords {
+  readonly spans: readonly InspectorSpan[];
+  readonly logs: readonly InspectorLog[];
+  readonly metrics: readonly NodeMetric[];
+}
+
+### build/inspect.d.ts#NodeRing
+interface NodeRing {
+  inspect(block: string): boolean;
+  stop(): void;
+}
+
+### build/inspect.d.ts#NodeRingOptions
+interface NodeRingOptions extends Pick<MountOptions, "settings" | "renderIcon"> {
+  readonly page: Pick<MountedPage, "layout" | "value" | "plan" | "nodeId">;
+  readonly signals: Pick<NodeSignals, "of">;
+  readonly actions?: (block: string) => readonly ContextAction[];
+  readonly onRun?: (action: ContextAction, block: string, path: ActionPath) => void;
+  readonly parent?: HTMLElement;
+  readonly refreshMs?: number;
+}
+
+### build/inspect.d.ts#NodeSignals
+interface NodeSignals {
+  readonly spanProcessor: {
+    onStart(span: StartedSpanLike, from: Context): void;
+    onEnd(span: EndedSpanLike & StartedSpanLike): void;
+    forceFlush(): Promise<void>;
+    shutdown(): Promise<void>;
+  };
+  readonly logProcessor: {
+    onEmit(record: EmittedLogLike & {
+      readonly attributes?: Readonly<Record<string, unknown>>;
+    }, from?: Context): void;
+    forceFlush(): Promise<void>;
+    shutdown(): Promise<void>;
+  };
+  meterProvider(provider: MeterProvider): MeterProvider;
+  of(node: string): NodeRecords;
+}
+
+### build/inspect.d.ts#NodeSignalsOptions
+interface NodeSignalsOptions {
+  readonly limit?: number;
+  readonly nodes?: number;
+  readonly metrics?: number;
+}
+
+### build/inspect.d.ts#PAGE_SOURCE
+export declare const PAGE_SOURCE = "page";
+
+### build/inspect.d.ts#PANEL_ATTRIBUTE
+export declare const PANEL_ATTRIBUTE = "data-page-inspector";
+
+### build/inspect.d.ts#StartedSpanLike
+interface StartedSpanLike {
+  readonly attributes: Readonly<Record<string, unknown>>;
+}
+
+### build/inspect.d.ts#TELEMETRY_ACTION
+export declare const TELEMETRY_ACTION: ContextAction;
+
+### build/inspect.d.ts#inspectNode
+export declare function inspectNode(page: InspectedPage, block: string, signals: Pick<NodeSignals, "of">): NodeInspection | undefined;
+
+### build/inspect.d.ts#nodeFacts
+export declare function nodeFacts(value: PageValue, plan: BlockPlan): Readonly<Record<string, string>>;
+
+### build/inspect.d.ts#nodeRing
+export declare function nodeRing(options: NodeRingOptions): NodeRing;
+
+### build/inspect.d.ts#nodeSignals
+export declare function nodeSignals(options?: NodeSignalsOptions): NodeSignals;
 
 ### build/page.chunk.d.ts#ATTR_BLOCK_FALLBACK
 export declare const ATTR_BLOCK_FALLBACK = "page.block.fallback";
@@ -623,6 +757,7 @@ export type Mount<Props = unknown, Data = unknown> = (root: ShadowRoot, input: M
 
 ### build/page.chunk.d.ts#MountInput
 export interface MountInput<Props = unknown, Data = unknown> extends ViewInput<Props, Data> {
+  readonly node?: string;
   readonly emit: (event: string, payload?: unknown) => void;
   readonly announce: (words: string, priority?: LivePriority) => void;
   readonly addStyle: (css: string) => void;
@@ -667,6 +802,9 @@ export interface MountedComponent<Props = unknown, Rows = unknown> {
 export interface MountedPage {
   readonly state: PageState;
   readonly layout: PageLayout;
+  readonly value: PageValue;
+  plan(block: string): BlockPlan | undefined;
+  nodeId(block: string): string;
   readonly ready: Promise<boolean>;
   setTheme(theme: Theme): void;
   unmount(): void;
@@ -682,6 +820,7 @@ export interface MounterOptions {
   readonly adapt?: AdaptMount;
   readonly document?: Document;
   readonly live?: Pick<LiveRegion, "announce">;
+  readonly id?: string;
 }
 
 ### build/page.chunk.d.ts#PROCEDURE_SOURCE
@@ -721,7 +860,7 @@ export interface PageState {
   };
   set(field: string, value: unknown): Result<void, string>;
   batch(fn: () => void): void;
-  dispatch(block: string, event: string, payload?: unknown): Promise<ActionOutcome[]>;
+  dispatch(block: string, event: string, payload?: unknown, from?: Context): Promise<ActionOutcome[]>;
   settled(): Promise<void>;
   stop(): void;
 }
@@ -1224,6 +1363,9 @@ export declare const ATTR_MODULE_EXPORT = "page.module.export";
 ### build/runtime.d.ts#ATTR_MODULE_VERSION
 export declare const ATTR_MODULE_VERSION = "page.module.version";
 
+### build/runtime.d.ts#ATTR_NODE_ID
+export declare const ATTR_NODE_ID = "page.node.id";
+
 ### build/runtime.d.ts#ATTR_PAGE_BLOCKS
 export declare const ATTR_PAGE_BLOCKS = "page.blocks";
 
@@ -1293,6 +1435,12 @@ export declare const TITLE_ATTRIBUTE = "data-page-title";
 
 ### build/runtime.d.ts#addPreloadLinks
 export declare function addPreloadLinks(document: Document, links: readonly PreloadLink[]): void;
+
+### build/runtime.d.ts#nodeContext
+export declare function nodeContext(id: string, from?: Context): Context;
+
+### build/runtime.d.ts#nodeIdOf
+export declare function nodeIdOf(from?: Context): string | undefined;
 
 ### build/runtime.d.ts#planMarks
 export declare function planMarks(plan: BlockPlan): PlanMark[];

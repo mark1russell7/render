@@ -63,6 +63,11 @@ export interface ViewInput<Props = unknown, Data = unknown> {
 /** The input of a mount: the first facts, and the two functions of the runtime. They work until the unmount. */
 export interface MountInput<Props = unknown, Data = unknown> extends ViewInput<Props, Data> {
   /**
+   * The id of the node: the id of the page and the key of the block. The mount and each update run in a context with this
+   * id (`page.node.id`). A component gives it to a span or a log record that it starts later, for example in a timer.
+   */
+  readonly node?: string;
+  /**
    * This function sends an event of the component record to the page. After the unmount, it does nothing. Each event
    * must have a keyboard path. Send it from a button, a link or a form control. Another element needs a role, a tab stop
    * and a key handler.

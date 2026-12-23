@@ -1,0 +1,67 @@
+name: Mutation
+
+# The mutation tests of the page runtime (packages/page/src/runtime): the loader, the mounter and the state of a page.
+# The lane file mutation.json names the two selections and their gates. The shared workflow reusable-mutation.yml of the
+# template (its CI.md) starts Stryker, and a selection fails when its score is under its gate.
+# The selections take some minutes, so a pull request that changes the runtime or its tests starts the full run.
+on:
+  pull_request:
+  schedule:
+    - cron: "18 4 * * 1"
+  workflow_dispatch:
+
+env:
+  STATED_JOBS: 2
+  STATED_JOB_MINUTES: 30
+  STATED_REASON: one runner for the loader and one for the other files of the page runtime
+
+permissions: {}
+
+concurrency:
+  group: mutation-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      match: ${{ steps.changes.outputs.match }}
+    steps:
+      - id: changes
+        uses: mark1russell7/template/.github/actions/changes@65585918a1ed98de2cc1bcaa236f3e9fb19a7771 # main
+        with:
+          paths: |
+            mutation.json
+            package.json
+            pnpm-lock.yaml
+            packages/page/src/runtime/**
+            packages/page/bench/**
+            packages/page/test/**
+            packages/page/vitest.config.ts
+            .github/workflows/mutation.yml
+
+  mutation:
+    needs: changes
+    if: needs.changes.outputs.match == 'true'
+    permissions:
+      contents: read
+    uses: mark1russell7/template/.github/workflows/reusable-mutation.yml@65585918a1ed98de2cc1bcaa236f3e9fb19a7771 # main
+    with:
+      timeout-minutes: 40
+
+  mutation-ok:
+    name: Mutation OK
+    if: ${{ !cancelled() }}
+    needs: [changes, mutation]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: {}
+    steps:
+      - uses: mark1russell7/template/.github/actions/gate-summary@65585918a1ed98de2cc1bcaa236f3e9fb19a7771 # main
+        with:
+          needs: ${{ toJSON(needs) }}
+          gate: mutation
