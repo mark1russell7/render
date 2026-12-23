@@ -106,7 +106,10 @@ export interface PageStateOptions {
    * false: the state reads each source one time.
    */
   readonly follow?: boolean;
-  /** The step runner of the host, for a binding with steps. */
+  /**
+   * The step runner of the host, for a binding with steps. Its state has each declared state field: a field with no value
+   * is `null`. So a step can tell "no value" from a name that the page does not have.
+   */
   readonly runStep?: StepRunner;
   /** The shapes of the bindings. The default is the shapes of splay. */
   readonly shapes?: readonly Shape[];
@@ -143,8 +146,11 @@ export interface PageState {
    * state changed. A write inside an outer batch of the store throws, because the bindings do not read the change.
    */
   batch(fn: () => void): void;
-  /** This function runs the actions that an event of a block starts, in the order of the page, one after the other. */
-  dispatch(block: string, event: string, payload?: unknown): Promise<ActionOutcome[]>;
+  /**
+   * This function runs the actions that an event of a block starts, in the order of the page, one after the other. Each
+   * run is in the context `from`. The default is the active context.
+   */
+  dispatch(block: string, event: string, payload?: unknown, from?: Context): Promise<ActionOutcome[]>;
   /** This function gives a promise that ends when no read of a binding runs. */
   settled(): Promise<void>;
   /** This function stops each call and each read. A result that comes later changes nothing. */
@@ -227,6 +233,10 @@ export function checkedState(value: PageValue, options: PageStateOptions): PageS
   const reading = new Map<string, Promise<void>>();
   /** The call that owns the mark of each block: the last call that the block started. */
   const marks = new Map<string, number>();
+  const hostStep = options.runStep;
+  /** The step runner with each declared state field. An argument `{ $state }` still needs a value, so only a step gets the nulls. */
+  const runStep: StepRunner | undefined =
+    hostStep === undefined ? undefined : (step, rows, from) => hostStep(step, rows, { ...from, state: Object.fromEntries(fields.map((field) => [field, Object.hasOwn(from.state, field) ? from.state[field] : null])) });
   let seq = 0;
   let stopped = false;
   /** The depth of the writes in progress. A write inside a write joins the epoch of the outer write. */
@@ -282,7 +292,7 @@ export function checkedState(value: PageValue, options: PageStateOptions): PageS
       },
     };
     const adapters: SourceAdapters = { ...options.adapters, [PROCEDURE_SOURCE]: procedure, [STATE_SOURCE]: stateSource };
-    const bindOptions: BindOptions = { state: inputs, ...shapes, ...(options.runStep === undefined ? {} : { runStep: options.runStep }) };
+    const bindOptions: BindOptions = { state: inputs, ...shapes, ...(runStep === undefined ? {} : { runStep }) };
     const start = performance.now();
     const timed = (extra: Attributes): void => instruments.bindingDuration.record(seconds(start), { [ATTR_BINDING_SOURCE]: binding.source.kind, ...extra }, ctx);
     const old = (): void => {
@@ -406,9 +416,9 @@ export function checkedState(value: PageValue, options: PageStateOptions): PageS
     write(() => put(callNode(block), data));
   };
 
-  const runOne = async (id: string, payload: unknown): Promise<ActionOutcome> => {
-    const span = instruments.tracer.startSpan(ACTION_SPAN, { attributes: { [ATTR_ACTION_ID]: id } }, context.active());
-    const ctx = trace.setSpan(context.active(), span);
+  const runOne = async (id: string, payload: unknown, from: Context): Promise<ActionOutcome> => {
+    const span = instruments.tracer.startSpan(ACTION_SPAN, { attributes: { [ATTR_ACTION_ID]: id } }, from);
+    const ctx = trace.setSpan(from, span);
     const start = performance.now();
     const action = value.actions.find((a) => a.id === id);
     let command = action !== undefined && "call" in action.command ? "call" : "set";
@@ -520,11 +530,11 @@ export function checkedState(value: PageValue, options: PageStateOptions): PageS
       return ok(undefined);
     },
     batch: (fn) => write(fn),
-    dispatch: async (block, event, payload) => {
+    dispatch: async (block, event, payload, from = context.active()) => {
       const out: ActionOutcome[] = [];
       for (const id of actionsOn(value, block, event)) {
         if (stopped) break;
-        out.push(await runOne(id, payload));
+        out.push(await runOne(id, payload, from));
       }
       return out;
     },

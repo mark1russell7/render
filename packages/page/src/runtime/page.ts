@@ -18,6 +18,7 @@ import { pageLayout, type LayoutOptions, type PageLayout } from "./layout.ts";
 import { liveRegion, type LiveRegionOptions } from "./live.ts";
 import { moduleLoader, type LoaderOptions } from "./loader.ts";
 import { blockMounter, type AdaptMount, type BlockProblem } from "./mount.ts";
+import { nodeContext, nodeId } from "./node-context.ts";
 import { ATTR_PAGE_BLOCKS, ATTR_PAGE_CANCELLED, PAGE_SPAN, pageInstruments, reportPageProblem } from "./page-telemetry.ts";
 import { addPreloadLinks, preloadLinks } from "./preload.ts";
 import { checkedState, type PageState, type PageStateOptions, type StateChange, type StateProblem } from "./state.ts";
@@ -95,6 +96,12 @@ export interface MountedPage {
   readonly state: PageState;
   /** The layout of the page. The host can select a tab. */
   readonly layout: PageLayout;
+  /** The value of the page, after its check. */
+  readonly value: PageValue;
+  /** This function gives the plan of a block with the facts of this moment, or undefined for a key with no block. */
+  plan(block: string): BlockPlan | undefined;
+  /** This function gives the id of the node of a block: the value of `page.node.id` on each span and log record of it. */
+  nodeId(block: string): string;
   /**
    * The end of the first draw of each block: true when each block shows its own component or is hidden. It is false when
    * a block shows a fallback, and after an unmount that came first. The promise does not reject for a problem.
@@ -136,6 +143,7 @@ export function mountPage(container: Element, page: unknown, options: MountPageO
   const instruments = pageInstruments();
   const span = instruments.tracer.startSpan(PAGE_SPAN);
   const within = trace.setSpan(context.active(), span);
+  const pageId = options.layout?.id ?? "page";
   const began = performance.now();
   let ended = false;
   const end = (failure?: string, extra: Attributes = {}): void => {
@@ -191,7 +199,8 @@ export function mountPage(container: Element, page: unknown, options: MountPageO
     if (!missingViews.has(plan.block)) {
       missingViews.add(plan.block);
       const words = `the block ${plan.block} has no component: ${plan.missing}`;
-      onProblem?.({ kind: "view", block: plan.block, words, record: reportPageProblem(instruments, "view", new Error(words), within, plan.block) });
+      const node = nodeId(pageId, plan.block);
+      onProblem?.({ kind: "view", block: plan.block, words, record: reportPageProblem(instruments, "view", new Error(words), nodeContext(node, within), { id: plan.block, node }) });
     }
     return plan;
   };
@@ -204,7 +213,7 @@ export function mountPage(container: Element, page: unknown, options: MountPageO
       const newData = block.bind !== undefined && change.bound.includes(block.bind);
       if (!newData && !change.calls.includes(key) && !conditionChanged(block, change)) continue;
       // The facts are read again for each block, because an update of a component can change the state.
-      draw(planBlock(value, key, { catalog, ...state.facts() }), newData);
+      draw(planNow(key), newData);
       if (closed) return;
     }
     if (options.onLink !== undefined && change.state.some((field) => value.state[field]?.keep === "link")) options.onLink(linkState(value, state.values()));
@@ -212,6 +221,7 @@ export function mountPage(container: Element, page: unknown, options: MountPageO
 
   const state = context.with(within, () => checkedState(value, { ...options, follow: true, onChange, onProblem: onStateProblem }));
 
+  const planNow = (key: string): BlockPlan => planBlock(value, key, { catalog, ...state.facts() });
   const plans = planPage(value, { catalog, ...state.facts() });
   const modules = options.modules ?? {};
   if (options.preload ?? modules.load === undefined) addPreloadLinks(document, preloadLinks(plans, modules));
@@ -224,7 +234,8 @@ export function mountPage(container: Element, page: unknown, options: MountPageO
     theme,
     document,
     live,
-    onEvent: (block, event, payload) => void state.dispatch(block, event, payload),
+    id: pageId,
+    onEvent: (block, event, payload) => void state.dispatch(block, event, payload, nodeContext(nodeId(pageId, block))),
     onProblem: (problem) => onProblem?.(problem),
     ...(tableView === undefined ? {} : { table: tableView }),
     ...(options.adapt === undefined ? {} : { adapt: options.adapt }),
@@ -244,7 +255,7 @@ export function mountPage(container: Element, page: unknown, options: MountPageO
         key,
         block,
         headingLevel: options.headingLevel ?? 2,
-        id: options.layout?.id ?? "page",
+        id: pageId,
         mounter,
         announce: (words, priority) => live.announce(words, priority),
         ...(tablePlan === undefined ? {} : { tablePlan }),
@@ -264,6 +275,9 @@ export function mountPage(container: Element, page: unknown, options: MountPageO
   return ok({
     state,
     layout,
+    value,
+    plan: (block) => (Object.hasOwn(value.blocks, block) ? planNow(block) : undefined),
+    nodeId: (block) => nodeId(pageId, block),
     ready,
     setTheme: (next) => mounter.setTheme(next),
     unmount() {

@@ -1,6 +1,7 @@
 // The size gate of the load of a page. The load gate in a browser runs in CI only. This test builds the same page and
 // holds the two causes of its time: the code before the first read, and the code of the runtime.
 
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 import { build, type Rolldown } from "vite";
@@ -10,6 +11,27 @@ const file = (path: string): string => fileURLToPath(new URL(`../../${path}`, im
 
 /** The names of the evaluator of coeval. A page of page/1 evaluates no formula, so its runtime has none of them. */
 const EVALUATOR = ["formulaEvaluators", "formulaKinds", "prepare", "planner", "refsOf", "check"];
+
+/** This function gives the name in the code for each export of a file. A shared file of coeval exports short names, for example `check as t`. */
+const codeNames = (id: string): ReadonlyMap<string, string> => {
+  const parts = [...readFileSync(id, "utf8").matchAll(/^export \{([^}]*)\}/gmu)].flatMap(([, list]) => (list ?? "").split(","));
+  return new Map(
+    parts.map((part) => {
+      const [name = "", alias = name] = part.trim().split(" as ");
+      return [alias, name.replace(/\$\d+$/u, "")];
+    }),
+  );
+};
+
+/** This function gives the names in the code of the exports of coeval that are in the chunks. */
+const kernelNames = (chunks: readonly Rolldown.OutputChunk[]): string[] =>
+  chunks
+    .flatMap((c) => Object.entries(c.modules))
+    .filter(([id]) => id.includes("coeval"))
+    .flatMap(([id, m]) => {
+      const names = codeNames(id);
+      return m.renderedExports.map((name) => names.get(name) ?? name);
+    });
 
 describe("the files of a page document", () => {
   let chunks: Rolldown.OutputChunk[] = [];
@@ -42,7 +64,7 @@ describe("the files of a page document", () => {
 
   it("have at most 48 kB of compressed code in total, with no evaluator", () => {
     expect(size(chunks)).toBeLessThan(48_000);
-    const kernel = chunks.flatMap((c) => Object.entries(c.modules)).filter(([id]) => id.includes("coeval")).flatMap(([, m]) => m.renderedExports);
+    const kernel = kernelNames(chunks);
     expect(kernel).toContain("isEnvelope");
     expect(kernel.filter((name) => EVALUATOR.includes(name))).toEqual([]);
   });

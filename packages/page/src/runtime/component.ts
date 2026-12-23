@@ -6,6 +6,7 @@ import { diagnostics } from "@mark1russell7/otel-ts/log";
 import { isRecord } from "@mark1russell7/optional/read";
 import { metrics, trace, type Meter, type Tracer } from "@opentelemetry/api";
 import type { Mount, Theme, ViewInput } from "./contract.ts";
+import { nodeLogger, nodeTelemetry } from "./node-telemetry.ts";
 import { RUNTIME_SCOPE } from "./telemetry.ts";
 
 /** The logger of a component. A component uses only `warn`. */
@@ -73,11 +74,15 @@ const isComponent = <Props, Rows>(value: MountedComponent<Props, Rows>): boolean
  *   again with the last facts. The component then loses its own state, for example an open row.
  * - A component that throws, or that gives no `update` or no `destroy`, is a problem of the block. The block then shows
  *   its fallback.
+ * - Each span, each warning and each measurement of the component gets the id of its node (`page.node.id`).
  */
 export function mountPlan<Props = unknown, Rows = unknown>(mount: ComponentMount<Props, Rows>, options: MountPlanOptions = {}): Mount<Props, Rows> {
-  const { css, logger = diagnostics(RUNTIME_SCOPE), telemetry = { tracer: trace.getTracer(RUNTIME_SCOPE), meter: metrics.getMeter(RUNTIME_SCOPE) } } = options;
+  const { css, logger: hostLogger = diagnostics(RUNTIME_SCOPE), telemetry: hostTelemetry = { tracer: trace.getTracer(RUNTIME_SCOPE), meter: metrics.getMeter(RUNTIME_SCOPE) } } = options;
   return (root, input) => {
     if (css !== undefined) input.addStyle(css);
+    const { node } = input;
+    const logger = node === undefined ? hostLogger : nodeLogger(node, hostLogger);
+    const telemetry = node === undefined ? hostTelemetry : nodeTelemetry(node, hostTelemetry);
     const element = root.ownerDocument.createElement("div");
     root.append(element);
     let wanted: ViewInput<Props, Rows> = input;

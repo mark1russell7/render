@@ -25,6 +25,7 @@ Each package exports its API from its root. A package imports only from the laye
 | `evaluate`, `evaluateIn`, `objectResolver`, `resolverThing`, `Resolver`, `Ops`, `EvalIssue`, `issuesOf` | The evaluation through the kernel, and the issues of an error of the kernel |
 | `machineOf`, `plannerOf`, `renderWorld`, `NO_VALUE` | The machine of render on the kernel: one machine and one cache of plans for each op registry. `check` with the machine knows the ops |
 | `formatExpr`, `parseExpr`, `ParseResult` | The formula language: the text form of the documents |
+| `FORMULA_SYNTAX` | The syntax of the formula language, as a profile of the syntax kit of coeval |
 
 Use `refsOf`, `mapRefs`, `walk`, `check` and `docEquals` of `@mark1russell7/coeval` with `renderWorld` for the static analysis of an expression.
 

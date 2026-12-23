@@ -17,6 +17,7 @@ interface ViewInput<Props, Data> {
 }
 
 interface MountInput<Props, Data> extends ViewInput<Props, Data> {
+  readonly node?: string;
   readonly emit: (event: string, payload?: unknown) => void;
   readonly addStyle: (css: string) => void;
 }
@@ -64,6 +65,7 @@ export const mountLevel: Mount<{ level: number }> = (root, input) => {
 - The function draws at once. It is not an async function, and it gives `update` and `unmount`.
 - Each update has all the facts: the props, the data and the theme. An update keeps the component and its state.
 - The field `data` is absent for a block with no data.
+- `node` is the id of the block. Put it on a span or a log record that the component starts later, for example in a timer.
 - `emit` sends an event of the component record to the page. After the unmount, it does nothing.
 
 ## A component of a catalog
@@ -224,3 +226,5 @@ The runtime sends its signals to the OpenTelemetry providers of the page. With n
 | Log records | One error record for each problem, with the trace link |
 
 The span of the module load is a child of the span of the mount. The span of the mount of a table view in a fallback is a child of the span that failed. It has the attribute `page.block.fallback`, and its metrics have the same attribute. An update has the attribute `page.block.update.reason`: `plan` or `theme`.
+
+Each span and each log record of a block has the attribute `page.node.id`. Its value is the id of the page and the key of the block. The entry `/inspect` uses this id: the action Telemetry of the action ring shows the context and the last records of one block. The README of the package has an example.

@@ -5,6 +5,7 @@ import { reportError, type ErrorRecord } from "@mark1russell7/otel-ts/error";
 import { ATTR_ERROR_TYPE, ATTR_URL_PATH } from "@mark1russell7/otel-ts/semconv";
 import { metrics, trace, type Attributes, type Context, type Counter, type Histogram, type Tracer } from "@opentelemetry/api";
 import type { DrawPlan } from "../plan.ts";
+import { ATTR_NODE_ID } from "./node-context.ts";
 import { ATTR_MODULE_EXPORT, ATTR_MODULE_VERSION, DURATION_BOUNDS, moduleAttributes, RUNTIME_SCOPE } from "./telemetry.ts";
 
 /** The name of the span of one mount: the load of the module and the first draw. */
@@ -67,15 +68,15 @@ export function blockInstruments(): BlockInstruments {
 }
 
 /** This function gives the attributes of a block for a span. */
-export function blockAttributes(plan: BlockPart): Attributes {
-  return { [ATTR_BLOCK_ID]: plan.block, [ATTR_BLOCK_VIEW]: plan.view, ...moduleAttributes(plan) };
+export function blockAttributes(node: string, plan: BlockPart): Attributes {
+  return { [ATTR_NODE_ID]: node, [ATTR_BLOCK_ID]: plan.block, [ATTR_BLOCK_VIEW]: plan.view, ...moduleAttributes(plan) };
 }
 
 /**
  * This function reports one problem of a block in the context `from`: an error record, its log record and the count. It
  * marks the span of `from` as failed for a mount and for an update only, because the other kinds have no span.
  */
-export function reportBlockProblem(instruments: BlockInstruments, kind: string, error: Error, plan: BlockPart, from: Context): ErrorRecord {
+export function reportBlockProblem(instruments: BlockInstruments, kind: string, error: Error, node: string, plan: BlockPart, from: Context): ErrorRecord {
   instruments.problems.add(1, { [ATTR_ERROR_TYPE]: kind, [ATTR_BLOCK_VIEW]: plan.view }, from);
   return reportError(error, {
     logger: RUNTIME_SCOPE,
@@ -83,6 +84,7 @@ export function reportBlockProblem(instruments: BlockInstruments, kind: string, 
     markSpan: kind === "mount" || kind === "update",
     attributes: {
       [ATTR_ERROR_TYPE]: kind,
+      [ATTR_NODE_ID]: node,
       [ATTR_BLOCK_ID]: plan.block,
       [ATTR_BLOCK_VIEW]: plan.view,
       [ATTR_URL_PATH]: plan.module.href,

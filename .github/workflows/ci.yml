@@ -51,7 +51,7 @@ jobs:
         with:
           node-version: 26
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - uses: mark1russell7/template/.github/actions/pnpm-install@e925b4eafad204447aa33c6073a737e81e16be57 # main
       - run: pnpm test:e2e
       - name: Upload the Playwright report of a failure
         if: failure()
@@ -81,7 +81,7 @@ jobs:
         with:
           node-version: 26
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - uses: mark1russell7/template/.github/actions/pnpm-install@e925b4eafad204447aa33c6073a737e81e16be57 # main
       - run: pnpm --filter @render/site run report
       - run: pnpm --filter @render/site run build
         env:
@@ -105,7 +105,7 @@ jobs:
         with:
           node-version: 26
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - uses: mark1russell7/template/.github/actions/pnpm-install@e925b4eafad204447aa33c6073a737e81e16be57 # main
       - run: pnpm check:packages
 
   # The site of .github/site.json: the build, the site check and the probe, with no deploy (CI.md of the

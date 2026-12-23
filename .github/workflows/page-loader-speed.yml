@@ -1,0 +1,85 @@
+name: Page loader speed
+
+# The speed gate of the module loader of the page runtime (packages/page/bench/loader-gate.ts). A page of 200 blocks over
+# 20 modules loads 40 times, each time in a fresh process. The gate fails when the 75th percentile of the time from the
+# plans to the last mount function is over its budget, or when a load imports more than 20 modules.
+# A dispatch with keep "false" is the fault test: each block imports its module again, and the gate must fail.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      keep:
+        description: 'The value "false" gives the fault test: each block imports again. The value "true" is a usual run.'
+        type: string
+        default: "true"
+
+permissions: {}
+
+concurrency:
+  group: page-loader-speed-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      match: ${{ steps.changes.outputs.match }}
+    steps:
+      - id: changes
+        uses: mark1russell7/template/.github/actions/changes@65585918a1ed98de2cc1bcaa236f3e9fb19a7771 # main
+        with:
+          paths: |
+            pnpm-lock.yaml
+            packages/page/src/runtime/**
+            packages/page/bench/**
+            packages/page/test/**
+            .github/workflows/page-loader-speed.yml
+
+  gate:
+    needs: changes
+    if: needs.changes.outputs.match == 'true'
+    name: page loader speed
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: mark1russell7/template/.github/actions/setup-pnpm@65585918a1ed98de2cc1bcaa236f3e9fb19a7771 # main
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: pnpm
+      - uses: mark1russell7/template/.github/actions/pnpm-install@65585918a1ed98de2cc1bcaa236f3e9fb19a7771 # main
+      - name: Run the gate
+        working-directory: packages/page
+        env:
+          KEEP: ${{ inputs.keep || 'true' }}
+        run: node bench/loader-gate.ts --keep "$KEEP" --out reports/loader-gate.json
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: page-loader-speed
+          path: packages/page/reports/loader-gate.json
+          if-no-files-found: ignore
+
+  page-loader-speed-ok:
+    name: Page loader speed OK
+    if: ${{ !cancelled() }}
+    needs: [changes, gate]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: {}
+    steps:
+      - uses: mark1russell7/template/.github/actions/gate-summary@65585918a1ed98de2cc1bcaa236f3e9fb19a7771 # main
+        with:
+          needs: ${{ toJSON(needs) }}
+          gate: speed

@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/package",
   "name": "@mark1russell7/render-page",
   "version": "0.4.7",
-  "description": "The page document page/1: a stored envelope with blocks, a layout, bindings, actions and state fields, its check, its typed changes, the read rule of its actions and the marks of its draw plan. The entry /runtime mounts a page in the browser, with its state, its actions and its live data. The entry /start starts its reads before the runtime loads.",
+  "description": "The page document page/1: a stored envelope with blocks, a layout, bindings, actions and state fields, its check, its typed changes, the read rule of its actions and the marks of its draw plan. The entry /runtime mounts a page in the browser, with its state, its actions and its live data. The entry /start starts its reads before the runtime loads. The entry /inspect shows the context and the last spans, log records and metrics of one block.",
   "keywords": [
     "page",
     "document",
@@ -27,6 +27,7 @@
   "types": "./src/index.ts",
   "exports": {
     ".": "./src/index.ts",
+    "./inspect": "./src/inspect/index.ts",
     "./runtime": "./src/runtime/index.ts",
     "./start": "./src/start/index.ts",
     "./package.json": "./package.json"
@@ -45,6 +46,10 @@
       ".": {
         "types": "./build/index.d.ts",
         "default": "./build/index.js"
+      },
+      "./inspect": {
+        "types": "./build/inspect.d.ts",
+        "default": "./build/inspect.js"
       },
       "./runtime": {
         "types": "./build/runtime.d.ts",
@@ -68,9 +73,9 @@
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json"
   },
   "dependencies": {
-    "@mark1russell7/coeval": "^0.39.3",
+    "@mark1russell7/coeval": "^0.42.0",
     "@mark1russell7/optional": "^1.7.0",
-    "@mark1russell7/otel-ts": "^0.16.9",
+    "@mark1russell7/otel-ts": "^0.19.0",
     "@mark1russell7/render-context-pool": "workspace:*",
     "@mark1russell7/render-dsl": "workspace:*",
     "@mark1russell7/render-node": "workspace:*",

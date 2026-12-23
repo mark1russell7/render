@@ -15,6 +15,7 @@ export { ATTR_LIVE_OUTCOME, LIVE_ATTRIBUTE, LIVE_GAP_MS, LIVE_METRICS, liveGate,
 export { moduleLoader, type LoadProblem, type LoadProblemKind, type LoadedModule, type LoaderOptions, type ModuleExport, type ModuleLoader } from "./loader.ts";
 export { BLOCK_ATTRIBUTE, blockMounter, type AdaptMount, type BlockHandle, type BlockMounter, type BlockProblem, type BlockProblemKind, type MounterOptions } from "./mount.ts";
 export { ACTION_SPAN, ATTR_ACTION_COMMAND, ATTR_ACTION_ID, ATTR_ACTION_PROCEDURE, ATTR_BINDING_ID, ATTR_BINDING_SOURCE, ATTR_STALE, BINDING_SPAN, STATE_METRICS } from "./action-telemetry.ts";
+export { ATTR_NODE_ID, nodeContext, nodeIdOf } from "./node-context.ts";
 export { ATTR_PAGE_BLOCKS, ATTR_PAGE_CANCELLED, PAGE_METRICS, PAGE_SPAN } from "./page-telemetry.ts";
 export { mountPage, type MountPageOptions, type MountedPage, type PageMountProblem, type PageMountProblemKind, type RuntimeProblem } from "./page.ts";
 export { addPreloadLinks, preloadLinks, type PreloadLink } from "./preload.ts";

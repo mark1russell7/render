@@ -6,6 +6,7 @@ import { reportError, type ErrorRecord } from "@mark1russell7/otel-ts/error";
 import { ATTR_ERROR_TYPE } from "@mark1russell7/otel-ts/semconv";
 import { metrics, trace, type Context, type Counter, type Histogram, type Tracer } from "@opentelemetry/api";
 import { ATTR_BLOCK_ID } from "./block-telemetry.ts";
+import { ATTR_NODE_ID } from "./node-context.ts";
 import { DURATION_BOUNDS, RUNTIME_SCOPE } from "./telemetry.ts";
 
 /** The name of the span of one mount of a page. */
@@ -49,12 +50,12 @@ export function pageInstruments(): PageInstruments {
  * This function reports one problem of a page in the context `from`: the count, an error record and its log record. It
  * marks the span of the page as failed only for a page that does not mount. One missing view does not fail the page.
  */
-export function reportPageProblem(instruments: PageInstruments, kind: string, error: Error, from: Context, block?: string): ErrorRecord {
+export function reportPageProblem(instruments: PageInstruments, kind: string, error: Error, from: Context, block?: { readonly id: string; readonly node: string }): ErrorRecord {
   instruments.problems.add(1, { [ATTR_ERROR_TYPE]: kind }, from);
   return reportError(error, {
     logger: RUNTIME_SCOPE,
     from,
     markSpan: block === undefined,
-    attributes: { [ATTR_ERROR_TYPE]: kind, ...(block === undefined ? {} : { [ATTR_BLOCK_ID]: block }) },
+    attributes: { [ATTR_ERROR_TYPE]: kind, ...(block === undefined ? {} : { [ATTR_NODE_ID]: block.node, [ATTR_BLOCK_ID]: block.id }) },
   });
 }

@@ -74,7 +74,7 @@ const CORPUS: readonly (readonly [string, Expr])[] = [
       app("call", ref("self", "dehydrate"))),
   ],
   ["specials in arguments", app("f", lit(undefined), lit(Number.NaN), lit(-0), lit(Number.POSITIVE_INFINITY))],
-  ["a document at the depth limit", chainOf(1000)],
+  ["a document at the depth limit of the text", chainOf(512)],
 ];
 
 describe("the builders write the documents of D12 and D13", () => {
@@ -205,7 +205,7 @@ describe("the text form of a document", () => {
       { type: ["ext", "date"], value: "2026-10-21" },
       { type: "ref", value: ["names", "x"] },
       { type: "lit", value: 1, name: "n" },
-      chainOf(1001),
+      chainOf(513),
     ];
     for (const doc of docs) {
       const text = formatExpr(doc);
@@ -214,10 +214,21 @@ describe("the text form of a document", () => {
     }
   });
 
+  it("the kernel reads a document at its own depth limit, which the text cannot write", () => {
+    expect(isExpr(chainOf(1000))).toBe(true);
+    expect(formatExpr(chainOf(1000))).toContain("…");
+  });
+
   it("the forms of version 0.1.1 give the text of their construct", () => {
     expect(formatExpr({ type: ["ops", "if"], value: [{ type: "ref", value: ["world", "c"] }, 1, 2] })).toBe("if(c, 1, 2)");
     expect(formatExpr({ type: ["ops", "and"], value: [true, 1] })).toBe("and(true, 1)");
     expect(parsed("if(c, 1, 2)")).toEqual(app("if", ref("c"), lit(1), lit(2)));
+    expect(parsed("`if`(c, 1, 2)")).toEqual(app("if", ref("c"), lit(1), lit(2)));
+    expect(parsed('`fn`(["x"], x)')).toEqual(app("fn", lit(["x"]), ref("x")));
+    // An op that its construct cannot hold stays an op. Its name is in backticks, because the form refuses the text.
+    expect(formatExpr(app("if", ref("c")))).toBe("`if`(c)");
+    expect(parsed("`if`(c)")).toEqual(app("if", ref("c")));
+    expect(parsed("fn(1, x)")).toEqual(app("fn", lit(1), ref("x")));
   });
 
   it("a path that starts with a parameter reads the parameter, and another path reads the world", () => {

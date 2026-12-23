@@ -444,9 +444,9 @@ describe("the versions of a page", () => {
 
   it("decides a proposal against the head page with the conflict rule of coeval", () => {
     const base = sampleValue();
-    const proposal = { changes: [{ op: "title.set", title: "Kept" }, { op: "block.remove", key: "note" }] as PageChange[] };
+    const proposal = { base: 1, changes: [{ op: "title.set", title: "Kept" }, { op: "block.remove", key: "note" }] as PageChange[] };
     expect(conflictOf(1, 2)).toEqual({ code: "CONFLICT", read: 1, head: 2 });
-    const decided = decide(pageAlgebra, base, proposal, [0]);
+    const decided = decide(pageAlgebra, { version: 1, doc: base }, proposal, [0]);
     expect(decided.tag === "ok" && decided.value.doc.title).toBe("Kept");
     expect(decided.tag === "ok" && Object.keys(decided.value.doc.blocks)).toContain("note");
   });

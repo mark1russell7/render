@@ -317,7 +317,7 @@ The releases `0.5.0` to `0.6.3` of the kernel did not change render. Render has 
 
 **Question:** Where does a page keep its state, and how does an action run? **Decision:** The function `pageState` of the entry `/runtime` keeps the state in the node store of `@mark1russell7/render-node`. An action runs through `runAction`, and a call goes to the caller of the host.
 
-- Each state field is a node. Each binding has a node: a record of the fields that its read uses. A binding with steps uses each field, because a step program can read the full state.
+- Each state field is a node. Each binding has a node: a record of the fields that its read uses. A binding with steps uses each field, because a step program can read the full state. A step gets `null` for a declared field with no value, so it can tell "no value" from an unknown name.
 - The epoch of a write gives the binding nodes that changed. The runtime reads only these bindings again. A field that keeps its value starts no read.
 - The result of each binding and the call mark of each block are nodes too. `facts()` gives the facts of the draw plan from the store.
 - A set writes a field. A call runs a read procedure and writes the output to the field `into`. An output that does not fit the schema of the field is a problem, and the field keeps its value.
@@ -409,3 +409,32 @@ The table has the results of CI on 2026-12-21, with 40 loads in each result:
 - The runtime writes the style sheets of a new root one time, and not two times. A unit test counts the writes.
 
 **Why:** A budget in milliseconds measures the page only when no other test uses the processors.
+
+## AD-56: The telemetry of one block of a page
+
+**Question:** A page has many components, and their records are in one stream. How does a person see the records of one component? **Decision:** Each block has an id, and the runtime puts it on each span and each log record of that block. The entry `/inspect` keeps the last records by id and shows them from the action ring of the block.
+
+- The id is the id of the page and the key of the block. It is the context key `page.node.id`. The runtime gives the context as a value, so the id is there also with no context manager.
+- A component gets a tracer, a meter and a logger that are bound to its node. Thus a component needs no code for this.
+- The id is not on a metric. A page with many blocks makes a new series for each one. The store counts the measurements of each node by the context of the call.
+- The store is in the page and holds a fixed count of nodes and records. It sends nothing.
+- The panel is the context inspector of `@mark1russell7/otel-ts`, with a table for the metrics. It shows the names of the state fields, and not their values, because a field can hold private words.
+- The entry is separate from `/runtime`, so a page with no inspector loads none of its code.
+- The entry has no procedure, for the reason of AD-52: its input is a mounted page.
+
+A span of a shared module goes to the first block that uses it. The import then needs a context manager, because the loader reads the active context.
+
+**Why:** A filter by the name of a view gives the records of each block with that view. Only an id of the block gives the records of one.
+
+## AD-57: The formula language is a profile of the syntax kit
+
+**Question:** The formula language of AD-34 had its own parser and its own printer. coeval has one parser and one printer that read a profile. Which one does render use? **Decision:** `FORMULA_SYNTAX` is the profile of the language, and `parseExpr` and `formatExpr` call `parse` and `print` of coeval.
+
+- render keeps the two steps that need its documents. A reference to a parameter of a `fn` gets the root `names`. A part without a text becomes `…`.
+- A failure has the new field `issues` with each fault of the text. `message` and `offset` are the first fault. The messages are the messages of the kit.
+- The texts of the documents stay, with four differences. A list has a space after each comma. A key of digits with a zero at its start goes in backticks. A form with the wrong arguments, for example `if(x)`, is a fault of the text. An item of a list is a value that JSON writes, thus `[NaN]` is a fault too.
+- The text has a limit of 512 levels, and not 1000. The parser of the kit uses more of the stack for each level. The kernel still evaluates 1000 levels.
+
+The old and the new code gave equal documents for 20000 generated expressions.
+
+**Why:** Two parsers of one kind of text need two sets of tests. An editor that reads a profile can read this language too.
