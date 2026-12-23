@@ -338,6 +338,7 @@ The releases `0.5.0` to `0.6.3` of the kernel did not change render. Render has 
 - The reason of a failed read comes from the error record, after its redaction of secrets. The raw words of an error do not go on the page.
 - A source that can push its changes stays open (`bindLive` of splay). `pageState` keeps one read as its default, so its hosts see no change.
 - The runtime follows the theme with `followTheme`. A host that has its own theme gives the option `theme` and starts `setTheme`.
+- The token file of the host is the one place that decides between light and dark. The runtime reads the scheme from the page: `color-scheme`, or the tokens `--bg` and `--ink`. It does not read the color setting of the system.
 - The load gate compares pairs of loads: a page document against a hand-written page with the same components and data. The network is slow, because the cost of a document is the code of its runtime.
 - The first version of the runtime did not pass that gate. AD-53 has the cause and the correction.
 - `mountPage` has no procedure. Its input is a DOM node and functions, and JSON holds none of them.

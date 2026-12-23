@@ -6,6 +6,12 @@ import { THEME_TOKENS, type Theme, type ThemeToken, type ThemeTokens, type Token
 /** The media query of the reduced motion setting. A host listens to it, and it sets a new theme at each change. */
 export const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
 
+/**
+ * The media query of the color setting of the system. A change of it starts a new read of the page, because the token file
+ * of the page can have other values then. The runtime does not read its value.
+ */
+const SYSTEM_COLORS = "(prefers-color-scheme: light)";
+
 /** The rule that stops the CSS motion in a root. Each animation and each transition goes to its end state at once. */
 const MOTION_STOP =
   "*, *::before, *::after { animation-duration: 0.001ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; transition-delay: 0s !important; scroll-behavior: auto !important; }";
@@ -25,8 +31,9 @@ export interface ReadThemeOptions {
  * Read the theme after the style sheets of the page load. A module script can start before that, and then each token is
  * absent.
  *
- * The scheme comes from the property `color-scheme` of the element. When that property does not name exactly one
- * scheme, the scheme comes from the setting of the system. The motion comes from the setting of the system.
+ * The scheme comes from the page, not from the setting of the system. It is the property `color-scheme` of the element.
+ * When that property does not name exactly one scheme, the tokens give it. The scheme is then `dark` when the
+ * background `--bg` is darker than the text `--ink`. The motion comes from the setting of the system.
  */
 export function readTheme(element: Element, options: ReadThemeOptions = {}): Result<Theme, readonly TokenName[]> {
   const view = element.ownerDocument.defaultView;
@@ -44,9 +51,29 @@ export function readTheme(element: Element, options: ReadThemeOptions = {}): Res
   if (absent.length > 0) return err(absent);
   const schemes = style.colorScheme.split(/\s+/u);
   const dark = schemes.includes("dark");
-  const scheme = dark === schemes.includes("light") ? (view.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : dark ? "dark" : "light";
+  const scheme = (dark === schemes.includes("light") ? darkTokens(element, view, tokens) : dark) ? "dark" : "light";
   const reduce = view.matchMedia(REDUCED_MOTION).matches;
   return ok({ scheme, tokens: tokens as ThemeTokens, ...(reduce ? { motion: "reduce" as const } : {}) });
+}
+
+/**
+ * This function tells if the background of the tokens is darker than their text. The browser gives the two lightness values,
+ * so a token can have each form of a CSS color. It gives false when the browser cannot read one of the two as a color.
+ */
+function darkTokens(element: Element, view: Window, tokens: Readonly<Record<TokenName, string>>): boolean {
+  // A hidden element in the page has the computed colors. It goes away before the browser draws.
+  const probe = element.ownerDocument.createElement("i");
+  probe.style.setProperty("display", "none");
+  probe.style.setProperty("forced-color-adjust", "none");
+  element.append(probe);
+  const lightness = (name: TokenName): number => {
+    probe.style.setProperty("color", "transparent");
+    probe.style.setProperty("color", `oklch(from ${tokens[name]} l 0 0)`);
+    return Number(/^oklch\(([\d.e-]+)/u.exec(view.getComputedStyle(probe).color)?.[1] ?? Number.NaN);
+  };
+  const dark = lightness("--bg") < lightness("--ink");
+  probe.remove();
+  return dark;
 }
 
 /** A theme that follows the page, from `followTheme`. */
@@ -62,8 +89,8 @@ const THEME_ATTRIBUTES = ["class", "data-theme", "style"];
 
 /**
  * This function reads the theme of a page, and it gives each change of the theme to `onTheme`. A change comes from the
- * attributes `class`, `data-theme` and `style` of the element. It also comes from the color scheme and the reduced
- * motion setting of the system. A change that gives the same values, or a page that then lacks a token, gives no call.
+ * attributes `class`, `data-theme` and `style` of the element. A change of the color setting or the reduced motion
+ * setting of the system also starts a read of the page. A change that gives the same values, or a page that then lacks a token, gives no call.
  *
  * As with `readTheme`, the error is the names that the page does not have.
  */
@@ -81,7 +108,7 @@ export function followTheme(element: Element, onTheme: (theme: Theme) => void, o
   };
   const observer = new view.MutationObserver(read);
   observer.observe(element, { attributes: true, attributeFilter: THEME_ATTRIBUTES });
-  const settings = ["(prefers-color-scheme: dark)", REDUCED_MOTION].map((query) => view.matchMedia(query));
+  const settings = [SYSTEM_COLORS, REDUCED_MOTION].map((query) => view.matchMedia(query));
   for (const setting of settings) setting.addEventListener("change", read);
   return ok({
     theme: last,
