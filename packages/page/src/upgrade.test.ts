@@ -84,7 +84,7 @@ describe("the upgrade of a shipped page", () => {
     const edited: StoredPage = { ...shipped, version: 3, value: { ...shipped.value, title: "Our metrics" } };
     const result = upgradeShipped(edited, upgrade, AT);
     expect(result).toEqual({ tag: "ok", value: { kind: "proposal", conflict: { code: "CONFLICT", read: 1, head: 3 }, edition: 2, base: 1, changes: upgrade.changes } });
-    const dropped = decide(pageAlgebra, edited.value, { changes: upgrade.changes }, []);
+    const dropped = decide(pageAlgebra, { version: edited.version, doc: edited.value }, { base: upgrade.base, changes: upgrade.changes }, []);
     expect(dropped.tag === "ok" && dropped.value.doc.title).toBe("Our metrics");
   });
 

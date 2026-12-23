@@ -73,7 +73,7 @@
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json"
   },
   "dependencies": {
-    "@mark1russell7/coeval": "^0.39.3",
+    "@mark1russell7/coeval": "^0.42.0",
     "@mark1russell7/optional": "^1.7.0",
     "@mark1russell7/otel-ts": "^0.19.0",
     "@mark1russell7/render-context-pool": "workspace:*",
