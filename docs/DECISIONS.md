@@ -439,3 +439,14 @@ A span of a shared module goes to the first block that uses it. The import then 
 The old and the new code gave equal documents for 20000 generated expressions.
 
 **Why:** Two parsers of one kind of text need two sets of tests. An editor that reads a profile can read this language too.
+
+## AD-58: One signal interface for two libraries
+
+**Question:** Code with no framework needs signals, and its host has a reactive graph: the one of Angular or the one of preact. A second graph in one page gives values that are not in step. Where is the interface that hides the library? **Decision:** `render-node` has the entries `/signals/angular` and `/signals/preact` with the same names. The build of the host selects one entry.
+
+- The two libraries are optional peer dependencies. The root entry and `/plain` import neither.
+- One contract test runs on both entries, with a table of the differences that stay. A property test compares the values after random writes.
+- The node store does not use the signals. It has ordered epochs, and a signal has one value with its readers.
+- The entries have no procedure and no telemetry. A signal lives in one process, its values can be functions, and a page reads it thousands of times in one second.
+
+**Why:** An interface with one home has one set of tests. A new library is a new entry, and the code that uses the interface does not change.

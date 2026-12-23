@@ -31,6 +31,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./plain": "./src/plain.ts",
+    "./signals/angular": "./src/signals/angular.ts",
+    "./signals/preact": "./src/signals/preact.ts",
     "./package.json": "./package.json"
   },
   "files": [
@@ -54,6 +56,14 @@
         "types": "./build/plain.d.ts",
         "default": "./build/plain.js"
       },
+      "./signals/angular": {
+        "types": "./build/signals/angular.d.ts",
+        "default": "./build/signals/angular.js"
+      },
+      "./signals/preact": {
+        "types": "./build/signals/preact.d.ts",
+        "default": "./build/signals/preact.js"
+      },
       "./package.json": "./package.json"
     }
   },
@@ -71,8 +81,22 @@
     "@mark1russell7/render-dsl": "workspace:*",
     "@mark1russell7/render-optional": "workspace:*"
   },
+  "peerDependencies": {
+    "@angular/core": "^22.2.3",
+    "@preact/signals-core": "^1.14.4"
+  },
+  "peerDependenciesMeta": {
+    "@angular/core": {
+      "optional": true
+    },
+    "@preact/signals-core": {
+      "optional": true
+    }
+  },
   "devDependencies": {
+    "@angular/core": "^22.2.6",
     "@mark1russell7/cue": "^2.1.4",
+    "@preact/signals-core": "^1.14.5",
     "@types/node": "^26.6.4",
     "fast-check": "^4.11.0",
     "tsdown": "^0.23.1",
