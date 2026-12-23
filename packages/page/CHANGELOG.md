@@ -1,5 +1,12 @@
 # @mark1russell7/render-page
 
+## 0.5.2
+
+### Patch Changes
+
+- Updated dependencies [e912d51]
+  - @mark1russell7/render-node@0.8.1
+
 ## 0.5.1
 
 ### Patch Changes
