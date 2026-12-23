@@ -38,7 +38,7 @@ This is the document of the formula `map(items, fn(["x"], x * scale))`:
 
 ## The formula language
 
-The JSON form is exact, but it is long. The formula language is the text form of the same documents. `formatExpr(expr)` gives the formula of an expression, and `parseExpr(text)` gives the document of a formula, or the reason of a failure and its position.
+The JSON form is exact, but it is long. The formula language is the text form of the same documents. `formatExpr(expr)` gives the formula of an expression, and `parseExpr(text)` gives the document of a formula, or the reason of a failure and its position. The field `issues` of a failure has each fault of the text. The syntax is the profile `FORMULA_SYNTAX` of the syntax kit of coeval, thus render has no parser of its own.
 
 | Formula | Builder |
 | --- | --- |
@@ -51,7 +51,7 @@ The JSON form is exact, but it is long. The formula language is the text form of
 
 The ops `*` and `/` bind more tightly than `+` and `-`, and these bind more tightly than `<`, `>`, `<=` and `>=`. Each infix op with two arguments has the infix form, and the other ops have the form of a call. For each document that the parser makes, `parseExpr(formatExpr(e))` gives `e` again, also after JSON text.
 
-The kernel has constructs that the formula language cannot write, for example `let`. `formatExpr` writes `…` for such a part, and the parser refuses `…`.
+The kernel has constructs that the formula language cannot write, for example `let`. `formatExpr` writes `…` for such a part, and the parser refuses `…`. It also writes `…` for a part deeper than 512 levels.
 
 ## The forms
 

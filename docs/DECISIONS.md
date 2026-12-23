@@ -425,3 +425,16 @@ The table has the results of CI on 2026-12-21, with 40 loads in each result:
 A span of a shared module goes to the first block that uses it. The import then needs a context manager, because the loader reads the active context.
 
 **Why:** A filter by the name of a view gives the records of each block with that view. Only an id of the block gives the records of one.
+
+## AD-57: The formula language is a profile of the syntax kit
+
+**Question:** The formula language of AD-34 had its own parser and its own printer. coeval has one parser and one printer that read a profile. Which one does render use? **Decision:** `FORMULA_SYNTAX` is the profile of the language, and `parseExpr` and `formatExpr` call `parse` and `print` of coeval.
+
+- render keeps the two steps that need its documents. A reference to a parameter of a `fn` gets the root `names`. A part without a text becomes `…`.
+- A failure has the new field `issues` with each fault of the text. `message` and `offset` are the first fault. The messages are the messages of the kit.
+- The texts of the documents stay, with four differences. A list has a space after each comma. A key of digits with a zero at its start goes in backticks. A form with the wrong arguments, for example `if(x)`, is a fault of the text. An item of a list is a value that JSON writes, thus `[NaN]` is a fault too.
+- The text has a limit of 512 levels, and not 1000. The parser of the kit uses more of the stack for each level. The kernel still evaluates 1000 levels.
+
+The old and the new code gave equal documents for 20000 generated expressions.
+
+**Why:** Two parsers of one kind of text need two sets of tests. An editor that reads a profile can read this language too.
