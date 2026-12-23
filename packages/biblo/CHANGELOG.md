@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.8.1
+
+### Patch Changes
+
+- Updated dependencies [e912d51]
+  - @mark1russell7/render-node@0.8.1
+
 ## 0.8.0
 
 ### Minor Changes

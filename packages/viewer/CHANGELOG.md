@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.10.1
+
+### Patch Changes
+
+- Updated dependencies [e912d51]
+  - @mark1russell7/render-node@0.8.1
+  - @mark1russell7/render-biblo@0.8.1
+  - @mark1russell7/render-splay@0.8.1
+
 ## 0.10.0
 
 ### Minor Changes
