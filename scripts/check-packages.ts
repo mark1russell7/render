@@ -45,7 +45,7 @@ async function checkPackages(root: string): Promise<void> {
     const app = join(work, "app");
     mkdirSync(app);
     writeFileSync(join(app, "package.json"), JSON.stringify({ name: "render-smoke", private: true, type: "module" }));
-    run("npm", ["install", "--no-audit", "--no-fund", "--loglevel=error", "react@19", "@types/react@19", ...tarballs], app);
+    run("npm", ["install", "--no-audit", "--no-fund", "--loglevel=error", "react@19", "@types/react@19", "@preact/signals-core@1", ...tarballs], app);
 
     // The program of the README, and one import of each package
     writeFileSync(
@@ -53,6 +53,7 @@ async function checkPackages(root: string): Promise<void> {
       `import { app, lit, ref, parseExpr, formatExpr, isExpr } from "@mark1russell7/render-dsl";
   import { addNode, nodeStore, readValue, setValue } from "@mark1russell7/render-node";
   import { plainStore } from "@mark1russell7/render-node/plain";
+  import { computed, signal } from "@mark1russell7/render-node/signals/preact";
   import { standardOps, standardClasses, splayKit, hydrate, dehydrate, defaultClassFor } from "@mark1russell7/render-splay";
   import { biblo, registerClasses, classNodeOps } from "@mark1russell7/render-biblo";
   import { some } from "@mark1russell7/render-optional";
@@ -84,6 +85,11 @@ async function checkPackages(root: string): Promise<void> {
   addNode(plain, lit(3), "n");
   addNode(plain, ref("n"), "copy");
   if (JSON.stringify(readValue(plain, "copy")) !== JSON.stringify(some(3))) throw new Error("the plain store gave " + JSON.stringify(readValue(plain, "copy")));
+
+  const side = signal(2);
+  const square = computed(() => side() * side());
+  side.set(3);
+  if (square() !== 9) throw new Error("the signals gave " + String(square()));
 
   const b = biblo();
   const classes = nodeStore({ nodeOps: classNodeOps(b), ops: standardOps });

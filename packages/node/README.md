@@ -46,6 +46,35 @@ addNode(store, record({ width: ref("w") }), "size"); // { width: 2 }, and it fol
 
 The entry `/plain` has the same store with no evaluator. Its expressions are literals, references and records of them. Another expression throws an error that names `nodeStore`. Use it on a page that evaluates no formula: the evaluator is approximately 30 kB of compressed code. A property test compares each value and each epoch with `nodeStore`.
 
+## The signals of a host
+
+```ts
+import { computed, ownedEffect, signal } from "@mark1russell7/render-node/signals/preact";
+
+const width = signal(2);
+const height = signal(4);
+const area = computed(() => width() * height());
+
+const run = ownedEffect(() => console.info(area())); // 8
+width.set(3); // 12
+run.destroy();
+```
+
+The entries `/signals/angular` and `/signals/preact` have one interface: `signal`, `computed`, `effect`, `ownedEffect`, `untracked`, `isSignal` and `bindEffectRoot`. Thus code with no framework runs in the one reactive graph of its host.
+
+- `/signals/angular` gives the signals of `@angular/core`. `/signals/preact` gives the ones of `@preact/signals-core`, for React, Svelte or a page with no framework.
+- Install the library of the entry that you use. Each one is an optional peer dependency, and the other entries of this package import neither.
+- The build of the host selects the entry, for example with an alias or with the `paths` of TypeScript.
+- The boot of an Angular app calls `bindEffectRoot` with its root injector. Before that call, `ownedEffect` throws an error.
+
+One contract test runs on both entries. These differences stay:
+
+| Case | `/signals/angular` | `/signals/preact` |
+|---|---|---|
+| The first pass of an effect | At the next flush of Angular | In the call that starts the effect |
+| Two writes of one action | One pass | Two passes, and the last one sees both writes |
+| A computed with an equal result | Its readers do not run again | Its readers run again, and they get the same reference |
+
 ## More
 
 - [The site](https://mark1russell7.github.io/render/): the guide, live demos and the viewer.

@@ -66,6 +66,33 @@ removeNode: build/writes.chunk.d.ts#removeNode
 setExpr: build/writes.chunk.d.ts#setExpr
 setValue: build/writes.chunk.d.ts#setValue
 
+## ./signals/angular (build/signals/angular.d.ts): names
+
+type EffectRef: @angular/core#EffectRef (external)
+type Signal: @angular/core#Signal (external)
+type WritableSignal: @angular/core#WritableSignal (external)
+bindEffectRoot: build/signals/angular.d.ts#bindEffectRoot
+computed: @angular/core#computed (external)
+effect: @angular/core#effect (external)
+isSignal: @angular/core#isSignal (external)
+ownedEffect: build/signals/angular.d.ts#ownedEffect
+signal: @angular/core#signal (external)
+untracked: @angular/core#untracked (external)
+
+## ./signals/preact (build/signals/preact.d.ts): names
+
+EffectRef: build/signals/preact.d.ts#EffectRef
+Signal: build/signals/preact.d.ts#Signal
+SignalOptions: build/signals/preact.d.ts#SignalOptions
+WritableSignal: build/signals/preact.d.ts#WritableSignal
+bindEffectRoot: build/signals/preact.d.ts#bindEffectRoot
+computed: build/signals/preact.d.ts#computed
+effect: build/signals/preact.d.ts#effect
+isSignal: build/signals/preact.d.ts#isSignal
+ownedEffect: build/signals/preact.d.ts#ownedEffect
+signal: build/signals/preact.d.ts#signal
+untracked: build/signals/preact.d.ts#untracked
+
 ## Declarations
 
 ### build/index.d.ts#MAX_CYCLE_ROUNDS
@@ -112,6 +139,56 @@ export type PlainStoreOptions = Pick<StoreOptions, "nodeOps">;
 
 ### build/plain.d.ts#plainStore
 export declare const plainStore: (options?: PlainStoreOptions) => NodeStore;
+
+### build/signals/angular.d.ts#bindEffectRoot
+export declare function bindEffectRoot(root: Injector): void;
+
+### build/signals/angular.d.ts#ownedEffect
+export declare function ownedEffect(fn: () => void): EffectRef$1;
+
+### build/signals/preact.d.ts#EffectRef
+export interface EffectRef {
+  destroy(): void;
+}
+
+### build/signals/preact.d.ts#Signal
+export interface Signal<T> {
+  (): T;
+  readonly [REACTIVE]?: true;
+}
+
+### build/signals/preact.d.ts#SignalOptions
+export interface SignalOptions<T> {
+  readonly equal?: (a: T, b: T) => boolean;
+}
+
+### build/signals/preact.d.ts#WritableSignal
+export interface WritableSignal<T> extends Signal<T> {
+  set(value: T): void;
+  update(fn: (prev: T) => T): void;
+  asReadonly(): Signal<T>;
+}
+
+### build/signals/preact.d.ts#bindEffectRoot
+export declare function bindEffectRoot(_root: unknown): void;
+
+### build/signals/preact.d.ts#computed
+export declare function computed<T>(fn: () => T, options?: SignalOptions<T>): Signal<T>;
+
+### build/signals/preact.d.ts#effect
+export declare function effect(fn: () => void, _options?: unknown): EffectRef;
+
+### build/signals/preact.d.ts#isSignal
+export declare function isSignal(value: unknown): value is Signal<unknown>;
+
+### build/signals/preact.d.ts#ownedEffect
+export declare function ownedEffect(fn: () => void): EffectRef;
+
+### build/signals/preact.d.ts#signal
+export declare function signal<T>(initial: T, options?: SignalOptions<T>): WritableSignal<T>;
+
+### build/signals/preact.d.ts#untracked
+export declare function untracked<T>(fn: () => T): T;
 
 ### build/writes.chunk.d.ts#DepPath
 export type DepPath = readonly string[];
