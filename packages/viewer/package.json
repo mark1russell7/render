@@ -81,7 +81,7 @@
     "@mark1russell7/render-splay": "workspace:*"
   },
   "devDependencies": {
-    "@mark1russell7/cue": "^5.0.0",
+    "@mark1russell7/cue": "^6.0.0",
     "@playwright/test": "1.66.1",
     "@types/node": "^26.6.4",
     "@types/react": "^19.3.0",

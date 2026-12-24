@@ -85,7 +85,7 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@mark1russell7/algebra": "^0.9.12",
-    "@mark1russell7/cue": "^5.0.0",
+    "@mark1russell7/cue": "^6.0.0",
     "@mark1russell7/rigor-bench": "^0.3.36",
     "@mark1russell7/rigor-generators": "^0.2.10",
     "@mark1russell7/rigor-statistics": "^0.2.34",
