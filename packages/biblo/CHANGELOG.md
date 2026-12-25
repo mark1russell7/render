@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.8.2
+
+### Patch Changes
+
+- 0193854: The range of each package of this repository in `dependencies` is a caret range (`^`), and not one exact version. An app that installs two packages of this repository can then get one copy of a shared package.
+- Updated dependencies [0193854]
+  - @mark1russell7/render-dsl@0.8.1
+  - @mark1russell7/render-node@0.8.2
+
 ## 0.8.1
 
 ### Patch Changes
