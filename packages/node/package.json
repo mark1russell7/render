@@ -78,8 +78,8 @@
   },
   "dependencies": {
     "@mark1russell7/coeval": "^0.42.0",
-    "@mark1russell7/render-dsl": "workspace:*",
-    "@mark1russell7/render-optional": "workspace:*"
+    "@mark1russell7/render-dsl": "workspace:^",
+    "@mark1russell7/render-optional": "workspace:^"
   },
   "peerDependencies": {
     "@angular/core": "^22.2.3",

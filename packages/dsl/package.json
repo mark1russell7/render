@@ -62,7 +62,7 @@
   },
   "dependencies": {
     "@mark1russell7/coeval": "^0.42.0",
-    "@mark1russell7/render-optional": "workspace:*"
+    "@mark1russell7/render-optional": "workspace:^"
   },
   "devDependencies": {
     "@mark1russell7/cue": "^7.0.0",
