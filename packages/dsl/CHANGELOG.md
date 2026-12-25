@@ -2,6 +2,12 @@
 
 ## 0.8.0
 
+### Breaking
+
+- `parseExpr` gives other messages, and it refuses a form with the wrong arguments, for example `if(x)`. The limit of the levels of a text is 512, and not 1000.
+- `formatExpr` writes a space after each comma of a list.
+- The range of `@mark1russell7/coeval` is `^0.42.0`, and the public types name that package.
+
 ### Minor Changes
 
 - ac0037f: The range of `@mark1russell7/coeval` is `^0.42.0`. The formula language uses options of its syntax kit that `0.39` does not have.

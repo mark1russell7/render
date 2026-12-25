@@ -32,7 +32,7 @@ export function setVersions(root: string, version: string, packages: readonly st
     const file = join(root, "packages", name, "package.json");
     const text = readFileSync(file, "utf8");
     const pkgName = /"name": "([^"]+)"/u.exec(text)?.[1] ?? name;
-    writeFileSync(file, text.replace(/"version": "[^"]+"/u, `"version": "${version}"`));
+    writeFileSync(file, text.replace(/"version": "[^"]+"/u, () => `"version": "${version}"`));
     return `${pkgName}: ${version}`;
   });
 }
