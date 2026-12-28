@@ -352,13 +352,14 @@ interface ShippedUpgrade {
 }
 
 ### build/index.d.ts#UpgradeResult
-type UpgradeResult = {
+type UpgradeResult =
+{
   readonly kind: "current";
   readonly page: StoredPage;
-} | {
+} |   {
   readonly kind: "applied";
   readonly page: StoredPage;
-} | {
+} |   {
   readonly kind: "proposal";
   readonly conflict: VersionConflict;
   readonly edition: number;
