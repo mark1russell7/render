@@ -6,197 +6,102 @@
 
 ## . (build/index.d.ts): names
 
-type DepPath: build/writes.chunk.d.ts#DepPath
-type DerefFn: build/writes.chunk.d.ts#DerefFn
-type EpochStats: build/writes.chunk.d.ts#EpochStats
-type FlowFn: build/writes.chunk.d.ts#FlowFn
-MAX_CYCLE_ROUNDS: build/index.d.ts#MAX_CYCLE_ROUNDS
-type Node: build/writes.chunk.d.ts#Node
-type NodeId: build/writes.chunk.d.ts#NodeId
-type NodeOps: build/writes.chunk.d.ts#NodeOps
-type NodeStore: build/writes.chunk.d.ts#NodeStore
-type ReadTargets: build/writes.chunk.d.ts#ReadTargets
-type SlotOptions: build/writes.chunk.d.ts#SlotOptions
-type SplashFn: build/writes.chunk.d.ts#SplashFn
-type SplashTarget: build/writes.chunk.d.ts#SplashTarget
-type StoreOptions: build/writes.chunk.d.ts#StoreOptions
-type TargetsFn: build/writes.chunk.d.ts#TargetsFn
-addNode: build/writes.chunk.d.ts#addNode
-batch: build/writes.chunk.d.ts#batch
-defaultDeref: build/index.d.ts#defaultDeref
-defaultFlow: build/index.d.ts#defaultFlow
-defaultOps: build/index.d.ts#defaultOps
-defaultSplash: build/index.d.ts#defaultSplash
-defaultTargets: build/index.d.ts#defaultTargets
-expandNode: build/writes.chunk.d.ts#expandNode
-fillMany: build/writes.chunk.d.ts#fillMany
-forkStore: build/writes.chunk.d.ts#forkStore
-getNode: build/writes.chunk.d.ts#getNode
-isPlainObject: build/index.d.ts#isPlainObject
-nodeStore: build/index.d.ts#nodeStore
-readTargets: build/index.d.ts#readTargets
-readValue: build/writes.chunk.d.ts#readValue
-readsOf: build/index.d.ts#readsOf
-removeNode: build/writes.chunk.d.ts#removeNode
-resolveAll: build/writes.chunk.d.ts#resolveAll
-setExpr: build/writes.chunk.d.ts#setExpr
-setSlot: build/writes.chunk.d.ts#setSlot
-setValue: build/writes.chunk.d.ts#setValue
-storeResolver: build/index.d.ts#resolverOf
-toposort: build/index.d.ts#toposort
-valueEquals: build/index.d.ts#valueEquals
+type DepPath: .#DepPath
+type DerefFn: .#DerefFn
+type EpochStats: .#EpochStats
+type FlowFn: .#FlowFn
+MAX_CYCLE_ROUNDS: .#MAX_CYCLE_ROUNDS
+type Node: .#Node
+type NodeId: .#NodeId
+type NodeOps: .#NodeOps
+type NodeStore: .#NodeStore
+type ReadTargets: .#ReadTargets
+type SlotOptions: .#SlotOptions
+type SplashFn: .#SplashFn
+type SplashTarget: .#SplashTarget
+type StoreOptions: .#StoreOptions
+type TargetsFn: .#TargetsFn
+addNode: .#addNode
+batch: .#batch
+defaultDeref: .#defaultDeref
+defaultFlow: .#defaultFlow
+defaultOps: .#defaultOps
+defaultSplash: .#defaultSplash
+defaultTargets: .#defaultTargets
+expandNode: .#expandNode
+fillMany: .#fillMany
+forkStore: .#forkStore
+getNode: .#getNode
+isPlainObject: .#isPlainObject
+nodeStore: .#nodeStore
+readTargets: .#readTargets
+readValue: .#readValue
+readsOf: .#readsOf
+removeNode: .#removeNode
+resolveAll: .#resolveAll
+setExpr: .#setExpr
+setSlot: .#setSlot
+setValue: .#setValue
+storeResolver: .:storeResolver#resolverOf
+toposort: .#toposort
+valueEquals: .#valueEquals
 
 ## ./plain (build/plain.d.ts): names
 
-type DepPath: build/writes.chunk.d.ts#DepPath
-type EpochStats: build/writes.chunk.d.ts#EpochStats
-type Node: build/writes.chunk.d.ts#Node
-type NodeId: build/writes.chunk.d.ts#NodeId
-type NodeOps: build/writes.chunk.d.ts#NodeOps
-type NodeStore: build/writes.chunk.d.ts#NodeStore
-PlainStoreOptions: build/plain.d.ts#PlainStoreOptions
-addNode: build/writes.chunk.d.ts#addNode
-batch: build/writes.chunk.d.ts#batch
-fillMany: build/writes.chunk.d.ts#fillMany
-forkStore: build/writes.chunk.d.ts#forkStore
-getNode: build/writes.chunk.d.ts#getNode
-plainStore: build/plain.d.ts#plainStore
-readValue: build/writes.chunk.d.ts#readValue
-removeNode: build/writes.chunk.d.ts#removeNode
-setExpr: build/writes.chunk.d.ts#setExpr
-setValue: build/writes.chunk.d.ts#setValue
+type DepPath: .#DepPath
+type EpochStats: .#EpochStats
+type Node: .#Node
+type NodeId: .#NodeId
+type NodeOps: .#NodeOps
+type NodeStore: .#NodeStore
+PlainStoreOptions: ./plain#PlainStoreOptions
+addNode: .#addNode
+batch: .#batch
+fillMany: .#fillMany
+forkStore: .#forkStore
+getNode: .#getNode
+plainStore: ./plain#plainStore
+readValue: .#readValue
+removeNode: .#removeNode
+setExpr: .#setExpr
+setValue: .#setValue
 
 ## ./signals/angular (build/signals/angular.d.ts): names
 
 type EffectRef: @angular/core#EffectRef (external)
 type Signal: @angular/core#Signal (external)
 type WritableSignal: @angular/core#WritableSignal (external)
-bindEffectRoot: build/signals/angular.d.ts#bindEffectRoot
+bindEffectRoot: ./signals/angular#bindEffectRoot
 computed: @angular/core#computed (external)
 effect: @angular/core#effect (external)
 isSignal: @angular/core#isSignal (external)
-ownedEffect: build/signals/angular.d.ts#ownedEffect
+ownedEffect: ./signals/angular#ownedEffect
 signal: @angular/core#signal (external)
 untracked: @angular/core#untracked (external)
 
 ## ./signals/preact (build/signals/preact.d.ts): names
 
-EffectRef: build/signals/preact.d.ts#EffectRef
-Signal: build/signals/preact.d.ts#Signal
-SignalOptions: build/signals/preact.d.ts#SignalOptions
-WritableSignal: build/signals/preact.d.ts#WritableSignal
-bindEffectRoot: build/signals/preact.d.ts#bindEffectRoot
-computed: build/signals/preact.d.ts#computed
-effect: build/signals/preact.d.ts#effect
-isSignal: build/signals/preact.d.ts#isSignal
-ownedEffect: build/signals/preact.d.ts#ownedEffect
-signal: build/signals/preact.d.ts#signal
-untracked: build/signals/preact.d.ts#untracked
+EffectRef: ./signals/preact#EffectRef
+Signal: ./signals/preact#Signal
+SignalOptions: ./signals/preact#SignalOptions
+WritableSignal: ./signals/preact#WritableSignal
+bindEffectRoot: ./signals/preact#bindEffectRoot
+computed: ./signals/preact#computed
+effect: ./signals/preact#effect
+isSignal: ./signals/preact#isSignal
+ownedEffect: ./signals/preact#ownedEffect
+signal: ./signals/preact#signal
+untracked: ./signals/preact#untracked
 
 ## Declarations
 
-### build/index.d.ts#MAX_CYCLE_ROUNDS
-export declare const MAX_CYCLE_ROUNDS = 100;
-
-### build/index.d.ts#defaultDeref
-export declare const defaultDeref: DerefFn;
-
-### build/index.d.ts#defaultFlow
-export declare const defaultFlow: FlowFn;
-
-### build/index.d.ts#defaultOps
-export declare const defaultOps: NodeOps;
-
-### build/index.d.ts#defaultSplash
-export declare const defaultSplash: SplashFn;
-
-### build/index.d.ts#defaultTargets
-export declare const defaultTargets: TargetsFn;
-
-### build/index.d.ts#isPlainObject
-export declare const isPlainObject: (v: unknown) => v is Record<string, unknown>;
-
-### build/index.d.ts#nodeStore
-export declare const nodeStore: (options?: StoreOptions) => NodeStore;
-
-### build/index.d.ts#readTargets
-export declare const readTargets: (nodes: ReadonlyMap<NodeId, Node>, path: DepPath) => Node[];
-
-### build/index.d.ts#readsOf
-export declare const readsOf: (expr: Expr) => readonly DepPath[];
-
-### build/index.d.ts#resolverOf
-declare const resolverOf: (store: NodeStore) => Resolver;
-
-### build/index.d.ts#toposort
-export declare const toposort: (store: NodeStore) => NodeId[];
-
-### build/index.d.ts#valueEquals
-export declare const valueEquals: (a: unknown, b: unknown) => boolean;
-
-### build/plain.d.ts#PlainStoreOptions
-export type PlainStoreOptions = Pick<StoreOptions, "nodeOps">;
-
-### build/plain.d.ts#plainStore
-export declare const plainStore: (options?: PlainStoreOptions) => NodeStore;
-
-### build/signals/angular.d.ts#bindEffectRoot
-export declare function bindEffectRoot(root: Injector): void;
-
-### build/signals/angular.d.ts#ownedEffect
-export declare function ownedEffect(fn: () => void): EffectRef$1;
-
-### build/signals/preact.d.ts#EffectRef
-export interface EffectRef {
-  destroy(): void;
-}
-
-### build/signals/preact.d.ts#Signal
-export interface Signal<T> {
-  (): T;
-  readonly [REACTIVE]?: true;
-}
-
-### build/signals/preact.d.ts#SignalOptions
-export interface SignalOptions<T> {
-  readonly equal?: (a: T, b: T) => boolean;
-}
-
-### build/signals/preact.d.ts#WritableSignal
-export interface WritableSignal<T> extends Signal<T> {
-  set(value: T): void;
-  update(fn: (prev: T) => T): void;
-  asReadonly(): Signal<T>;
-}
-
-### build/signals/preact.d.ts#bindEffectRoot
-export declare function bindEffectRoot(_root: unknown): void;
-
-### build/signals/preact.d.ts#computed
-export declare function computed<T>(fn: () => T, options?: SignalOptions<T>): Signal<T>;
-
-### build/signals/preact.d.ts#effect
-export declare function effect(fn: () => void, _options?: unknown): EffectRef;
-
-### build/signals/preact.d.ts#isSignal
-export declare function isSignal(value: unknown): value is Signal<unknown>;
-
-### build/signals/preact.d.ts#ownedEffect
-export declare function ownedEffect(fn: () => void): EffectRef;
-
-### build/signals/preact.d.ts#signal
-export declare function signal<T>(initial: T, options?: SignalOptions<T>): WritableSignal<T>;
-
-### build/signals/preact.d.ts#untracked
-export declare function untracked<T>(fn: () => T): T;
-
-### build/writes.chunk.d.ts#DepPath
+### .#DepPath
 export type DepPath = readonly string[];
 
-### build/writes.chunk.d.ts#DerefFn
+### .#DerefFn
 export type DerefFn = (root: Node, path: readonly string[], store: NodeStore) => Optional<unknown>;
 
-### build/writes.chunk.d.ts#EpochStats
+### .#EpochStats
 export type EpochStats = {
   readonly evaluated: ReadonlySet<NodeId>;
   readonly changed: ReadonlySet<NodeId>;
@@ -204,10 +109,13 @@ export type EpochStats = {
   readonly total: number;
 };
 
-### build/writes.chunk.d.ts#FlowFn
+### .#FlowFn
 export type FlowFn = (target: Node, store: NodeStore) => ReadonlySet<NodeId>;
 
-### build/writes.chunk.d.ts#Node
+### .#MAX_CYCLE_ROUNDS
+export declare const MAX_CYCLE_ROUNDS = 100;
+
+### .#Node
 export type Node = {
   readonly id: NodeId;
   readonly expr: Expr;
@@ -221,10 +129,10 @@ export type Node = {
   readonly slots: ReadonlyMap<string, NodeId>;
 };
 
-### build/writes.chunk.d.ts#NodeId
+### .#NodeId
 export type NodeId = string;
 
-### build/writes.chunk.d.ts#NodeOps
+### .#NodeOps
 export type NodeOps = {
   readonly splash: SplashFn;
   readonly flow: FlowFn;
@@ -232,7 +140,7 @@ export type NodeOps = {
   readonly targets: TargetsFn;
 };
 
-### build/writes.chunk.d.ts#NodeStore
+### .#NodeStore
 export type NodeStore = {
   readonly nodes: ReadonlyMap<NodeId, Node>;
   readonly nodeOps: NodeOps;
@@ -240,66 +148,158 @@ export type NodeStore = {
   readonly epochStats: EpochStats | null;
 };
 
-### build/writes.chunk.d.ts#ReadTargets
+### .#ReadTargets
 export type ReadTargets = {
   readonly through: readonly Node[];
   readonly terminal: Node | undefined;
 };
 
-### build/writes.chunk.d.ts#SlotOptions
+### .#SlotOptions
 export type SlotOptions = {
   readonly own?: boolean;
 };
 
-### build/writes.chunk.d.ts#SplashFn
+### .#SplashFn
 export type SplashFn = (value: Optional<unknown>, target: SplashTarget, store: NodeStore) => boolean;
 
-### build/writes.chunk.d.ts#SplashTarget
+### .#SplashTarget
 export type SplashTarget = Omit<Node, "value"> & {
   value: Optional<unknown>;
 };
 
-### build/writes.chunk.d.ts#StoreOptions
+### .#StoreOptions
 export type StoreOptions = {
   readonly nodeOps?: NodeOps | undefined;
   readonly ops?: Ops | undefined;
 };
 
-### build/writes.chunk.d.ts#TargetsFn
+### .#TargetsFn
 export type TargetsFn = (root: Node, path: readonly string[], store: NodeStore) => ReadTargets;
 
-### build/writes.chunk.d.ts#addNode
+### .#addNode
 export declare const addNode: (store: NodeStore, expr: Expr, idHint?: string) => NodeId;
 
-### build/writes.chunk.d.ts#batch
+### .#batch
 export declare const batch: <T>(store: NodeStore, fn: () => T) => T;
 
-### build/writes.chunk.d.ts#expandNode
+### .#defaultDeref
+export declare const defaultDeref: DerefFn;
+
+### .#defaultFlow
+export declare const defaultFlow: FlowFn;
+
+### .#defaultOps
+export declare const defaultOps: NodeOps;
+
+### .#defaultSplash
+export declare const defaultSplash: SplashFn;
+
+### .#defaultTargets
+export declare const defaultTargets: TargetsFn;
+
+### .#expandNode
 export declare const expandNode: (store: NodeStore, id: NodeId) => void;
 
-### build/writes.chunk.d.ts#fillMany
+### .#fillMany
 export declare const fillMany: (store: NodeStore, writes: Iterable<readonly [NodeId, unknown]>) => void;
 
-### build/writes.chunk.d.ts#forkStore
+### .#forkStore
 export declare const forkStore: (store: NodeStore, options?: StoreOptions) => NodeStore;
 
-### build/writes.chunk.d.ts#getNode
+### .#getNode
 export declare const getNode: (store: NodeStore, id: NodeId) => Node | undefined;
 
-### build/writes.chunk.d.ts#readValue
+### .#isPlainObject
+export declare const isPlainObject: (v: unknown) => v is Record<string, unknown>;
+
+### .#nodeStore
+export declare const nodeStore: (options?: StoreOptions) => NodeStore;
+
+### .#readTargets
+export declare const readTargets: (nodes: ReadonlyMap<NodeId, Node>, path: DepPath) => Node[];
+
+### .#readValue
 export declare const readValue: (store: NodeStore, id: NodeId) => Optional<unknown>;
 
-### build/writes.chunk.d.ts#removeNode
+### .#readsOf
+export declare const readsOf: (expr: Expr) => readonly DepPath[];
+
+### .#removeNode
 export declare const removeNode: (store: NodeStore, id: NodeId) => void;
 
-### build/writes.chunk.d.ts#resolveAll
+### .#resolveAll
 export declare const resolveAll: (store: NodeStore) => void;
 
-### build/writes.chunk.d.ts#setExpr
+### .#setExpr
 export declare const setExpr: (store: NodeStore, id: NodeId, expr: Expr) => void;
 
-### build/writes.chunk.d.ts#setSlot
+### .#setSlot
 export declare const setSlot: (store: NodeStore, parentId: NodeId, name: string, childId: NodeId | undefined, options?: SlotOptions) => void;
 
-### build/writes.chunk.d.ts#setValue
+### .#setValue
 export declare const setValue: (store: NodeStore, id: NodeId, value: unknown) => void;
+
+### .#toposort
+export declare const toposort: (store: NodeStore) => NodeId[];
+
+### .#valueEquals
+export declare const valueEquals: (a: unknown, b: unknown) => boolean;
+
+### ./plain#PlainStoreOptions
+export type PlainStoreOptions = Pick<StoreOptions, "nodeOps">;
+
+### ./plain#plainStore
+export declare const plainStore: (options?: PlainStoreOptions) => NodeStore;
+
+### ./signals/angular#bindEffectRoot
+export declare function bindEffectRoot(root: Injector): void;
+
+### ./signals/angular#ownedEffect
+export declare function ownedEffect(fn: () => void): EffectRef$1;
+
+### ./signals/preact#EffectRef
+export interface EffectRef {
+  destroy(): void;
+}
+
+### ./signals/preact#Signal
+export interface Signal<T> {
+  (): T;
+  readonly [REACTIVE]?: true;
+}
+
+### ./signals/preact#SignalOptions
+export interface SignalOptions<T> {
+  readonly equal?: (a: T, b: T) => boolean;
+}
+
+### ./signals/preact#WritableSignal
+export interface WritableSignal<T> extends Signal<T> {
+  set(value: T): void;
+  update(fn: (prev: T) => T): void;
+  asReadonly(): Signal<T>;
+}
+
+### ./signals/preact#bindEffectRoot
+export declare function bindEffectRoot(_root: unknown): void;
+
+### ./signals/preact#computed
+export declare function computed<T>(fn: () => T, options?: SignalOptions<T>): Signal<T>;
+
+### ./signals/preact#effect
+export declare function effect(fn: () => void, _options?: unknown): EffectRef;
+
+### ./signals/preact#isSignal
+export declare function isSignal(value: unknown): value is Signal<unknown>;
+
+### ./signals/preact#ownedEffect
+export declare function ownedEffect(fn: () => void): EffectRef;
+
+### ./signals/preact#signal
+export declare function signal<T>(initial: T, options?: SignalOptions<T>): WritableSignal<T>;
+
+### ./signals/preact#untracked
+export declare function untracked<T>(fn: () => T): T;
+
+### .:storeResolver#resolverOf
+declare const resolverOf: (store: NodeStore) => Resolver;
