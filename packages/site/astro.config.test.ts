@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
-import config, { siteBase, starlightOptions } from "./astro.config.ts";
+import { describe, expect, it, vi } from "vitest";
+import { siteBase, starlightOptions } from "./astro.config.ts";
 
 const root = import.meta.dirname;
 const options = starlightOptions("/preview");
@@ -26,9 +26,14 @@ describe("siteBase", () => {
 });
 
 describe("the Astro config", () => {
-  it("serves the site at the base path of the environment", () => {
-    expect(config.site).toBe("https://mark1russell7.github.io");
-    expect(config.base).toBe(siteBase(process.env));
+  it.each([
+    ["/preview", "/preview"],
+    [undefined, "/render"],
+  ])("serves the site at the base path of the environment: %s", async (value, base) => {
+    vi.resetModules();
+    vi.stubEnv("SITE_BASE", value);
+    const { default: config } = await import("./astro.config.ts").finally(() => vi.unstubAllEnvs());
+    expect(config).toMatchObject({ site: "https://mark1russell7.github.io", base });
     expect(config.integrations).toHaveLength(2);
   });
 
