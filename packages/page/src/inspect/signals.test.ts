@@ -78,8 +78,8 @@ describe("the records of the nodes", () => {
     expect(signals.of(A).metrics.map((m) => [m.name, m.count])).toEqual([["one", 2], ["three", 1]]);
   });
 
-  it("keeps the last records of the newest nodes, for each order of the records", () => {
-    fc.assert(
+  it("keeps the last records of the newest nodes, for each order of the records", async () => {
+    await fc.assert(
       fc.property(fc.array(fc.nat({ max: 5 }), { maxLength: 40 }), (order) => {
         const store = nodeSignals({ limit: 2, nodes: 3 });
         order.forEach((n, i) => store.logProcessor.onEmit({ body: String(i), hrTime: [i, 0] }, nodeContext(`page/${n}`, ROOT_CONTEXT)));

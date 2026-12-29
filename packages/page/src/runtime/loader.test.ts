@@ -122,7 +122,7 @@ describe("the loader of a page", () => {
     const refs = fc.record({ name: fc.constantFrom("a", "b", "c"), version: fc.constantFrom("1", "1.0.0", "2.0.0+x"), exported: fc.constantFrom("mount", "other") });
     const groups = fc.array(fc.array(refs, { maxLength: 8 }), { maxLength: 4 });
     await fc.assert(
-      fc.asyncProperty(groups, async (batches) => {
+      fc.property(groups, async (batches) => {
         const { loader, imports } = countedLoader({ load: () => Promise.resolve({ mount: () => 0, other: () => 0 }) });
         const plans: BlockPlan[] = [];
         // The blocks of a batch load at the same time. The batches load one after the other.

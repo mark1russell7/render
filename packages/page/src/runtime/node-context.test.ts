@@ -17,8 +17,8 @@ import { mountPage } from "./page.ts";
 import { LOAD_SPAN } from "./telemetry.ts";
 
 describe("the context of a node", () => {
-  it("holds the id of the innermost node, and a context outside a node holds none", () => {
-    fc.assert(
+  it("holds the id of the innermost node, and a context outside a node holds none", async () => {
+    await fc.assert(
       fc.property(fc.array(fc.string({ minLength: 1, maxLength: 64 }), { minLength: 1, maxLength: 5 }), (keys) => {
         const all = keys.reduce((from, key) => nodeContext(nodeId("page", key), from), ROOT_CONTEXT);
         expect(nodeIdOf(all)).toBe(`page/${keys.at(-1)}`);

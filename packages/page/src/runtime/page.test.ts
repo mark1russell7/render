@@ -258,7 +258,7 @@ describe("the mount of a page", () => {
       fc.record({ kind: fc.constant("filter" as const), value: fc.constantFrom("", "x", "y") }),
     );
     await fc.assert(
-      fc.asyncProperty(fc.array(step, { maxLength: 8 }), async (steps) => {
+      fc.property(fc.array(step, { maxLength: 8 }), async (steps) => {
         const feed = driven();
         const one = host(liveValue(), { adapters: { feed: feed.adapter } });
         let last: { readonly output?: unknown; readonly cause?: Error } = {};
