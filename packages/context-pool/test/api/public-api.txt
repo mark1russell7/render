@@ -6,124 +6,589 @@
 
 ## . (build/index.d.ts): names
 
-type ActionLevel: build/view.chunk.d.ts#ActionLevel
-type ActionPath: build/view.chunk.d.ts#ActionPath
-BACK_KEY: build/view.chunk.d.ts#BACK_KEY
-CHAIN_KEY: build/view.chunk.d.ts#CHAIN_KEY
-CHAIN_STEP: build/view.chunk.d.ts#CHAIN_STEP
-type ChainEntry: build/view.chunk.d.ts#ChainEntry
-type ChainItem: build/view.chunk.d.ts#ChainItem
-type CircleLayout: build/view.chunk.d.ts#CircleLayout
-type ContextAction: build/view.chunk.d.ts#ContextAction
-DEFAULT_SETTINGS: build/view.chunk.d.ts#DEFAULT_SETTINGS
-type FaceCircle: build/view.chunk.d.ts#FaceCircle
-type FaceView: build/view.chunk.d.ts#FaceView
-type FaceViewOptions: build/view.chunk.d.ts#FaceViewOptions
-HIERARCHY_MODES: build/view.chunk.d.ts#HIERARCHY_MODES
-type HierarchyMode: build/view.chunk.d.ts#HierarchyMode
-type ItemKind: build/view.chunk.d.ts#ItemKind
-LINE_VIEW_START: build/view.chunk.d.ts#LINE_VIEW_START
-LONG_PRESS_MS: build/view.chunk.d.ts#LONG_PRESS_MS
-type LevelItemsOptions: build/view.chunk.d.ts#LevelItemsOptions
-type LineDrag: build/view.chunk.d.ts#LineDrag
-type LineOptions: build/view.chunk.d.ts#LineOptions
-type LineView: build/view.chunk.d.ts#LineView
-PAN_SLOP: build/view.chunk.d.ts#PAN_SLOP
-PILL_METRICS: build/index.d.ts#PILL_METRICS
-POOL_SHAPE: build/view.chunk.d.ts#POOL_SHAPE
-POOL_STYLES: build/view.chunk.d.ts#POOL_STYLES
-type PillLayout: build/index.d.ts#PillLayout
-type PillLayoutOptions: build/index.d.ts#PillLayoutOptions
-type PillMetrics: build/index.d.ts#PillMetrics
-type PillRect: build/index.d.ts#PillRect
-type PlacedAction: build/view.chunk.d.ts#PlacedAction
-type PlacedPill: build/index.d.ts#PlacedPill
-type Point: build/view.chunk.d.ts#Point
-type PoolChain: build/view.chunk.d.ts#PoolChain
-type PoolCircleNames: build/view.chunk.d.ts#PoolCircleNames
-type PoolItem: build/view.chunk.d.ts#PoolItem
-type PoolLayout: build/view.chunk.d.ts#PoolLayout
-type PoolSettings: build/view.chunk.d.ts#PoolSettings
-type PoolShape: build/view.chunk.d.ts#PoolShape
-type PoolState: build/view.chunk.d.ts#PoolState
-type PoolStyle: build/view.chunk.d.ts#PoolStyle
-type RingLayout: build/view.chunk.d.ts#RingLayout
-type RingOptions: build/view.chunk.d.ts#RingOptions
-type RingSlot: build/view.chunk.d.ts#RingSlot
-type Room: build/index.d.ts#Room
-type RoomBox: build/index.d.ts#RoomBox
-type RoomMeasures: build/index.d.ts#RoomMeasures
-type RoomResult: build/index.d.ts#RoomResult
-SPIRAL_SHAPE: build/view.chunk.d.ts#SPIRAL_SHAPE
-type Size: build/view.chunk.d.ts#Size
-type SpiralShape: build/view.chunk.d.ts#SpiralShape
-type SwellOptions: build/index.d.ts#SwellOptions
-TOP_ANGLE: build/view.chunk.d.ts#TOP_ANGLE
-ZOOM_MAX: build/view.chunk.d.ts#ZOOM_MAX
-ZOOM_MIN: build/view.chunk.d.ts#ZOOM_MIN
-actionAt: build/view.chunk.d.ts#actionAt
-chainItems: build/view.chunk.d.ts#chainItems
-clampCentre: build/view.chunk.d.ts#clampCentre
-closePool: build/view.chunk.d.ts#closePool
-closedPool: build/view.chunk.d.ts#closedPool
-faceSideFor: build/view.chunk.d.ts#faceSideFor
-faceView: build/view.chunk.d.ts#faceView
-hexRing: build/view.chunk.d.ts#hexRing
-honeycombPlaces: build/view.chunk.d.ts#honeycombPlaces
-honeycombRings: build/view.chunk.d.ts#honeycombRings
-isChainPath: build/view.chunk.d.ts#isChainPath
-isDeep: build/view.chunk.d.ts#isDeep
-isGroup: build/view.chunk.d.ts#isGroup
-isHierarchyMode: build/view.chunk.d.ts#isHierarchyMode
-isLongPress: build/view.chunk.d.ts#isLongPress
-isPoolStyle: build/view.chunk.d.ts#isPoolStyle
-levelCapacity: build/view.chunk.d.ts#levelCapacity
-levelItems: build/view.chunk.d.ts#levelItems
-levelOf: build/view.chunk.d.ts#levelOf
-lineLayout: build/view.chunk.d.ts#lineLayout
-openChain: build/view.chunk.d.ts#openChain
-openPool: build/view.chunk.d.ts#openPool
-overlayRoom: build/index.d.ts#overlayRoom
-panAfter: build/view.chunk.d.ts#panAfter
-parseSettings: build/view.chunk.d.ts#parseSettings
-pillLayout: build/index.d.ts#pillLayout
-pillMetrics: build/index.d.ts#pillMetrics
-pillWidth: build/index.d.ts#pillWidth
-poolLayout: build/view.chunk.d.ts#poolLayout
-poolLevel: build/view.chunk.d.ts#poolLevel
-popLevel: build/view.chunk.d.ts#popLevel
-popToTop: build/view.chunk.d.ts#popToTop
-pushGroup: build/view.chunk.d.ts#pushGroup
-retarget: build/view.chunk.d.ts#retarget
-ringCapacity: build/view.chunk.d.ts#ringCapacity
-ringPlace: build/view.chunk.d.ts#ringPlace
-ringPlaces: build/view.chunk.d.ts#ringPlaces
-ringSlots: build/view.chunk.d.ts#ringSlots
-roomMeasures: build/index.d.ts#roomMeasures
-settingsOf: build/view.chunk.d.ts#settingsOf
-spiralLayout: build/view.chunk.d.ts#spiralLayout
-swellRect: build/index.d.ts#swellRect
-tubeText: build/view.chunk.d.ts#tubeText
-validPath: build/view.chunk.d.ts#validPath
-walkActions: build/view.chunk.d.ts#walkActions
-zoomAfter: build/view.chunk.d.ts#zoomAfter
+type ActionLevel: .#ActionLevel
+type ActionPath: .#ActionPath
+BACK_KEY: .#BACK_KEY
+CHAIN_KEY: .#CHAIN_KEY
+CHAIN_STEP: .#CHAIN_STEP
+type ChainEntry: .#ChainEntry
+type ChainItem: .#ChainItem
+type CircleLayout: .#CircleLayout
+type ContextAction: .#ContextAction
+DEFAULT_SETTINGS: .#DEFAULT_SETTINGS
+type FaceCircle: .#FaceCircle
+type FaceView: .#FaceView
+type FaceViewOptions: .#FaceViewOptions
+HIERARCHY_MODES: .#HIERARCHY_MODES
+type HierarchyMode: .#HierarchyMode
+type ItemKind: .#ItemKind
+LINE_VIEW_START: .#LINE_VIEW_START
+LONG_PRESS_MS: .#LONG_PRESS_MS
+type LevelItemsOptions: .#LevelItemsOptions
+type LineDrag: .#LineDrag
+type LineOptions: .#LineOptions
+type LineView: .#LineView
+PAN_SLOP: .#PAN_SLOP
+PILL_METRICS: .#PILL_METRICS
+POOL_SHAPE: .#POOL_SHAPE
+POOL_STYLES: .#POOL_STYLES
+type PillLayout: .#PillLayout
+type PillLayoutOptions: .#PillLayoutOptions
+type PillMetrics: .#PillMetrics
+type PillRect: .#PillRect
+type PlacedAction: .#PlacedAction
+type PlacedPill: .#PlacedPill
+type Point: .#Point
+type PoolChain: .#PoolChain
+type PoolCircleNames: .#PoolCircleNames
+type PoolItem: .#PoolItem
+type PoolLayout: .#PoolLayout
+type PoolSettings: .#PoolSettings
+type PoolShape: .#PoolShape
+type PoolState: .#PoolState
+type PoolStyle: .#PoolStyle
+type RingLayout: .#RingLayout
+type RingOptions: .#RingOptions
+type RingSlot: .#RingSlot
+type Room: .#Room
+type RoomBox: .#RoomBox
+type RoomMeasures: .#RoomMeasures
+type RoomResult: .#RoomResult
+SPIRAL_SHAPE: .#SPIRAL_SHAPE
+type Size: .#Size
+type SpiralShape: .#SpiralShape
+type SwellOptions: .#SwellOptions
+TOP_ANGLE: .#TOP_ANGLE
+ZOOM_MAX: .#ZOOM_MAX
+ZOOM_MIN: .#ZOOM_MIN
+actionAt: .#actionAt
+chainItems: .#chainItems
+clampCentre: .#clampCentre
+closePool: .#closePool
+closedPool: .#closedPool
+faceSideFor: .#faceSideFor
+faceView: .#faceView
+hexRing: .#hexRing
+honeycombPlaces: .#honeycombPlaces
+honeycombRings: .#honeycombRings
+isChainPath: .#isChainPath
+isDeep: .#isDeep
+isGroup: .#isGroup
+isHierarchyMode: .#isHierarchyMode
+isLongPress: .#isLongPress
+isPoolStyle: .#isPoolStyle
+levelCapacity: .#levelCapacity
+levelItems: .#levelItems
+levelOf: .#levelOf
+lineLayout: .#lineLayout
+openChain: .#openChain
+openPool: .#openPool
+overlayRoom: .#overlayRoom
+panAfter: .#panAfter
+parseSettings: .#parseSettings
+pillLayout: .#pillLayout
+pillMetrics: .#pillMetrics
+pillWidth: .#pillWidth
+poolLayout: .#poolLayout
+poolLevel: .#poolLevel
+popLevel: .#popLevel
+popToTop: .#popToTop
+pushGroup: .#pushGroup
+retarget: .#retarget
+ringCapacity: .#ringCapacity
+ringPlace: .#ringPlace
+ringPlaces: .#ringPlaces
+ringSlots: .#ringSlots
+roomMeasures: .#roomMeasures
+settingsOf: .#settingsOf
+spiralLayout: .#spiralLayout
+swellRect: .#swellRect
+tubeText: .#tubeText
+validPath: .#validPath
+walkActions: .#walkActions
+zoomAfter: .#zoomAfter
 
 ## ./dom (build/dom.d.ts): names
 
-ContextPoolHandle: build/dom.d.ts#ContextPoolHandle
-MountOptions: build/dom.d.ts#MountOptions
-RING_CONTROLS: build/dom.d.ts#RING_CONTROLS
-SWELL_ATTRIBUTE: build/dom.d.ts#SWELL_ATTRIBUTE
-TouchPress: build/dom.d.ts#TouchPress
-TriggerOptions: build/dom.d.ts#TriggerOptions
-bindTrigger: build/dom.d.ts#bindTrigger
-focusAfter: build/dom.d.ts#focusAfter
-mountContextPool: build/dom.d.ts#mountContextPool
-touchOpensRing: build/dom.d.ts#touchOpensRing
+ContextPoolHandle: ./dom#ContextPoolHandle
+MountOptions: ./dom#MountOptions
+RING_CONTROLS: ./dom#RING_CONTROLS
+SWELL_ATTRIBUTE: ./dom#SWELL_ATTRIBUTE
+TouchPress: ./dom#TouchPress
+TriggerOptions: ./dom#TriggerOptions
+bindTrigger: ./dom#bindTrigger
+focusAfter: ./dom#focusAfter
+mountContextPool: ./dom#mountContextPool
+touchOpensRing: ./dom#touchOpensRing
 
 ## Declarations
 
-### build/dom.d.ts#ContextPoolHandle
+### .#ActionLevel
+export interface ActionLevel {
+  readonly groups: readonly ContextAction[];
+  readonly actions: readonly ContextAction[];
+}
+
+### .#ActionPath
+export type ActionPath = readonly string[];
+
+### .#BACK_KEY
+export declare const BACK_KEY = "back";
+
+### .#CHAIN_KEY
+export declare const CHAIN_KEY = "chain";
+
+### .#CHAIN_STEP
+export declare const CHAIN_STEP = "@chain";
+
+### .#ChainEntry
+export interface ChainEntry {
+  readonly id: string;
+  readonly label: string;
+  readonly icon?: string;
+}
+
+### .#ChainItem
+export interface ChainItem {
+  readonly entry: ChainEntry;
+  readonly index: number;
+  readonly order: number;
+  readonly slot: number;
+  readonly count: number;
+  readonly current: boolean;
+}
+
+### .#CircleLayout
+export interface CircleLayout {
+  readonly circle: number;
+  readonly places: readonly Point[];
+}
+
+### .#ContextAction
+export interface ContextAction {
+  readonly id: string;
+  readonly label: string;
+  readonly icon?: string;
+  readonly children?: readonly ContextAction[];
+  readonly current?: boolean;
+  readonly disabled?: boolean;
+}
+
+### .#DEFAULT_SETTINGS
+export declare const DEFAULT_SETTINGS: PoolSettings;
+
+### .#FaceCircle
+export interface FaceCircle extends Point {
+  readonly key: string;
+  readonly kind: ItemKind | "ancestor";
+  readonly label: string;
+  readonly icon?: string;
+  readonly current: boolean;
+  readonly disabled: boolean;
+  readonly size: number;
+  readonly action?: ContextAction;
+  readonly chainIndex?: number;
+}
+
+### .#FaceView
+export interface FaceView {
+  readonly style: PoolSettings["style"];
+  readonly layout: "ring" | "row";
+  readonly side: number;
+  readonly circle: number;
+  readonly tube: Point & {
+    readonly width: number;
+  };
+  readonly back?: FaceCircle;
+  readonly circles: readonly FaceCircle[];
+  readonly page: number;
+  readonly pages: number;
+}
+
+### .#FaceViewOptions
+export interface FaceViewOptions extends PoolCircleNames {
+  readonly settings?: PoolSettings;
+  readonly chain?: PoolChain;
+  readonly circle?: number;
+  readonly gap?: number;
+  readonly page?: number;
+  readonly lineView?: LineView;
+}
+
+### .#HIERARCHY_MODES
+export declare const HIERARCHY_MODES: readonly ["spiral", "line"];
+
+### .#HierarchyMode
+export type HierarchyMode = (typeof HIERARCHY_MODES)[number];
+
+### .#ItemKind
+export type ItemKind = "back" | "group" | "action" | "chain";
+
+### .#LINE_VIEW_START
+export declare const LINE_VIEW_START: LineView;
+
+### .#LONG_PRESS_MS
+export declare const LONG_PRESS_MS = 650;
+
+### .#LevelItemsOptions
+export interface LevelItemsOptions extends PoolCircleNames {
+  readonly chain?: boolean;
+}
+
+### .#LineDrag
+export interface LineDrag {
+  readonly x: number;
+  readonly y: number;
+  readonly panX: number;
+  readonly panY: number;
+  readonly moved: boolean;
+}
+
+### .#LineOptions
+export interface LineOptions {
+  readonly pitch?: number;
+  readonly ratio?: number;
+  readonly view?: LineView;
+}
+
+### .#LineView
+export interface LineView {
+  readonly zoom: number;
+  readonly panX: number;
+  readonly panY: number;
+}
+
+### .#PAN_SLOP
+export declare const PAN_SLOP = 4;
+
+### .#PILL_METRICS
+export declare const PILL_METRICS: PillMetrics;
+
+### .#POOL_SHAPE
+export declare const POOL_SHAPE: PoolShape;
+
+### .#POOL_STYLES
+export declare const POOL_STYLES: readonly ["watch", "bar", "standard", "pill"];
+
+### .#PillLayout
+interface PillLayout {
+  readonly size: Size;
+  readonly pills: readonly PlacedPill[];
+  readonly rows: number;
+}
+
+### .#PillLayoutOptions
+interface PillLayoutOptions {
+  readonly maxWidth: number;
+  readonly measure: (label: string) => number;
+  readonly metrics?: Partial<PillMetrics>;
+}
+
+### .#PillMetrics
+interface PillMetrics {
+  readonly height: number;
+  readonly padX: number;
+  readonly iconWidth: number;
+  readonly iconGap: number;
+  readonly gap: number;
+  readonly rowGap: number;
+}
+
+### .#PillRect
+type PillRect = Rect;
+
+### .#PlacedAction
+export interface PlacedAction {
+  readonly action: ContextAction;
+  readonly path: ActionPath;
+}
+
+### .#PlacedPill
+interface PlacedPill {
+  readonly key: string;
+  readonly kind: ItemKind;
+  readonly rect: PillRect;
+}
+
+### .#Point
+export interface Point {
+  readonly x: number;
+  readonly y: number;
+}
+
+### .#PoolChain
+export interface PoolChain {
+  readonly ancestors: readonly ChainEntry[];
+  readonly target: ChainEntry;
+}
+
+### .#PoolCircleNames
+export interface PoolCircleNames {
+  readonly chainLabel?: string;
+  readonly chainIcon?: string;
+  readonly backLabel?: string;
+  readonly backIcon?: string;
+}
+
+### .#PoolItem
+export interface PoolItem {
+  readonly key: string;
+  readonly kind: ItemKind;
+  readonly label: string;
+  readonly icon?: string;
+  readonly current: boolean;
+  readonly disabled: boolean;
+  readonly action?: ContextAction;
+}
+
+### .#PoolLayout
+export interface PoolLayout extends CircleLayout {
+  readonly pitch: number;
+}
+
+### .#PoolSettings
+export interface PoolSettings {
+  readonly style: PoolStyle;
+  readonly hierarchy: HierarchyMode;
+}
+
+### .#PoolShape
+export interface PoolShape {
+  readonly fill: number;
+  readonly ratio: number;
+  readonly maxCircle: number;
+}
+
+### .#PoolState
+export interface PoolState<T = unknown> {
+  readonly open: boolean;
+  readonly target: T | undefined;
+  readonly path: ActionPath;
+}
+
+### .#PoolStyle
+export type PoolStyle = (typeof POOL_STYLES)[number];
+
+### .#RingLayout
+export interface RingLayout {
+  readonly slots: readonly RingSlot[];
+  readonly perPage: number;
+  readonly pages: number;
+  readonly radii: readonly number[];
+}
+
+### .#RingOptions
+export interface RingOptions {
+  readonly radius: number;
+  readonly circle: number;
+  readonly gap?: number;
+  readonly rings?: number;
+  readonly startAngle?: number;
+}
+
+### .#RingSlot
+export interface RingSlot extends Point {
+  readonly index: number;
+  readonly page: number;
+  readonly ring: number;
+}
+
+### .#Room
+type Room = (boxes: readonly RoomBox[], id: string, wanted: PillRect, viewport: PillRect) => RoomResult;
+
+### .#RoomBox
+interface RoomBox {
+  readonly id: string;
+  readonly rect: PillRect;
+}
+
+### .#RoomMeasures
+interface RoomMeasures {
+  readonly moved: number;
+  readonly distance: number;
+  readonly overlap: number;
+}
+
+### .#RoomResult
+interface RoomResult {
+  readonly boxes: readonly RoomBox[];
+  readonly swelled: PillRect;
+  readonly moved: readonly string[];
+}
+
+### .#SPIRAL_SHAPE
+export declare const SPIRAL_SHAPE: SpiralShape;
+
+### .#Size
+export interface Size {
+  readonly width: number;
+  readonly height: number;
+}
+
+### .#SpiralShape
+export interface SpiralShape {
+  readonly inner: number;
+  readonly gap: number;
+  readonly fill: number;
+  readonly maxCircle: number;
+}
+
+### .#SwellOptions
+interface SwellOptions {
+  readonly pad?: number;
+}
+
+### .#TOP_ANGLE
+export declare const TOP_ANGLE: number;
+
+### .#ZOOM_MAX
+export declare const ZOOM_MAX = 3;
+
+### .#ZOOM_MIN
+export declare const ZOOM_MIN = .35;
+
+### .#actionAt
+export declare function actionAt(tree: readonly ContextAction[], path: ActionPath, id: string): ContextAction | undefined;
+
+### .#chainItems
+export declare function chainItems(ancestors: readonly ChainEntry[], target: ChainEntry): ChainItem[];
+
+### .#clampCentre
+export declare function clampCentre(centre: Point, size: Size, viewport: Size, margin?: number): Point;
+
+### .#closePool
+export declare function closePool<T>(state: PoolState<T>): PoolState<T>;
+
+### .#closedPool
+export declare const closedPool: PoolState<never>;
+
+### .#faceSideFor
+export declare function faceSideFor(count: number, circle: number, minSide?: number, shape?: PoolShape): number;
+
+### .#faceView
+export declare function faceView(tree: readonly ContextAction[], state: PoolState, options?: FaceViewOptions): FaceView;
+
+### .#hexRing
+export declare function hexRing(i: number): number;
+
+### .#honeycombPlaces
+export declare function honeycombPlaces(count: number, pitch: number): Point[];
+
+### .#honeycombRings
+export declare function honeycombRings(count: number): number;
+
+### .#isChainPath
+export declare function isChainPath(path: ActionPath): boolean;
+
+### .#isDeep
+export declare function isDeep(tree: readonly ContextAction[], state: PoolState): boolean;
+
+### .#isGroup
+export declare function isGroup(action: ContextAction): boolean;
+
+### .#isHierarchyMode
+export declare function isHierarchyMode(value: unknown): value is HierarchyMode;
+
+### .#isLongPress
+export declare function isLongPress(pressedAt: number | undefined, now: number, threshold?: number): boolean;
+
+### .#isPoolStyle
+export declare function isPoolStyle(value: unknown): value is PoolStyle;
+
+### .#levelCapacity
+export declare function levelCapacity(tree: readonly ContextAction[], extraTop?: number, extraNested?: number): number;
+
+### .#levelItems
+export declare function levelItems(tree: readonly ContextAction[], state: PoolState, options?: LevelItemsOptions): PoolItem[];
+
+### .#levelOf
+export declare function levelOf(tree: readonly ContextAction[], path: ActionPath): ActionLevel;
+
+### .#lineLayout
+export declare function lineLayout(count: number, side: number, options?: LineOptions): CircleLayout;
+
+### .#openChain
+export declare function openChain<T>(state: PoolState<T>): PoolState<T>;
+
+### .#openPool
+export declare function openPool<T>(state: PoolState<T>, target: T): PoolState<T>;
+
+### .#overlayRoom
+export declare const overlayRoom: Room;
+
+### .#panAfter
+export declare function panAfter(view: LineView, drag: LineDrag, x: number, y: number, slop?: number): {
+  readonly view: LineView;
+  readonly moved: boolean;
+};
+
+### .#parseSettings
+export declare function parseSettings(input: unknown): Result<PoolSettings, DecodeError>;
+
+### .#pillLayout
+export declare function pillLayout(items: readonly Pick<PoolItem, "key" | "kind" | "label" | "icon">[], options: PillLayoutOptions): PillLayout;
+
+### .#pillMetrics
+export declare function pillMetrics(metrics?: Partial<PillMetrics>): PillMetrics;
+
+### .#pillWidth
+export declare function pillWidth(item: Pick<PoolItem, "label" | "icon">, measure: (label: string) => number, metrics?: PillMetrics): number;
+
+### .#poolLayout
+export declare function poolLayout(count: number, side: number, shape?: PoolShape): PoolLayout;
+
+### .#poolLevel
+export declare function poolLevel(tree: readonly ContextAction[], state: PoolState): ActionLevel;
+
+### .#popLevel
+export declare function popLevel<T>(state: PoolState<T>): PoolState<T>;
+
+### .#popToTop
+export declare function popToTop<T>(state: PoolState<T>): PoolState<T>;
+
+### .#pushGroup
+export declare function pushGroup<T>(state: PoolState<T>, tree: readonly ContextAction[], groupId: string): PoolState<T>;
+
+### .#retarget
+export declare function retarget<T>(state: PoolState<T>, target: T): PoolState<T>;
+
+### .#ringCapacity
+export declare function ringCapacity(radius: number, circle: number, gap?: number): number;
+
+### .#ringPlace
+export declare function ringPlace(index: number, count: number, radius: number, startAngle?: number): Point;
+
+### .#ringPlaces
+export declare function ringPlaces(count: number, radius: number, startAngle?: number): Point[];
+
+### .#ringSlots
+export declare function ringSlots(count: number, options: RingOptions): RingLayout;
+
+### .#roomMeasures
+export declare function roomMeasures(before: readonly RoomBox[], id: string, room: RoomResult): RoomMeasures;
+
+### .#settingsOf
+export declare function settingsOf(input: unknown): PoolSettings;
+
+### .#spiralLayout
+export declare function spiralLayout(count: number, side: number, shape?: SpiralShape): CircleLayout;
+
+### .#swellRect
+export declare function swellRect(node: PillRect, block: Size, options?: SwellOptions): PillRect;
+
+### .#tubeText
+export declare function tubeText(hoverLabel: string | undefined, level: ActionLevel, targetName: string): string;
+
+### .#validPath
+export declare function validPath(tree: readonly ContextAction[], path: ActionPath): ActionPath;
+
+### .#walkActions
+export declare function walkActions(tree: readonly ContextAction[]): PlacedAction[];
+
+### .#zoomAfter
+export declare function zoomAfter(zoom: number, deltaY: number, min?: number, max?: number): number;
+
+### ./dom#ContextPoolHandle
 export interface ContextPoolHandle {
   readonly element: HTMLElement;
   state(): PoolState;
@@ -131,7 +596,7 @@ export interface ContextPoolHandle {
   close(): void;
 }
 
-### build/dom.d.ts#MountOptions
+### ./dom#MountOptions
 export interface MountOptions extends PoolCircleNames {
   readonly actions: readonly ContextAction[];
   readonly target: unknown;
@@ -149,498 +614,33 @@ export interface MountOptions extends PoolCircleNames {
   readonly margin?: number;
 }
 
-### build/dom.d.ts#RING_CONTROLS
+### ./dom#RING_CONTROLS
 export declare const RING_CONTROLS = "a[href],button,summary,[role=\"button\"],[role=\"link\"]";
 
-### build/dom.d.ts#SWELL_ATTRIBUTE
+### ./dom#SWELL_ATTRIBUTE
 export declare const SWELL_ATTRIBUTE = "data-context-pool";
 
-### build/dom.d.ts#TouchPress
+### ./dom#TouchPress
 export interface TouchPress {
   readonly onText: boolean;
   readonly inControl: boolean;
   readonly selected: boolean;
 }
 
-### build/dom.d.ts#TriggerOptions
+### ./dom#TriggerOptions
 export interface TriggerOptions {
   readonly longPressMs?: number;
   readonly slop?: number;
 }
 
-### build/dom.d.ts#bindTrigger
+### ./dom#bindTrigger
 export declare function bindTrigger(element: HTMLElement, open: (at: Point, event: Event) => void, options?: TriggerOptions): () => void;
 
-### build/dom.d.ts#focusAfter
+### ./dom#focusAfter
 export declare function focusAfter(index: number, count: number, key: string): number | undefined;
 
-### build/dom.d.ts#mountContextPool
+### ./dom#mountContextPool
 export declare function mountContextPool(container: HTMLElement, options: MountOptions): ContextPoolHandle;
 
-### build/dom.d.ts#touchOpensRing
+### ./dom#touchOpensRing
 export declare const touchOpensRing: (press: TouchPress) => boolean;
-
-### build/index.d.ts#PILL_METRICS
-export declare const PILL_METRICS: PillMetrics;
-
-### build/index.d.ts#PillLayout
-interface PillLayout {
-  readonly size: Size;
-  readonly pills: readonly PlacedPill[];
-  readonly rows: number;
-}
-
-### build/index.d.ts#PillLayoutOptions
-interface PillLayoutOptions {
-  readonly maxWidth: number;
-  readonly measure: (label: string) => number;
-  readonly metrics?: Partial<PillMetrics>;
-}
-
-### build/index.d.ts#PillMetrics
-interface PillMetrics {
-  readonly height: number;
-  readonly padX: number;
-  readonly iconWidth: number;
-  readonly iconGap: number;
-  readonly gap: number;
-  readonly rowGap: number;
-}
-
-### build/index.d.ts#PillRect
-type PillRect = Rect;
-
-### build/index.d.ts#PlacedPill
-interface PlacedPill {
-  readonly key: string;
-  readonly kind: ItemKind;
-  readonly rect: PillRect;
-}
-
-### build/index.d.ts#Room
-type Room = (boxes: readonly RoomBox[], id: string, wanted: PillRect, viewport: PillRect) => RoomResult;
-
-### build/index.d.ts#RoomBox
-interface RoomBox {
-  readonly id: string;
-  readonly rect: PillRect;
-}
-
-### build/index.d.ts#RoomMeasures
-interface RoomMeasures {
-  readonly moved: number;
-  readonly distance: number;
-  readonly overlap: number;
-}
-
-### build/index.d.ts#RoomResult
-interface RoomResult {
-  readonly boxes: readonly RoomBox[];
-  readonly swelled: PillRect;
-  readonly moved: readonly string[];
-}
-
-### build/index.d.ts#SwellOptions
-interface SwellOptions {
-  readonly pad?: number;
-}
-
-### build/index.d.ts#overlayRoom
-export declare const overlayRoom: Room;
-
-### build/index.d.ts#pillLayout
-export declare function pillLayout(items: readonly Pick<PoolItem, "key" | "kind" | "label" | "icon">[], options: PillLayoutOptions): PillLayout;
-
-### build/index.d.ts#pillMetrics
-export declare function pillMetrics(metrics?: Partial<PillMetrics>): PillMetrics;
-
-### build/index.d.ts#pillWidth
-export declare function pillWidth(item: Pick<PoolItem, "label" | "icon">, measure: (label: string) => number, metrics?: PillMetrics): number;
-
-### build/index.d.ts#roomMeasures
-export declare function roomMeasures(before: readonly RoomBox[], id: string, room: RoomResult): RoomMeasures;
-
-### build/index.d.ts#swellRect
-export declare function swellRect(node: PillRect, block: Size, options?: SwellOptions): PillRect;
-
-### build/view.chunk.d.ts#ActionLevel
-export interface ActionLevel {
-  readonly groups: readonly ContextAction[];
-  readonly actions: readonly ContextAction[];
-}
-
-### build/view.chunk.d.ts#ActionPath
-export type ActionPath = readonly string[];
-
-### build/view.chunk.d.ts#BACK_KEY
-export declare const BACK_KEY = "back";
-
-### build/view.chunk.d.ts#CHAIN_KEY
-export declare const CHAIN_KEY = "chain";
-
-### build/view.chunk.d.ts#CHAIN_STEP
-export declare const CHAIN_STEP = "@chain";
-
-### build/view.chunk.d.ts#ChainEntry
-export interface ChainEntry {
-  readonly id: string;
-  readonly label: string;
-  readonly icon?: string;
-}
-
-### build/view.chunk.d.ts#ChainItem
-export interface ChainItem {
-  readonly entry: ChainEntry;
-  readonly index: number;
-  readonly order: number;
-  readonly slot: number;
-  readonly count: number;
-  readonly current: boolean;
-}
-
-### build/view.chunk.d.ts#CircleLayout
-export interface CircleLayout {
-  readonly circle: number;
-  readonly places: readonly Point[];
-}
-
-### build/view.chunk.d.ts#ContextAction
-export interface ContextAction {
-  readonly id: string;
-  readonly label: string;
-  readonly icon?: string;
-  readonly children?: readonly ContextAction[];
-  readonly current?: boolean;
-  readonly disabled?: boolean;
-}
-
-### build/view.chunk.d.ts#DEFAULT_SETTINGS
-export declare const DEFAULT_SETTINGS: PoolSettings;
-
-### build/view.chunk.d.ts#FaceCircle
-export interface FaceCircle extends Point {
-  readonly key: string;
-  readonly kind: ItemKind | "ancestor";
-  readonly label: string;
-  readonly icon?: string;
-  readonly current: boolean;
-  readonly disabled: boolean;
-  readonly size: number;
-  readonly action?: ContextAction;
-  readonly chainIndex?: number;
-}
-
-### build/view.chunk.d.ts#FaceView
-export interface FaceView {
-  readonly style: PoolSettings["style"];
-  readonly layout: "ring" | "row";
-  readonly side: number;
-  readonly circle: number;
-  readonly tube: Point & {
-    readonly width: number;
-  };
-  readonly back?: FaceCircle;
-  readonly circles: readonly FaceCircle[];
-  readonly page: number;
-  readonly pages: number;
-}
-
-### build/view.chunk.d.ts#FaceViewOptions
-export interface FaceViewOptions extends PoolCircleNames {
-  readonly settings?: PoolSettings;
-  readonly chain?: PoolChain;
-  readonly circle?: number;
-  readonly gap?: number;
-  readonly page?: number;
-  readonly lineView?: LineView;
-}
-
-### build/view.chunk.d.ts#HIERARCHY_MODES
-export declare const HIERARCHY_MODES: readonly ["spiral", "line"];
-
-### build/view.chunk.d.ts#HierarchyMode
-export type HierarchyMode = (typeof HIERARCHY_MODES)[number];
-
-### build/view.chunk.d.ts#ItemKind
-export type ItemKind = "back" | "group" | "action" | "chain";
-
-### build/view.chunk.d.ts#LINE_VIEW_START
-export declare const LINE_VIEW_START: LineView;
-
-### build/view.chunk.d.ts#LONG_PRESS_MS
-export declare const LONG_PRESS_MS = 650;
-
-### build/view.chunk.d.ts#LevelItemsOptions
-export interface LevelItemsOptions extends PoolCircleNames {
-  readonly chain?: boolean;
-}
-
-### build/view.chunk.d.ts#LineDrag
-export interface LineDrag {
-  readonly x: number;
-  readonly y: number;
-  readonly panX: number;
-  readonly panY: number;
-  readonly moved: boolean;
-}
-
-### build/view.chunk.d.ts#LineOptions
-export interface LineOptions {
-  readonly pitch?: number;
-  readonly ratio?: number;
-  readonly view?: LineView;
-}
-
-### build/view.chunk.d.ts#LineView
-export interface LineView {
-  readonly zoom: number;
-  readonly panX: number;
-  readonly panY: number;
-}
-
-### build/view.chunk.d.ts#PAN_SLOP
-export declare const PAN_SLOP = 4;
-
-### build/view.chunk.d.ts#POOL_SHAPE
-export declare const POOL_SHAPE: PoolShape;
-
-### build/view.chunk.d.ts#POOL_STYLES
-export declare const POOL_STYLES: readonly ["watch", "bar", "standard", "pill"];
-
-### build/view.chunk.d.ts#PlacedAction
-export interface PlacedAction {
-  readonly action: ContextAction;
-  readonly path: ActionPath;
-}
-
-### build/view.chunk.d.ts#Point
-export interface Point {
-  readonly x: number;
-  readonly y: number;
-}
-
-### build/view.chunk.d.ts#PoolChain
-export interface PoolChain {
-  readonly ancestors: readonly ChainEntry[];
-  readonly target: ChainEntry;
-}
-
-### build/view.chunk.d.ts#PoolCircleNames
-export interface PoolCircleNames {
-  readonly chainLabel?: string;
-  readonly chainIcon?: string;
-  readonly backLabel?: string;
-  readonly backIcon?: string;
-}
-
-### build/view.chunk.d.ts#PoolItem
-export interface PoolItem {
-  readonly key: string;
-  readonly kind: ItemKind;
-  readonly label: string;
-  readonly icon?: string;
-  readonly current: boolean;
-  readonly disabled: boolean;
-  readonly action?: ContextAction;
-}
-
-### build/view.chunk.d.ts#PoolLayout
-export interface PoolLayout extends CircleLayout {
-  readonly pitch: number;
-}
-
-### build/view.chunk.d.ts#PoolSettings
-export interface PoolSettings {
-  readonly style: PoolStyle;
-  readonly hierarchy: HierarchyMode;
-}
-
-### build/view.chunk.d.ts#PoolShape
-export interface PoolShape {
-  readonly fill: number;
-  readonly ratio: number;
-  readonly maxCircle: number;
-}
-
-### build/view.chunk.d.ts#PoolState
-export interface PoolState<T = unknown> {
-  readonly open: boolean;
-  readonly target: T | undefined;
-  readonly path: ActionPath;
-}
-
-### build/view.chunk.d.ts#PoolStyle
-export type PoolStyle = (typeof POOL_STYLES)[number];
-
-### build/view.chunk.d.ts#RingLayout
-export interface RingLayout {
-  readonly slots: readonly RingSlot[];
-  readonly perPage: number;
-  readonly pages: number;
-  readonly radii: readonly number[];
-}
-
-### build/view.chunk.d.ts#RingOptions
-export interface RingOptions {
-  readonly radius: number;
-  readonly circle: number;
-  readonly gap?: number;
-  readonly rings?: number;
-  readonly startAngle?: number;
-}
-
-### build/view.chunk.d.ts#RingSlot
-export interface RingSlot extends Point {
-  readonly index: number;
-  readonly page: number;
-  readonly ring: number;
-}
-
-### build/view.chunk.d.ts#SPIRAL_SHAPE
-export declare const SPIRAL_SHAPE: SpiralShape;
-
-### build/view.chunk.d.ts#Size
-export interface Size {
-  readonly width: number;
-  readonly height: number;
-}
-
-### build/view.chunk.d.ts#SpiralShape
-export interface SpiralShape {
-  readonly inner: number;
-  readonly gap: number;
-  readonly fill: number;
-  readonly maxCircle: number;
-}
-
-### build/view.chunk.d.ts#TOP_ANGLE
-export declare const TOP_ANGLE: number;
-
-### build/view.chunk.d.ts#ZOOM_MAX
-export declare const ZOOM_MAX = 3;
-
-### build/view.chunk.d.ts#ZOOM_MIN
-export declare const ZOOM_MIN = .35;
-
-### build/view.chunk.d.ts#actionAt
-export declare function actionAt(tree: readonly ContextAction[], path: ActionPath, id: string): ContextAction | undefined;
-
-### build/view.chunk.d.ts#chainItems
-export declare function chainItems(ancestors: readonly ChainEntry[], target: ChainEntry): ChainItem[];
-
-### build/view.chunk.d.ts#clampCentre
-export declare function clampCentre(centre: Point, size: Size, viewport: Size, margin?: number): Point;
-
-### build/view.chunk.d.ts#closePool
-export declare function closePool<T>(state: PoolState<T>): PoolState<T>;
-
-### build/view.chunk.d.ts#closedPool
-export declare const closedPool: PoolState<never>;
-
-### build/view.chunk.d.ts#faceSideFor
-export declare function faceSideFor(count: number, circle: number, minSide?: number, shape?: PoolShape): number;
-
-### build/view.chunk.d.ts#faceView
-export declare function faceView(tree: readonly ContextAction[], state: PoolState, options?: FaceViewOptions): FaceView;
-
-### build/view.chunk.d.ts#hexRing
-export declare function hexRing(i: number): number;
-
-### build/view.chunk.d.ts#honeycombPlaces
-export declare function honeycombPlaces(count: number, pitch: number): Point[];
-
-### build/view.chunk.d.ts#honeycombRings
-export declare function honeycombRings(count: number): number;
-
-### build/view.chunk.d.ts#isChainPath
-export declare function isChainPath(path: ActionPath): boolean;
-
-### build/view.chunk.d.ts#isDeep
-export declare function isDeep(tree: readonly ContextAction[], state: PoolState): boolean;
-
-### build/view.chunk.d.ts#isGroup
-export declare function isGroup(action: ContextAction): boolean;
-
-### build/view.chunk.d.ts#isHierarchyMode
-export declare function isHierarchyMode(value: unknown): value is HierarchyMode;
-
-### build/view.chunk.d.ts#isLongPress
-export declare function isLongPress(pressedAt: number | undefined, now: number, threshold?: number): boolean;
-
-### build/view.chunk.d.ts#isPoolStyle
-export declare function isPoolStyle(value: unknown): value is PoolStyle;
-
-### build/view.chunk.d.ts#levelCapacity
-export declare function levelCapacity(tree: readonly ContextAction[], extraTop?: number, extraNested?: number): number;
-
-### build/view.chunk.d.ts#levelItems
-export declare function levelItems(tree: readonly ContextAction[], state: PoolState, options?: LevelItemsOptions): PoolItem[];
-
-### build/view.chunk.d.ts#levelOf
-export declare function levelOf(tree: readonly ContextAction[], path: ActionPath): ActionLevel;
-
-### build/view.chunk.d.ts#lineLayout
-export declare function lineLayout(count: number, side: number, options?: LineOptions): CircleLayout;
-
-### build/view.chunk.d.ts#openChain
-export declare function openChain<T>(state: PoolState<T>): PoolState<T>;
-
-### build/view.chunk.d.ts#openPool
-export declare function openPool<T>(state: PoolState<T>, target: T): PoolState<T>;
-
-### build/view.chunk.d.ts#panAfter
-export declare function panAfter(view: LineView, drag: LineDrag, x: number, y: number, slop?: number): {
-  readonly view: LineView;
-  readonly moved: boolean;
-};
-
-### build/view.chunk.d.ts#parseSettings
-export declare function parseSettings(input: unknown): Result<PoolSettings, DecodeError>;
-
-### build/view.chunk.d.ts#poolLayout
-export declare function poolLayout(count: number, side: number, shape?: PoolShape): PoolLayout;
-
-### build/view.chunk.d.ts#poolLevel
-export declare function poolLevel(tree: readonly ContextAction[], state: PoolState): ActionLevel;
-
-### build/view.chunk.d.ts#popLevel
-export declare function popLevel<T>(state: PoolState<T>): PoolState<T>;
-
-### build/view.chunk.d.ts#popToTop
-export declare function popToTop<T>(state: PoolState<T>): PoolState<T>;
-
-### build/view.chunk.d.ts#pushGroup
-export declare function pushGroup<T>(state: PoolState<T>, tree: readonly ContextAction[], groupId: string): PoolState<T>;
-
-### build/view.chunk.d.ts#retarget
-export declare function retarget<T>(state: PoolState<T>, target: T): PoolState<T>;
-
-### build/view.chunk.d.ts#ringCapacity
-export declare function ringCapacity(radius: number, circle: number, gap?: number): number;
-
-### build/view.chunk.d.ts#ringPlace
-export declare function ringPlace(index: number, count: number, radius: number, startAngle?: number): Point;
-
-### build/view.chunk.d.ts#ringPlaces
-export declare function ringPlaces(count: number, radius: number, startAngle?: number): Point[];
-
-### build/view.chunk.d.ts#ringSlots
-export declare function ringSlots(count: number, options: RingOptions): RingLayout;
-
-### build/view.chunk.d.ts#settingsOf
-export declare function settingsOf(input: unknown): PoolSettings;
-
-### build/view.chunk.d.ts#spiralLayout
-export declare function spiralLayout(count: number, side: number, shape?: SpiralShape): CircleLayout;
-
-### build/view.chunk.d.ts#tubeText
-export declare function tubeText(hoverLabel: string | undefined, level: ActionLevel, targetName: string): string;
-
-### build/view.chunk.d.ts#validPath
-export declare function validPath(tree: readonly ContextAction[], path: ActionPath): ActionPath;
-
-### build/view.chunk.d.ts#walkActions
-export declare function walkActions(tree: readonly ContextAction[]): PlacedAction[];
-
-### build/view.chunk.d.ts#zoomAfter
-export declare function zoomAfter(zoom: number, deltaY: number, min?: number, max?: number): number;

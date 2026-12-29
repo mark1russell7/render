@@ -6,27 +6,27 @@
 
 ## . (build/index.d.ts): names
 
-type Seat: build/index.d.ts#Seat
-type SeatId: build/index.d.ts#SeatId
-type SeatListener: build/index.d.ts#SeatListener
-type SeatPath: build/index.d.ts#SeatPath
-type SeatRegistry: build/index.d.ts#SeatRegistry
-link: build/index.d.ts#link
-peek: build/index.d.ts#peek
-register: build/index.d.ts#register
-registry: build/index.d.ts#registry
-resolve: build/index.d.ts#resolve
-rewalk: build/index.d.ts#rewalk
-seat: build/index.d.ts#seat
-seatPath: build/index.d.ts#seatPath
-setRoot: build/index.d.ts#setRoot
-subscribe: build/index.d.ts#subscribe
-touch: build/index.d.ts#touch
-unsubscribe: build/index.d.ts#unsubscribe
+type Seat: .#Seat
+type SeatId: .#SeatId
+type SeatListener: .#SeatListener
+type SeatPath: .#SeatPath
+type SeatRegistry: .#SeatRegistry
+link: .#link
+peek: .#peek
+register: .#register
+registry: .#registry
+resolve: .#resolve
+rewalk: .#rewalk
+seat: .#seat
+seatPath: .#seatPath
+setRoot: .#setRoot
+subscribe: .#subscribe
+touch: .#touch
+unsubscribe: .#unsubscribe
 
 ## Declarations
 
-### build/index.d.ts#Seat
+### .#Seat
 type Seat = {
   readonly segment: string;
   value: Optional<unknown>;
@@ -35,57 +35,57 @@ type Seat = {
   readonly listeners: Set<SeatListener>;
 };
 
-### build/index.d.ts#SeatId
+### .#SeatId
 type SeatId = string;
 
-### build/index.d.ts#SeatListener
+### .#SeatListener
 type SeatListener = (seat: Seat) => void;
 
-### build/index.d.ts#SeatPath
+### .#SeatPath
 type SeatPath = {
   readonly segments: readonly string[];
   readonly seats: readonly Seat[];
   readonly tail: Seat;
 };
 
-### build/index.d.ts#SeatRegistry
+### .#SeatRegistry
 type SeatRegistry = {
   root: unknown;
   readonly paths: Map<string, SeatPath>;
 };
 
-### build/index.d.ts#link
+### .#link
 export declare const link: (up: Seat, down: Seat) => void;
 
-### build/index.d.ts#peek
+### .#peek
 export declare const peek: (reg: SeatRegistry, segments: readonly string[]) => Optional<unknown>;
 
-### build/index.d.ts#register
+### .#register
 export declare const register: (reg: SeatRegistry, segments: readonly string[]) => SeatPath;
 
-### build/index.d.ts#registry
+### .#registry
 export declare const registry: (root: unknown) => SeatRegistry;
 
-### build/index.d.ts#resolve
+### .#resolve
 export declare const resolve: (path: SeatPath, root: unknown) => Optional<unknown>;
 
-### build/index.d.ts#rewalk
+### .#rewalk
 export declare const rewalk: (path: SeatPath, fromIndex: number, root: unknown) => void;
 
-### build/index.d.ts#seat
+### .#seat
 export declare const seat: (segment: string) => Seat;
 
-### build/index.d.ts#seatPath
+### .#seatPath
 export declare const seatPath: (segments: readonly string[]) => SeatPath;
 
-### build/index.d.ts#setRoot
+### .#setRoot
 export declare const setRoot: (reg: SeatRegistry, root: unknown) => void;
 
-### build/index.d.ts#subscribe
+### .#subscribe
 export declare const subscribe: (reg: SeatRegistry, segments: readonly string[], listener: SeatListener) => SeatPath;
 
-### build/index.d.ts#touch
+### .#touch
 export declare const touch: (reg: SeatRegistry, changedPath: readonly string[]) => void;
 
-### build/index.d.ts#unsubscribe
+### .#unsubscribe
 export declare const unsubscribe: (path: SeatPath, listener: SeatListener) => void;

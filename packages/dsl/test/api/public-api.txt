@@ -6,52 +6,52 @@
 
 ## . (build/index.d.ts): names
 
-type Chain: build/index.d.ts#Chain
-type CheckExprOptions: build/index.d.ts#CheckExprOptions
-type EvalIssue: build/index.d.ts#EvalIssue
-type Expr: build/index.d.ts#Expr
-FORMULA_SYNTAX: build/index.d.ts#FORMULA_SYNTAX
-NO_VALUE: build/index.d.ts#NO_VALUE
-type Ops: build/index.d.ts#Ops
-type ParseResult: build/index.d.ts#ParseResult
-type Parts: build/index.d.ts#Parts
-type Resolver: build/index.d.ts#Resolver
-app: build/index.d.ts#app
-chain: build/index.d.ts#chain
-checkExpr: build/index.d.ts#checkExpr
-evaluate: build/index.d.ts#evaluate
-evaluateIn: build/index.d.ts#evaluateIn
-formatExpr: build/index.d.ts#formatExpr
-isExpr: build/index.d.ts#isExpr
-isExprPart: build/index.d.ts#isExprPart
-isLiteral: build/index.d.ts#isLiteral
-issuesOf: build/index.d.ts#issuesOf
-lit: build/index.d.ts#lit
-literalOf: build/index.d.ts#literalOf
-machineOf: build/index.d.ts#machineOf
-objectResolver: build/index.d.ts#objectResolver
-opOf: build/index.d.ts#opOf
-parseExpr: build/index.d.ts#parseExpr
-partsOf: build/index.d.ts#partsOf
-plannerOf: build/index.d.ts#plannerOf
-record: build/index.d.ts#record
-ref: build/index.d.ts#ref
-renderWorld: build/index.d.ts#renderWorld
-resolverThing: build/index.d.ts#resolverThing
+type Chain: .#Chain
+type CheckExprOptions: .#CheckExprOptions
+type EvalIssue: .#EvalIssue
+type Expr: .#Expr
+FORMULA_SYNTAX: .#FORMULA_SYNTAX
+NO_VALUE: .#NO_VALUE
+type Ops: .#Ops
+type ParseResult: .#ParseResult
+type Parts: .#Parts
+type Resolver: .#Resolver
+app: .#app
+chain: .#chain
+checkExpr: .#checkExpr
+evaluate: .#evaluate
+evaluateIn: .#evaluateIn
+formatExpr: .#formatExpr
+isExpr: .#isExpr
+isExprPart: .#isExprPart
+isLiteral: .#isLiteral
+issuesOf: .#issuesOf
+lit: .#lit
+literalOf: .#literalOf
+machineOf: .#machineOf
+objectResolver: .#objectResolver
+opOf: .#opOf
+parseExpr: .#parseExpr
+partsOf: .#partsOf
+plannerOf: .#plannerOf
+record: .#record
+ref: .#ref
+renderWorld: .#renderWorld
+resolverThing: .#resolverThing
 
 ## Declarations
 
-### build/index.d.ts#Chain
+### .#Chain
 interface Chain {
   readonly ref: (...path: readonly string[]) => Chain;
   readonly app: (op: string, ...args: readonly (Expr | number | string | boolean)[]) => Chain;
   readonly build: () => Optional<Expr>;
 }
 
-### build/index.d.ts#CheckExprOptions
+### .#CheckExprOptions
 type CheckExprOptions = Pick<CheckOptions, "names">;
 
-### build/index.d.ts#EvalIssue
+### .#EvalIssue
 type EvalIssue = {
   readonly code: "unknown-op" | "path-miss" | "arg-none" | "op-threw" | "bad-form" | "bad-expr";
   readonly op?: string;
@@ -59,19 +59,19 @@ type EvalIssue = {
   readonly message?: string;
 };
 
-### build/index.d.ts#Expr
+### .#Expr
 type Expr = Envelope;
 
-### build/index.d.ts#FORMULA_SYNTAX
+### .#FORMULA_SYNTAX
 export declare const FORMULA_SYNTAX: SyntaxProfile;
 
-### build/index.d.ts#NO_VALUE
+### .#NO_VALUE
 export declare const NO_VALUE: unique symbol;
 
-### build/index.d.ts#Ops
+### .#Ops
 type Ops = Readonly<Record<string, Op>>;
 
-### build/index.d.ts#ParseResult
+### .#ParseResult
 type ParseResult = {
   readonly ok: true;
   readonly expr: Expr;
@@ -82,78 +82,78 @@ type ParseResult = {
   readonly issues: readonly SyntaxIssue[];
 };
 
-### build/index.d.ts#Parts
+### .#Parts
 type Parts = Extract<Split, {
   readonly ok: true;
 }>;
 
-### build/index.d.ts#Resolver
+### .#Resolver
 type Resolver = (path: readonly string[]) => Optional<unknown>;
 
-### build/index.d.ts#app
+### .#app
 export declare const app: (op: string, ...args: readonly Expr[]) => Expr;
 
-### build/index.d.ts#chain
+### .#chain
 export declare const chain: (expr?: Expr) => Chain;
 
-### build/index.d.ts#checkExpr
+### .#checkExpr
 export declare const checkExpr: (doc: unknown, options?: CheckExprOptions) => readonly Issue[];
 
-### build/index.d.ts#evaluate
+### .#evaluate
 export declare const evaluate: (expr: Expr, resolve: Resolver, ops: Ops, issues?: EvalIssue[]) => Optional<unknown>;
 
-### build/index.d.ts#evaluateIn
+### .#evaluateIn
 export declare const evaluateIn: (expr: Expr, world: unknown, ops: Ops, issues?: EvalIssue[]) => Optional<unknown>;
 
-### build/index.d.ts#formatExpr
+### .#formatExpr
 export declare const formatExpr: (e: Expr) => string;
 
-### build/index.d.ts#isExpr
+### .#isExpr
 export declare const isExpr: (value: unknown) => value is Envelope;
 
-### build/index.d.ts#isExprPart
+### .#isExprPart
 export declare const isExprPart: (value: unknown) => value is Envelope;
 
-### build/index.d.ts#isLiteral
+### .#isLiteral
 export declare const isLiteral: (doc: Envelope) => boolean;
 
-### build/index.d.ts#issuesOf
+### .#issuesOf
 export declare const issuesOf: (expr: unknown, error: EvalError) => EvalIssue[];
 
-### build/index.d.ts#lit
+### .#lit
 export declare const lit: (value: unknown) => Expr;
 
-### build/index.d.ts#literalOf
+### .#literalOf
 export declare const literalOf: (doc: unknown) => {
   readonly value: unknown;
 } | undefined;
 
-### build/index.d.ts#machineOf
+### .#machineOf
 export declare const machineOf: (ops: Ops) => Machine;
 
-### build/index.d.ts#objectResolver
+### .#objectResolver
 export declare const objectResolver: (ctx: unknown) => Resolver;
 
-### build/index.d.ts#opOf
+### .#opOf
 export declare const opOf: (doc: unknown) => string | undefined;
 
-### build/index.d.ts#parseExpr
+### .#parseExpr
 export declare const parseExpr: (text: string) => ParseResult;
 
-### build/index.d.ts#partsOf
+### .#partsOf
 export declare const partsOf: (doc: unknown) => Parts | undefined;
 
-### build/index.d.ts#plannerOf
+### .#plannerOf
 export declare const plannerOf: (ops: Ops) => ((doc: unknown) => Plan);
 
-### build/index.d.ts#record
+### .#record
 export declare const record: (fields: Readonly<Record<string, Expr>>) => Expr;
 
-### build/index.d.ts#ref
+### .#ref
 export declare const ref: (...path: readonly string[]) => Expr;
 
-### build/index.d.ts#renderWorld
+### .#renderWorld
 export declare const renderWorld: World;
 
-### build/index.d.ts#resolverThing
+### .#resolverThing
 export declare const resolverThing: (resolve: Resolver) => HostThing;

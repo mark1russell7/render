@@ -6,63 +6,63 @@
 
 ## . (build/index.d.ts): names
 
-type AddChildFn: build/index.d.ts#AddChildFn
-Bool: build/index.d.ts#Bool
-type DehydrateCtx: build/index.d.ts#DehydrateCtx
-type DehydrateFn: build/index.d.ts#DehydrateFn
-type Detail: build/index.d.ts#Detail
-ExprApp: build/index.d.ts#ExprApp
-ExprForm: build/index.d.ts#ExprForm
-ExprLit: build/index.d.ts#ExprLit
-ExprRef: build/index.d.ts#ExprRef
-Grid: build/index.d.ts#Grid
-HStack: build/index.d.ts#HStack
-HtmlElement: build/index.d.ts#HtmlElement
-type HydrateCtx: build/index.d.ts#HydrateCtx
-type HydrateFn: build/index.d.ts#HydrateFn
-KeyValuePair: build/index.d.ts#KeyValuePair
-LabeledTrait: build/index.d.ts#LabeledTrait
-type MutateFn: build/index.d.ts#MutateFn
-Num: build/index.d.ts#Num
-PointTrait: build/index.d.ts#PointTrait
-type RenderCtx: build/index.d.ts#RenderCtx
-type RenderFn: build/index.d.ts#RenderFn
-type ReplaceFn: build/index.d.ts#ReplaceFn
-type SplayCache: build/index.d.ts#SplayCache
-type SplayKit: build/index.d.ts#SplayKit
-type SplayOptions: build/index.d.ts#SplayOptions
-Text: build/index.d.ts#Text
-Top: build/index.d.ts#Top
-VStack: build/index.d.ts#VStack
-type ViewPolicy: build/index.d.ts#ViewPolicy
-briefOf: build/index.d.ts#briefOf
-defaultClassFor: build/index.d.ts#defaultClassFor
-dehydrate: build/index.d.ts#dehydrate
-exprClassFor: build/index.d.ts#exprClassFor
-hydrate: build/index.d.ts#hydrate
-hydrateAs: build/index.d.ts#hydrateAs
-invalidateSplay: build/index.d.ts#invalidateSplay
-opCategories: build/index.d.ts#opCategories
-readCells: build/index.d.ts#readCells
-rehydrate: build/index.d.ts#rehydrate
-replaceValue: build/index.d.ts#replaceValue
-splay: build/index.d.ts#splay
-splayKit: build/index.d.ts#splayKit
-standardClasses: build/index.d.ts#standardClasses
-standardOps: build/index.d.ts#standardOps
-standardTraits: build/index.d.ts#standardTraits
-textOf: build/index.d.ts#textOf
-viewPolicy: build/index.d.ts#viewPolicy
+type AddChildFn: .#AddChildFn
+Bool: .#Bool
+type DehydrateCtx: .#DehydrateCtx
+type DehydrateFn: .#DehydrateFn
+type Detail: .#Detail
+ExprApp: .#ExprApp
+ExprForm: .#ExprForm
+ExprLit: .#ExprLit
+ExprRef: .#ExprRef
+Grid: .#Grid
+HStack: .#HStack
+HtmlElement: .#HtmlElement
+type HydrateCtx: .#HydrateCtx
+type HydrateFn: .#HydrateFn
+KeyValuePair: .#KeyValuePair
+LabeledTrait: .#LabeledTrait
+type MutateFn: .#MutateFn
+Num: .#Num
+PointTrait: .#PointTrait
+type RenderCtx: .#RenderCtx
+type RenderFn: .#RenderFn
+type ReplaceFn: .#ReplaceFn
+type SplayCache: .#SplayCache
+type SplayKit: .#SplayKit
+type SplayOptions: .#SplayOptions
+Text: .#Text
+Top: .#Top
+VStack: .#VStack
+type ViewPolicy: .#ViewPolicy
+briefOf: .#briefOf
+defaultClassFor: .#defaultClassFor
+dehydrate: .#dehydrate
+exprClassFor: .#exprClassFor
+hydrate: .#hydrate
+hydrateAs: .#hydrateAs
+invalidateSplay: .#invalidateSplay
+opCategories: .#opCategories
+readCells: .#readCells
+rehydrate: .#rehydrate
+replaceValue: .#replaceValue
+splay: .#splay
+splayKit: .#splayKit
+standardClasses: .#standardClasses
+standardOps: .#standardOps
+standardTraits: .#standardTraits
+textOf: .#textOf
+viewPolicy: .#viewPolicy
 
 ## Declarations
 
-### build/index.d.ts#AddChildFn
+### .#AddChildFn
 type AddChildFn = (parentId: InstanceId, className: string) => void;
 
-### build/index.d.ts#Bool
+### .#Bool
 export declare const Bool: ComponentClass;
 
-### build/index.d.ts#DehydrateCtx
+### .#DehydrateCtx
 type DehydrateCtx = {
   readonly instanceId: InstanceId;
   readonly cells: Readonly<Record<string, unknown>>;
@@ -70,34 +70,34 @@ type DehydrateCtx = {
   readonly dehydrateChild: (childId: InstanceId) => unknown;
 };
 
-### build/index.d.ts#DehydrateFn
+### .#DehydrateFn
 type DehydrateFn = (ctx: DehydrateCtx) => unknown;
 
-### build/index.d.ts#Detail
+### .#Detail
 type Detail = "summary" | "full";
 
-### build/index.d.ts#ExprApp
+### .#ExprApp
 export declare const ExprApp: ComponentClass;
 
-### build/index.d.ts#ExprForm
+### .#ExprForm
 export declare const ExprForm: ComponentClass;
 
-### build/index.d.ts#ExprLit
+### .#ExprLit
 export declare const ExprLit: ComponentClass;
 
-### build/index.d.ts#ExprRef
+### .#ExprRef
 export declare const ExprRef: ComponentClass;
 
-### build/index.d.ts#Grid
+### .#Grid
 export declare const Grid: ComponentClass;
 
-### build/index.d.ts#HStack
+### .#HStack
 export declare const HStack: ComponentClass;
 
-### build/index.d.ts#HtmlElement
+### .#HtmlElement
 export declare const HtmlElement: ComponentClass;
 
-### build/index.d.ts#HydrateCtx
+### .#HydrateCtx
 type HydrateCtx = {
   readonly instanceId: InstanceId;
   readonly b: Biblo;
@@ -106,25 +106,25 @@ type HydrateCtx = {
   readonly instantiateChild: (className: string, parentId: InstanceId) => InstanceId;
 };
 
-### build/index.d.ts#HydrateFn
+### .#HydrateFn
 type HydrateFn = (ctx: HydrateCtx, value: unknown) => void;
 
-### build/index.d.ts#KeyValuePair
+### .#KeyValuePair
 export declare const KeyValuePair: ComponentClass;
 
-### build/index.d.ts#LabeledTrait
+### .#LabeledTrait
 export declare const LabeledTrait: Trait;
 
-### build/index.d.ts#MutateFn
+### .#MutateFn
 type MutateFn = (instanceId: InstanceId, cellName: string, value: unknown) => void;
 
-### build/index.d.ts#Num
+### .#Num
 export declare const Num: ComponentClass;
 
-### build/index.d.ts#PointTrait
+### .#PointTrait
 export declare const PointTrait: Trait;
 
-### build/index.d.ts#RenderCtx
+### .#RenderCtx
 type RenderCtx<T> = {
   readonly instanceId: InstanceId;
   readonly classRef: string;
@@ -143,16 +143,16 @@ type RenderCtx<T> = {
   readonly issues?: readonly EvalIssue[] | undefined;
 };
 
-### build/index.d.ts#RenderFn
+### .#RenderFn
 type RenderFn<T> = (ctx: RenderCtx<T>) => T;
 
-### build/index.d.ts#ReplaceFn
+### .#ReplaceFn
 type ReplaceFn = (instanceId: InstanceId, value: unknown) => void;
 
-### build/index.d.ts#SplayCache
+### .#SplayCache
 type SplayCache<T> = Map<InstanceId, T | undefined>;
 
-### build/index.d.ts#SplayKit
+### .#SplayKit
 type SplayKit<T> = {
   readonly classFor: (value: unknown) => string;
   readonly ops: Ops;
@@ -160,7 +160,7 @@ type SplayKit<T> = {
   readonly frame?: ((ctx: RenderCtx<T>, output: T | undefined) => T | undefined) | undefined;
 };
 
-### build/index.d.ts#SplayOptions
+### .#SplayOptions
 type SplayOptions<T> = {
   readonly mutate?: MutateFn | undefined;
   readonly addChild?: AddChildFn | undefined;
@@ -169,71 +169,71 @@ type SplayOptions<T> = {
   readonly view?: ViewPolicy | undefined;
 };
 
-### build/index.d.ts#Text
+### .#Text
 export declare const Text: ComponentClass;
 
-### build/index.d.ts#Top
+### .#Top
 export declare const Top: ComponentClass;
 
-### build/index.d.ts#VStack
+### .#VStack
 export declare const VStack: ComponentClass;
 
-### build/index.d.ts#ViewPolicy
+### .#ViewPolicy
 type ViewPolicy = {
   readonly isExpanded: (instanceId: InstanceId, level: number) => boolean;
   readonly setExpanded?: ((instanceId: InstanceId, expanded: boolean) => void) | undefined;
 };
 
-### build/index.d.ts#briefOf
+### .#briefOf
 export declare const briefOf: (v: unknown) => string;
 
-### build/index.d.ts#defaultClassFor
+### .#defaultClassFor
 export declare const defaultClassFor: (value: unknown) => string;
 
-### build/index.d.ts#dehydrate
+### .#dehydrate
 export declare const dehydrate: (b: Biblo, store: NodeStore, instanceId: InstanceId) => unknown;
 
-### build/index.d.ts#exprClassFor
+### .#exprClassFor
 export declare const exprClassFor: (value: unknown) => string;
 
-### build/index.d.ts#hydrate
+### .#hydrate
 export declare const hydrate: <T>(kit: SplayKit<T>, b: Biblo, store: NodeStore, value: unknown, parentId?: InstanceId) => Instance;
 
-### build/index.d.ts#hydrateAs
+### .#hydrateAs
 export declare const hydrateAs: <T>(kit: SplayKit<T>, b: Biblo, store: NodeStore, className: string, value: unknown, parentId?: InstanceId) => Instance;
 
-### build/index.d.ts#invalidateSplay
+### .#invalidateSplay
 export declare const invalidateSplay: <T>(b: Biblo, cache: SplayCache<T>, changed: Iterable<InstanceId>) => void;
 
-### build/index.d.ts#opCategories
+### .#opCategories
 export declare const opCategories: Readonly<Record<string, readonly string[]>>;
 
-### build/index.d.ts#readCells
+### .#readCells
 export declare const readCells: (store: NodeStore, instanceId: InstanceId) => Readonly<Record<string, unknown>>;
 
-### build/index.d.ts#rehydrate
+### .#rehydrate
 export declare const rehydrate: <T>(kit: SplayKit<T>, b: Biblo, store: NodeStore, instanceId: InstanceId, value: unknown) => Instance | undefined;
 
-### build/index.d.ts#replaceValue
+### .#replaceValue
 export declare const replaceValue: <T>(kit: SplayKit<T>, b: Biblo, store: NodeStore, instanceId: InstanceId, value: unknown) => Instance | undefined;
 
-### build/index.d.ts#splay
+### .#splay
 export declare const splay: <T>(kit: SplayKit<T>, b: Biblo, store: NodeStore, instanceId: InstanceId, options?: SplayOptions<T>) => T | undefined;
 
-### build/index.d.ts#splayKit
+### .#splayKit
 export declare const splayKit: <T>(classFor: (value: unknown) => string, ops: Ops, fallbackRender?: RenderFn<T>, frame?: (ctx: RenderCtx<T>, output: T | undefined) => T | undefined) => SplayKit<T>;
 
-### build/index.d.ts#standardClasses
+### .#standardClasses
 export declare const standardClasses: readonly ComponentClass[];
 
-### build/index.d.ts#standardOps
+### .#standardOps
 export declare const standardOps: Ops;
 
-### build/index.d.ts#standardTraits
+### .#standardTraits
 export declare const standardTraits: readonly Trait[];
 
-### build/index.d.ts#textOf
+### .#textOf
 export declare const textOf: (v: unknown) => string;
 
-### build/index.d.ts#viewPolicy
+### .#viewPolicy
 export declare const viewPolicy: (levels: number, overrides?: Map<InstanceId, boolean>, onChange?: (instanceId: InstanceId, expanded: boolean) => void) => ViewPolicy;

@@ -6,53 +6,53 @@
 
 ## . (build/index.d.ts): names
 
-type Biblo: build/index.d.ts#Biblo
-type CellDef: build/index.d.ts#CellDef
-type ComponentClass: build/index.d.ts#ComponentClass
-type Instance: build/index.d.ts#Instance
-type InstanceId: build/index.d.ts#InstanceId
-type Scope: build/index.d.ts#Scope
-type Trait: build/index.d.ts#Trait
-type TraitResolution: build/index.d.ts#TraitResolution
-biblo: build/index.d.ts#biblo
-classFingerprint: build/index.d.ts#classFingerprint
-classNodeOps: build/index.d.ts#classNodeOps
-componentClass: build/index.d.ts#componentClass
-destroyInstance: build/index.d.ts#destroyInstance
-extendClass: build/index.d.ts#extendClass
-forkBiblo: build/index.d.ts#forkBiblo
-instantiate: build/index.d.ts#instantiate
-moveChild: build/index.d.ts#moveChild
-ownerOf: build/index.d.ts#ownerOf
-primeOf: build/index.d.ts#primeOf
-registerClass: build/index.d.ts#registerClass
-registerClasses: build/index.d.ts#registerClasses
-registerTrait: build/index.d.ts#registerTrait
-renameClass: build/index.d.ts#renameClass
-requirementAtoms: build/index.d.ts#requirementAtoms
-resolveCells: build/index.d.ts#resolveCells
-resolveMethods: build/index.d.ts#resolveMethods
-resolveTraits: build/index.d.ts#resolveTraits
-unregisterTrait: build/index.d.ts#unregisterTrait
-updateClass: build/index.d.ts#updateClass
+type Biblo: .#Biblo
+type CellDef: .#CellDef
+type ComponentClass: .#ComponentClass
+type Instance: .#Instance
+type InstanceId: .#InstanceId
+type Scope: .#Scope
+type Trait: .#Trait
+type TraitResolution: .#TraitResolution
+biblo: .#biblo
+classFingerprint: .#classFingerprint
+classNodeOps: .#classNodeOps
+componentClass: .#componentClass
+destroyInstance: .#destroyInstance
+extendClass: .#extendClass
+forkBiblo: .#forkBiblo
+instantiate: .#instantiate
+moveChild: .#moveChild
+ownerOf: .#ownerOf
+primeOf: .#primeOf
+registerClass: .#registerClass
+registerClasses: .#registerClasses
+registerTrait: .#registerTrait
+renameClass: .#renameClass
+requirementAtoms: .#requirementAtoms
+resolveCells: .#resolveCells
+resolveMethods: .#resolveMethods
+resolveTraits: .#resolveTraits
+unregisterTrait: .#unregisterTrait
+updateClass: .#updateClass
 
 ## Declarations
 
-### build/index.d.ts#Biblo
+### .#Biblo
 type Biblo = {
   readonly classes: ReadonlyMap<string, ComponentClass>;
   readonly instances: ReadonlyMap<InstanceId, Instance>;
   readonly traits: ReadonlyMap<string, Trait>;
 };
 
-### build/index.d.ts#CellDef
+### .#CellDef
 type CellDef = {
   readonly expr: Expr;
   readonly type?: string | undefined;
   readonly bindings?: Readonly<Record<string, Expr>> | undefined;
 };
 
-### build/index.d.ts#ComponentClass
+### .#ComponentClass
 type ComponentClass = {
   readonly name: string;
   readonly cells: Readonly<Record<string, CellDef>>;
@@ -60,98 +60,98 @@ type ComponentClass = {
   readonly methods?: Readonly<Record<string, unknown>> | undefined;
 };
 
-### build/index.d.ts#Instance
+### .#Instance
 type Instance = {
   readonly id: InstanceId;
   readonly classRef: string;
   readonly scope: Scope;
 };
 
-### build/index.d.ts#InstanceId
+### .#InstanceId
 type InstanceId = string;
 
-### build/index.d.ts#Scope
+### .#Scope
 type Scope = {
   readonly self: InstanceId;
   readonly parent: InstanceId | undefined;
   readonly children: readonly InstanceId[];
 };
 
-### build/index.d.ts#Trait
+### .#Trait
 type Trait = {
   readonly name: string;
   readonly requires: readonly string[];
   readonly methods: Readonly<Record<string, unknown>>;
 };
 
-### build/index.d.ts#TraitResolution
+### .#TraitResolution
 type TraitResolution = {
   readonly applied: readonly Trait[];
   readonly ambiguous: readonly string[];
 };
 
-### build/index.d.ts#biblo
+### .#biblo
 export declare const biblo: () => Biblo;
 
-### build/index.d.ts#classFingerprint
+### .#classFingerprint
 export declare const classFingerprint: (b: Biblo, className: string) => bigint;
 
-### build/index.d.ts#classNodeOps
+### .#classNodeOps
 export declare const classNodeOps: (b: Biblo, fallback?: NodeOps) => NodeOps;
 
-### build/index.d.ts#componentClass
+### .#componentClass
 export declare const componentClass: (name: string, cells: Readonly<Record<string, CellDef>>, ext?: string, methods?: Readonly<Record<string, unknown>>) => ComponentClass;
 
-### build/index.d.ts#destroyInstance
+### .#destroyInstance
 export declare const destroyInstance: (b: Biblo, store: NodeStore, instanceId: InstanceId) => void;
 
-### build/index.d.ts#extendClass
+### .#extendClass
 export declare const extendClass: (base: ComponentClass, overrides: {
   readonly cells?: Readonly<Record<string, CellDef>>;
   readonly methods?: Readonly<Record<string, unknown>>;
 }) => ComponentClass;
 
-### build/index.d.ts#forkBiblo
+### .#forkBiblo
 export declare const forkBiblo: (b: Biblo) => Biblo;
 
-### build/index.d.ts#instantiate
+### .#instantiate
 export declare const instantiate: (b: Biblo, store: NodeStore, className: string, parentId?: InstanceId, bindings?: Readonly<Record<string, Expr>>) => Instance;
 
-### build/index.d.ts#moveChild
+### .#moveChild
 export declare const moveChild: (b: Biblo, childId: InstanceId, index: number) => void;
 
-### build/index.d.ts#ownerOf
+### .#ownerOf
 export declare const ownerOf: (b: Biblo, store: NodeStore, nodeId: NodeId) => InstanceId | undefined;
 
-### build/index.d.ts#primeOf
+### .#primeOf
 export declare const primeOf: (b: Biblo, atom: string) => bigint;
 
-### build/index.d.ts#registerClass
+### .#registerClass
 export declare const registerClass: (b: Biblo, cls: ComponentClass) => void;
 
-### build/index.d.ts#registerClasses
+### .#registerClasses
 export declare const registerClasses: (b: Biblo, classes: readonly ComponentClass[]) => void;
 
-### build/index.d.ts#registerTrait
+### .#registerTrait
 export declare const registerTrait: (b: Biblo, trait: Trait) => void;
 
-### build/index.d.ts#renameClass
+### .#renameClass
 export declare const renameClass: (b: Biblo, from: string, to: string) => boolean;
 
-### build/index.d.ts#requirementAtoms
+### .#requirementAtoms
 export declare const requirementAtoms: (requirement: string) => string[];
 
-### build/index.d.ts#resolveCells
+### .#resolveCells
 export declare const resolveCells: (b: Biblo, className: string) => Readonly<Record<string, CellDef>>;
 
-### build/index.d.ts#resolveMethods
+### .#resolveMethods
 export declare const resolveMethods: (b: Biblo, className: string) => Readonly<Record<string, unknown>>;
 
-### build/index.d.ts#resolveTraits
+### .#resolveTraits
 export declare const resolveTraits: (b: Biblo, className: string) => TraitResolution;
 
-### build/index.d.ts#unregisterTrait
+### .#unregisterTrait
 export declare const unregisterTrait: (b: Biblo, name: string) => void;
 
-### build/index.d.ts#updateClass
+### .#updateClass
 export declare const updateClass: (b: Biblo, store: NodeStore, cls: ComponentClass) => void;
