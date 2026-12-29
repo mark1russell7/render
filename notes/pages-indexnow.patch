@@ -1,0 +1,49 @@
+The Pages workflow starts a script that is not there: packages/site/scripts/indexnow.mjs is indexnow.ts now.
+Thus the job indexnow fails after each deployment of a push to main.
+This patch corrects the command. It also adds a test: each script that a workflow starts must be a file.
+Apply it with: git apply notes/pages-indexnow.patch. Then delete this file.
+
+diff --git a/.github/workflows/pages.yml b/.github/workflows/pages.yml
+index c976779..e784d6d 100644
+--- a/.github/workflows/pages.yml
++++ b/.github/workflows/pages.yml
+@@ -70,4 +70,4 @@ jobs:
+       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+         with:
+           node-version: 26
+-      - run: node packages/site/scripts/indexnow.mjs
++      - run: node packages/site/scripts/indexnow.ts
+diff --git a/scripts/workflow-scripts.test.ts b/scripts/workflow-scripts.test.ts
+new file mode 100644
+index 0000000..b150040
+--- /dev/null
++++ b/scripts/workflow-scripts.test.ts
+@@ -0,0 +1,28 @@
++import { existsSync, readdirSync, readFileSync } from "node:fs";
++import { join, resolve } from "node:path";
++import { describe, expect, it } from "vitest";
++
++const root = resolve(import.meta.dirname, "..");
++const folder = join(root, ".github", "workflows");
++
++/** This function gives the script files of the repository that a workflow starts with `node` or `tsx`. A comment starts none. */
++const scriptsOf = (text: string): string[] =>
++  text
++    .split("\n")
++    .filter((line) => !line.trimStart().startsWith("#"))
++    .flatMap((line) => [...line.matchAll(/\b(?:node|tsx)\s+((?:packages|scripts)\/[\w./-]+\.[cm]?[jt]s)\b/gu)])
++    .flatMap(([, file]) => (file === undefined ? [] : [file]));
++
++describe("the workflow files", () => {
++  it("start only scripts that exist", () => {
++    const lost = readdirSync(folder)
++      .filter((name) => /\.ya?ml$/u.test(name))
++      .flatMap((name) => scriptsOf(readFileSync(join(folder, name), "utf8")).map((file) => `${name}: ${file}`))
++      .filter((entry) => !existsSync(join(root, entry.slice(entry.indexOf(" ") + 1))));
++    expect(lost).toEqual([]);
++  });
++
++  it("start the script that tells the search engines", () => {
++    expect(scriptsOf(readFileSync(join(folder, "pages.yml"), "utf8"))).toContain("packages/site/scripts/indexnow.ts");
++  });
++});
