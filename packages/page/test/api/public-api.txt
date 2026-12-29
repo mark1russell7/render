@@ -577,13 +577,14 @@ export interface StoredPage {
 }
 
 ### .#UpgradeResult
-type UpgradeResult = {
+type UpgradeResult =
+{
   readonly kind: "current";
   readonly page: StoredPage;
-} | {
+} |   {
   readonly kind: "applied";
   readonly page: StoredPage;
-} | {
+} |   {
   readonly kind: "proposal";
   readonly conflict: VersionConflict;
   readonly edition: number;
