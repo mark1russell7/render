@@ -67,8 +67,8 @@ describe("the rows of pills", () => {
     expect(layout.pills[0]?.rect.w).toBe(200);
   });
 
-  it("keeps each pill inside the row width, with no overlap, in reading order (property)", () => {
-    fc.assert(
+  it("keeps each pill inside the row width, with no overlap, in reading order (property)", async () => {
+    await fc.assert(
       fc.property(arbItems, arbWidth, (items, maxWidth) => {
         const layout = pillLayout(items, { maxWidth, measure: mono });
         expect(layout.pills.map((p) => p.key)).toEqual(items.map((i) => i.key));
@@ -85,8 +85,8 @@ describe("the rows of pills", () => {
     );
   });
 
-  it("uses fewer rows or the same rows for a wider row (property)", () => {
-    fc.assert(
+  it("uses fewer rows or the same rows for a wider row (property)", async () => {
+    await fc.assert(
       fc.property(arbItems, arbWidth, fc.integer({ min: 0, max: 800 }), (items, maxWidth, more) => {
         const narrow = pillLayout(items, { maxWidth, measure: mono });
         const wide = pillLayout(items, { maxWidth: maxWidth + more, measure: mono });
@@ -106,8 +106,8 @@ describe("the swelled box of a node", () => {
     expect(swellRect({ x: 1, y: 2, w: 3, h: 4 }, { width: 0, height: 0 })).toEqual({ x: 1, y: 2, w: 3, h: 4 });
   });
 
-  it("contains the node: the same corner, no narrower and no shorter (property)", () => {
-    fc.assert(
+  it("contains the node: the same corner, no narrower and no shorter (property)", async () => {
+    await fc.assert(
       fc.property(arbRect, fc.record({ width: fc.integer({ min: 0, max: 900 }), height: fc.integer({ min: 0, max: 900 }) }), (node, block) => {
         const s = swellRect(node, block);
         expect([s.x, s.y]).toEqual([node.x, node.y]);
@@ -137,9 +137,9 @@ describe("the policy overlay", () => {
     expect(overlayRoom(boxes, "a", { x: -40, y: 10, w: 900, h: 900 }, viewport).swelled).toEqual(viewport);
   });
 
-  it("moves 0 other boxes and keeps the box in the viewport, for each layout (property)", () => {
+  it("moves 0 other boxes and keeps the box in the viewport, for each layout (property)", async () => {
     const arbBoxes = fc.uniqueArray(fc.record({ id: fc.string({ minLength: 1, maxLength: 6 }), rect: arbRect }), { selector: (b) => b.id, maxLength: 20 });
-    fc.assert(
+    await fc.assert(
       fc.property(arbBoxes, arbRect, arbRect, (layout, wanted, view) => {
         const id = layout[0]?.id ?? "none";
         const room = overlayRoom(layout, id, wanted, view);

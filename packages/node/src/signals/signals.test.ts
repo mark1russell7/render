@@ -163,7 +163,7 @@ describe.each(ENTRIES)("the owned effects of the entry $name", ({ kit, flush, fi
   });
 });
 
-it("the two entries give equal values after each list of writes", () => {
+it("the two entries give equal values after each list of writes", async () => {
   const write = fc.record({ to: fc.nat(2), value: fc.integer({ min: -9, max: 9 }), add: fc.boolean() });
   /** This function gives what a reader sees after each write: a sum with a diamond, a view and the last pass of an effect. */
   const trace = ({ kit, flush }: (typeof ENTRIES)[number], writes: readonly { to: number; value: number; add: boolean }[]): unknown[] => {
@@ -184,7 +184,7 @@ it("the two entries give equal values after each list of writes", () => {
     return seen;
   };
   angular.bindEffectRoot(injector);
-  fc.assert(
+  await fc.assert(
     fc.property(fc.array(write, { maxLength: 12 }), (writes) => {
       expect(trace(ENTRIES[0], writes)).toEqual(trace(ENTRIES[1], writes));
     }),

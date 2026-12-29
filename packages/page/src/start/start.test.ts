@@ -123,11 +123,11 @@ describe("the early reads", () => {
     expect(started({ bindings: Object.fromEntries(Array.from({ length: 41 }, (_, i) => [`b${i}`, items])) })).toEqual([]);
   });
 
-  it("do not throw for a page of any form (property)", () => {
+  it("do not throw for a page of any form (property)", async () => {
     const part = fc.letrec((tie) => ({
       any: fc.oneof({ depthSize: "small" }, fc.jsonValue({ maxDepth: 1 }), fc.dictionary(fc.constantFrom("bindings", "state", "source", "kind", "name", "args", "$state", "initial", "rows"), tie("any"), { maxKeys: 5 }), fc.constantFrom("procedure", "items.search", "rows")),
     })).any;
-    fc.assert(fc.property(part, (page) => {
+    await fc.assert(fc.property(part, (page) => {
       expect(started(page)).toBeInstanceOf(Array);
     }), { seed: seedOf("render-page/early-reads"), numRuns: 500 });
   });
@@ -135,7 +135,7 @@ describe("the early reads", () => {
   it("change nothing for the runtime: the page has the same data, and each input goes out one time (property)", async () => {
     const arg = fc.oneof(fc.constantFrom<unknown>("", "ap", 0, -0, true, null), fc.constant({ $state: "filter" }), fc.constant([1, { $state: "filter" }]));
     await fc.assert(
-      fc.asyncProperty(fc.dictionary(fc.constantFrom("q", "n", "1", "all"), arg), fc.constantFrom<unknown>("", "an", 3, { a: 1 }), fc.option(fc.constantFrom("ban", "ap"), { nil: undefined }), async (args, initial, linked) => {
+      fc.property(fc.dictionary(fc.constantFrom("q", "n", "1", "all"), arg), fc.constantFrom<unknown>("", "an", 3, { a: 1 }), fc.option(fc.constantFrom("ban", "ap"), { nil: undefined }), async (args, initial, linked) => {
         const page = pageWith(args, initial);
         const link = linked === undefined ? {} : { link: { filter: linked } };
         const early = host(page, link);

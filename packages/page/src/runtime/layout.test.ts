@@ -32,8 +32,8 @@ describe("the keys of a tab list", () => {
     expect(tabKeyTarget(key, index, count, true)).toBe(target);
   });
 
-  it("stays in the list, and the right arrow then the left arrow comes back", () => {
-    fc.assert(
+  it("stays in the list, and the right arrow then the left arrow comes back", async () => {
+    await fc.assert(
       fc.property(fc.integer({ min: 1, max: 20 }).chain((count) => fc.tuple(fc.constant(count), fc.integer({ min: 0, max: count - 1 }))), fc.constantFrom("ArrowRight", "ArrowLeft", "Home", "End"), ([count, index], key) => {
         const next = tabKeyTarget(key, index, count);
         expect(next).toBeGreaterThanOrEqual(0);
@@ -237,7 +237,7 @@ describe("the layout of a page", () => {
     expect(document.observers.size).toBe(0);
   });
 
-  it("gives each block one slot, in the order of the layout, and each tab list one tab stop", () => {
+  it("gives each block one slot, in the order of the layout, and each tab list one tab stop", async () => {
     const node: fc.Memo<LayoutNode> = fc.memo((depth) =>
       depth <= 1
         ? fc.record({ block: fc.constant("") })
@@ -255,7 +255,7 @@ describe("the layout of a page", () => {
       if ("column" in layout) return { column: layout.column.map((c) => keyed(c, next)) };
       return { tabs: layout.tabs.map((t) => ({ label: t.label, node: keyed(t.node, next) })) };
     };
-    fc.assert(
+    await fc.assert(
       fc.property(node(4), (raw) => {
         const layout = keyed(raw);
         const { root } = drawn(layout);

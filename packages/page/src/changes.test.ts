@@ -80,8 +80,8 @@ const arbValue: fc.Arbitrary<PageValue> = fc
   });
 
 describe("the typed changes", () => {
-  it("makes only pages that pass the check (the generator of the properties)", () => {
-    fc.assert(
+  it("makes only pages that pass the check (the generator of the properties)", async () => {
+    await fc.assert(
       fc.property(arbValue, (value) => {
         expect(pageAlgebra.read(value)).toEqual({ tag: "ok", value });
       }),
@@ -89,8 +89,8 @@ describe("the typed changes", () => {
     );
   });
 
-  it("applies the diff of two pages to the first page and gives the second (property)", () => {
-    fc.assert(
+  it("applies the diff of two pages to the first page and gives the second (property)", async () => {
+    await fc.assert(
       fc.property(arbValue, arbValue, (a, b) => {
         const changes = diffValues(a, b);
         const result = applyChanges(a, changes);
@@ -102,8 +102,8 @@ describe("the typed changes", () => {
     );
   });
 
-  it("gives no change from a page to the same page (property)", () => {
-    fc.assert(
+  it("gives no change from a page to the same page (property)", async () => {
+    await fc.assert(
       fc.property(arbValue, (a) => {
         expect(diffValues(a, copyJson(a))).toEqual([]);
       }),
@@ -111,8 +111,8 @@ describe("the typed changes", () => {
     );
   });
 
-  it("gives only changes that pass the form check and name no store key (property)", () => {
-    fc.assert(
+  it("gives only changes that pass the form check and name no store key (property)", async () => {
+    await fc.assert(
       fc.property(arbValue, arbValue, (a, b) => {
         for (const change of diffValues(a, b)) {
           expect(isPageChange(change)).toBe(true);
@@ -259,8 +259,8 @@ const arbChange: fc.Arbitrary<unknown> = fc.oneof(
 );
 
 describe("applyChanges never throws for changes that pass the form check (property)", () => {
-  it("gives ok or err for each list of changes that changeProblems accepts", () => {
-    fc.assert(
+  it("gives ok or err for each list of changes that changeProblems accepts", async () => {
+    await fc.assert(
       fc.property(arbValue, fc.array(arbChange, { maxLength: 6 }), (value, list) => {
         fc.pre(list.every((change, i) => changeProblems(change, i).length === 0));
         const before = copyJson(value);
@@ -275,8 +275,8 @@ describe("applyChanges never throws for changes that pass the form check (proper
     );
   });
 
-  it("finds a list that changes the layout and then removes or adds a block (the sample of the failure)", () => {
-    fc.assert(
+  it("finds a list that changes the layout and then removes or adds a block (the sample of the failure)", async () => {
+    await fc.assert(
       fc.property(arbValue, arbLayoutish, arbKey, arbPlace, (value, layout, key, place) => {
         const set: unknown = { op: "layout.set", layout };
         fc.pre(isPageChange(set));
@@ -405,8 +405,8 @@ describe("the versions of a page", () => {
   const stepsOf = (values: readonly PageValue[]): VersionStep<PageChange>[] =>
     values.map((value, i) => ({ version: i + 1, changes: i === 0 ? firstChanges(pageAlgebra, value) : diffValues(values[i - 1] as PageValue, value) }));
 
-  it("gives version n as the replay of versions 1 to n (property)", () => {
-    fc.assert(
+  it("gives version n as the replay of versions 1 to n (property)", async () => {
+    await fc.assert(
       fc.property(fc.array(arbValue, { minLength: 1, maxLength: 5 }), (values) => {
         const steps = stepsOf(values);
         values.forEach((value, i) => {
@@ -418,8 +418,8 @@ describe("the versions of a page", () => {
     );
   });
 
-  it("gives the same page from a snapshot at version k and the changes after it (property)", () => {
-    fc.assert(
+  it("gives the same page from a snapshot at version k and the changes after it (property)", async () => {
+    await fc.assert(
       fc.property(fc.array(arbValue, { minLength: 2, maxLength: 5 }), fc.nat(), (values, pick) => {
         const steps = stepsOf(values);
         const k = 1 + (pick % (values.length - 1));

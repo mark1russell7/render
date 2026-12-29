@@ -74,9 +74,9 @@ describe("the rate limit of the live region", () => {
     expect(() => liveGate(() => undefined, Number.NaN)).toThrow(RangeError);
   });
 
-  it("keeps the gap, and writes the newest error before a routine word that came with it", () => {
+  it("keeps the gap, and writes the newest error before a routine word that came with it", async () => {
     const step = fc.record({ wait: fc.integer({ min: 0, max: 3000 }), priority: fc.constantFrom("routine" as const, "error" as const) });
-    fc.assert(
+    await fc.assert(
       fc.property(fc.integer({ min: 0, max: 2500 }), fc.array(step, { minLength: 1, maxLength: 30 }), (gapMs, steps) => {
         const { clock, writes, gate } = gateOnClock(gapMs);
         steps.forEach(({ wait, priority }, i) => {
@@ -97,9 +97,9 @@ describe("the rate limit of the live region", () => {
     );
   });
 
-  it("keeps the gap between two writes, writes only words that came, in order, and writes the last words", () => {
+  it("keeps the gap between two writes, writes only words that came, in order, and writes the last words", async () => {
     const step = fc.record({ wait: fc.integer({ min: 0, max: 3000 }), words: fc.string({ minLength: 1, maxLength: 4 }).filter((w) => w.trim() !== "") });
-    fc.assert(
+    await fc.assert(
       fc.property(fc.integer({ min: 0, max: 2500 }), fc.array(step, { minLength: 1, maxLength: 30 }), (gapMs, steps) => {
         const { clock, writes, gate } = gateOnClock(gapMs);
         const said: string[] = [];

@@ -19,8 +19,8 @@ const anyData: fc.Arbitrary<Json> = fc.letrec<{ data: Json }>((tie) => ({
 })).data;
 
 describe("the plain data of a literal document", () => {
-  it("gives back each JSON value that a literal document holds, at each place", () => {
-    fc.assert(
+  it("gives back each JSON value that a literal document holds, at each place", async () => {
+    await fc.assert(
       fc.property(anyData, (data) => {
         const stored = { rows: [{ type: "lit", value: data }] };
         expect(jsonProblems(stored, [], NONE)).toEqual([]);

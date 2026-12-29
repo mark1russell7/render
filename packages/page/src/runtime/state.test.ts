@@ -295,7 +295,7 @@ describe("the filter page", () => {
       fc.constant({ kind: "keep" as const }),
     );
     await fc.assert(
-      fc.asyncProperty(fc.scheduler(), fc.array(step, { minLength: 1, maxLength: 6 }), async (s, steps) => {
+      fc.property(fc.scheduler(), fc.array(step, { minLength: 1, maxLength: 6 }), async (s, steps) => {
         const { state, calls } = host(raceValue(), { call: (request) => s.schedule(Promise.resolve(answer(request))) });
         const count = (from: string): number => calls.filter((c) => c.from === from).length;
         const runs: Promise<unknown>[] = [];
@@ -366,8 +366,8 @@ describe("the filter page", () => {
   it("aborts the signal of an old call when a newer call starts", async () => {
     const pending: CallRequest[] = [];
     const { state } = host(filterValue(), { call: (request) => (pending.push(request), new Promise(() => {})) });
-    void state.dispatch("filter", "change", { text: "a" });
-    void state.dispatch("filter", "change", { text: "b" });
+    // oxlint-disable-next-line typescript/no-floating-promises -- The calls of the host never end, so no test can wait for them.
+    for (const text of ["a", "b"]) void state.dispatch("filter", "change", { text });
     await Promise.resolve();
     const items = pending.filter((c) => c.from === "binding:items");
     expect(items.map((c) => c.signal.aborted)).toEqual([true, true, false]);

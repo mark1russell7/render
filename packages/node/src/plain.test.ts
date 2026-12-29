@@ -44,12 +44,12 @@ const thrown = (fn: () => unknown): string | undefined => {
 };
 
 describe("the store of plain data", () => {
-  it("gives the same values, reads and epochs as the kernel after random writes", () => {
+  it("gives the same values, reads and epochs as the kernel after random writes", async () => {
     const step = fc.oneof(
       { weight: 5, arbitrary: fc.constantFrom(...IDS).chain(writeOf) },
       { weight: 1, arbitrary: fc.record({ op: fc.constant("remove" as const), id: fc.constantFrom(...IDS), expr: literal }) },
     );
-    fc.assert(
+    await fc.assert(
       fc.property(fc.array(step, { maxLength: 12 }), (steps) => {
         const stores = [plainStore(), kernel.nodeStore()] as const;
         for (const { op, id, expr } of steps) {

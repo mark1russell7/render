@@ -128,11 +128,11 @@ describe("the comparison of two themes", () => {
     expect(sameTheme(LIGHT, { ...LIGHT, motion: "full" })).toBe(true);
   });
 
-  it("is true only for the same scheme and the same tokens", () => {
+  it("is true only for the same scheme and the same tokens", async () => {
     const theme = fc.record({ scheme: fc.constantFrom("light", "dark"), name: fc.constantFrom(...THEME_TOKENS, "--own" as const), value: fc.constantFrom("#000", "#fff") });
     const made = ({ scheme, name, value }: { scheme: "light" | "dark"; name: `--${string}`; value: string }): Theme => ({ scheme, tokens: { ...LIGHT.tokens, [name]: value } });
     const text = ({ scheme, tokens }: Theme): string => JSON.stringify([scheme, Object.entries(tokens).toSorted(([a], [b]) => (a < b ? -1 : 1))]);
-    fc.assert(
+    await fc.assert(
       fc.property(theme, theme, (a, b) => {
         expect(sameTheme(made(a), made(b))).toBe(text(made(a)) === text(made(b)));
       }),
