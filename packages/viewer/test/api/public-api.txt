@@ -6,38 +6,38 @@
 
 ## . (build/index.d.ts): names
 
-type Action: build/index.d.ts#Action
-App: build/index.d.ts#App
-type ChildActions: build/index.d.ts#ChildActions
-ChildActionsContext: build/index.d.ts#ChildActionsContext
-ClassDef: build/index.d.ts#ClassDef
-ClassName: build/index.d.ts#ClassName
-ClassNamesContext: build/index.d.ts#ClassNamesContext
-DEFAULT_LEVELS: build/index.d.ts#DEFAULT_LEVELS
-type EpochSummary: build/index.d.ts#EpochSummary
-KEPT_SUFFIX: build/index.d.ts#KEPT_SUFFIX
-Label: build/index.d.ts#Label
-type PackedItem: build/index.d.ts#PackedItem
-PackedLayout: build/index.d.ts#PackedLayout
-type Panel: build/index.d.ts#Panel
-type Parse: build/index.d.ts#Parse
-type Parsed: build/index.d.ts#Parsed
-type Place: build/index.d.ts#Place
-type PlaceRoot: build/index.d.ts#PlaceRoot
-type RestoreResult: build/index.d.ts#RestoreResult
-SESSION_KEY: build/index.d.ts#SESSION_KEY
-type SavedSession: build/index.d.ts#SavedSession
-type SavedView: build/index.d.ts#SavedView
-type ViewMode: build/index.d.ts#ViewMode
-ViewerSession: build/index.d.ts#ViewerSession
-decodeValue: build/index.d.ts#decodeValue
-encodeValue: build/index.d.ts#encodeValue
-fallbackRender: build/index.d.ts#fallbackRender
-lodFrame: build/index.d.ts#lodFrame
-parseFormula: build/index.d.ts#parseFormula
-viewerClasses: build/index.d.ts#viewerClasses
-viewerKit: build/index.d.ts#viewerKit
-viewerOps: build/index.d.ts#viewerOps
+type Action: .#Action
+App: .#App
+type ChildActions: .#ChildActions
+ChildActionsContext: .#ChildActionsContext
+ClassDef: .#ClassDef
+ClassName: .#ClassName
+ClassNamesContext: .#ClassNamesContext
+DEFAULT_LEVELS: .#DEFAULT_LEVELS
+type EpochSummary: .#EpochSummary
+KEPT_SUFFIX: .#KEPT_SUFFIX
+Label: .#Label
+type PackedItem: .#PackedItem
+PackedLayout: .#PackedLayout
+type Panel: .#Panel
+type Parse: .#Parse
+type Parsed: .#Parsed
+type Place: .#Place
+type PlaceRoot: .#PlaceRoot
+type RestoreResult: .#RestoreResult
+SESSION_KEY: .#SESSION_KEY
+type SavedSession: .#SavedSession
+type SavedView: .#SavedView
+type ViewMode: .#ViewMode
+ViewerSession: .#ViewerSession
+decodeValue: .#decodeValue
+encodeValue: .#encodeValue
+fallbackRender: .#fallbackRender
+lodFrame: .#lodFrame
+parseFormula: .#parseFormula
+viewerClasses: .#viewerClasses
+viewerKit: .#viewerKit
+viewerOps: .#viewerOps
 
 ## ./styles.css: no declaration file for ./build/styles.css
 
@@ -45,7 +45,7 @@ file ./styles.css: build/styles.css
 
 ## Declarations
 
-### build/index.d.ts#Action
+### .#Action
 type Action = {
   readonly kind: "edit";
   readonly id: InstanceId;
@@ -79,34 +79,34 @@ type Action = {
   readonly kind: "reset";
 };
 
-### build/index.d.ts#App
+### .#App
 export declare function App({ session: given, storageKey }: {
   readonly session?: ViewerSession;
   readonly storageKey?: string | null;
 }): ReactNode;
 
-### build/index.d.ts#ChildActions
+### .#ChildActions
 type ChildActions = {
   readonly remove: (instanceId: string) => void;
   readonly move: (instanceId: string, index: number) => void;
 };
 
-### build/index.d.ts#ChildActionsContext
+### .#ChildActionsContext
 export declare const ChildActionsContext: import("react").Context<ChildActions | null>;
 
-### build/index.d.ts#ClassDef
+### .#ClassDef
 export declare const ClassDef: ComponentClass;
 
-### build/index.d.ts#ClassName
+### .#ClassName
 export declare const ClassName: ComponentClass;
 
-### build/index.d.ts#ClassNamesContext
+### .#ClassNamesContext
 export declare const ClassNamesContext: import("react").Context<readonly string[]>;
 
-### build/index.d.ts#DEFAULT_LEVELS
+### .#DEFAULT_LEVELS
 export declare const DEFAULT_LEVELS: Readonly<Record<Panel, number>>;
 
-### build/index.d.ts#EpochSummary
+### .#EpochSummary
 type EpochSummary = {
   readonly evaluated: number;
   readonly changed: number;
@@ -114,44 +114,44 @@ type EpochSummary = {
   readonly total: number;
 };
 
-### build/index.d.ts#KEPT_SUFFIX
+### .#KEPT_SUFFIX
 export declare const KEPT_SUFFIX = ".kept";
 
-### build/index.d.ts#Label
+### .#Label
 export declare const Label: ComponentClass;
 
-### build/index.d.ts#PackedItem
+### .#PackedItem
 type PackedItem = {
   readonly id: string;
   readonly node: ReactNode;
 };
 
-### build/index.d.ts#PackedLayout
+### .#PackedLayout
 export declare function PackedLayout({ items }: {
   readonly items: readonly PackedItem[];
 }): ReactNode;
 
-### build/index.d.ts#Panel
+### .#Panel
 type Panel = "types" | "canvas";
 
-### build/index.d.ts#Parse
+### .#Parse
 type Parse = (draft: string) => Parsed;
 
-### build/index.d.ts#Parsed
+### .#Parsed
 type Parsed = {
   readonly value: unknown;
 } | {
   readonly error: string;
 } | null;
 
-### build/index.d.ts#Place
+### .#Place
 type Place = {
   readonly root: PlaceRoot;
   readonly path: readonly number[];
   readonly classRef: string;
 };
 
-### build/index.d.ts#PlaceRoot
+### .#PlaceRoot
 type PlaceRoot = {
   readonly in: "card";
   readonly name: string;
@@ -162,13 +162,13 @@ type PlaceRoot = {
   readonly in: "search" | "types";
 };
 
-### build/index.d.ts#RestoreResult
+### .#RestoreResult
 type RestoreResult = "complete" | "partial" | "refused";
 
-### build/index.d.ts#SESSION_KEY
+### .#SESSION_KEY
 export declare const SESSION_KEY = "render-viewer-session";
 
-### build/index.d.ts#SavedSession
+### .#SavedSession
 type SavedSession = {
   readonly format: "render-session";
   readonly version: 2;
@@ -177,16 +177,16 @@ type SavedSession = {
   readonly view?: SavedView | undefined;
 };
 
-### build/index.d.ts#SavedView
+### .#SavedView
 type SavedView = {
   readonly levels: Readonly<Record<Panel, number>>;
   readonly expanded: readonly (readonly [Place, boolean])[];
 };
 
-### build/index.d.ts#ViewMode
+### .#ViewMode
 type ViewMode = "rendered" | "data";
 
-### build/index.d.ts#ViewerSession
+### .#ViewerSession
 export declare class ViewerSession {
   readonly cache: SplayCache<unknown>;
   constructor(viewOps?: Ops);
@@ -233,26 +233,26 @@ export declare class ViewerSession {
   open(saved: unknown): RestoreResult;
 }
 
-### build/index.d.ts#decodeValue
+### .#decodeValue
 export declare const decodeValue: (v: unknown) => unknown;
 
-### build/index.d.ts#encodeValue
+### .#encodeValue
 export declare const encodeValue: (v: unknown) => unknown;
 
-### build/index.d.ts#fallbackRender
+### .#fallbackRender
 export declare const fallbackRender: (ctx: RenderCtx<ReactNode>) => ReactNode;
 
-### build/index.d.ts#lodFrame
+### .#lodFrame
 export declare const lodFrame: (ctx: RenderCtx<ReactNode>, output: ReactNode) => ReactNode;
 
-### build/index.d.ts#parseFormula
+### .#parseFormula
 export declare const parseFormula: Parse;
 
-### build/index.d.ts#viewerClasses
+### .#viewerClasses
 export declare const viewerClasses: readonly ComponentClass[];
 
-### build/index.d.ts#viewerKit
+### .#viewerKit
 export declare const viewerKit: import("@mark1russell7/render-splay").SplayKit<ReactNode>;
 
-### build/index.d.ts#viewerOps
+### .#viewerOps
 export declare const viewerOps: Ops;

@@ -6,282 +6,368 @@
 
 ## . (build/index.d.ts): names
 
-type ActionRun: build/plan.chunk.d.ts#ActionRun
-type Arg: build/plan.chunk.d.ts#Arg
-type ArgValues: build/plan.chunk.d.ts#ArgValues
-BLOCK_FIELDS: build/index.d.ts#BLOCK_FIELDS
-type Block: build/plan.chunk.d.ts#Block
-type BlockField: build/index.d.ts#BlockField
-type BlockPlan: build/plan.chunk.d.ts#BlockPlan
-CHANGE_OPS: build/index.d.ts#CHANGE_OPS
-type CallCommand: build/plan.chunk.d.ts#CallCommand
-type CallMark: build/plan.chunk.d.ts#CallMark
-type ChangeOp: build/index.d.ts#ChangeOp
-type Command: build/plan.chunk.d.ts#Command
-type Cut: build/plan.chunk.d.ts#Cut
-type DrawFacts: build/plan.chunk.d.ts#DrawFacts
-type DrawPlan: build/plan.chunk.d.ts#DrawPlan
-FORMAT_MIGRATIONS: build/index.d.ts#FORMAT_MIGRATIONS
-type FormatMigration: build/index.d.ts#FormatMigration
-type HiddenPlan: build/plan.chunk.d.ts#HiddenPlan
-type HostFacts: build/plan.chunk.d.ts#HostFacts
-KEY_RULE: build/plan.chunk.d.ts#KEY_RULE
-type LayoutNode: build/plan.chunk.d.ts#LayoutNode
-type LayoutPath: build/plan.chunk.d.ts#LayoutPath
-type LayoutTab: build/plan.chunk.d.ts#LayoutTab
-type MissingPlan: build/plan.chunk.d.ts#MissingPlan
-PAGE_FORMAT: build/plan.chunk.d.ts#PAGE_FORMAT
-PAGE_LIMITS: build/plan.chunk.d.ts#PAGE_LIMITS
-PAGE_TYPE: build/plan.chunk.d.ts#PAGE_TYPE
-type PageAction: build/plan.chunk.d.ts#PageAction
-type PageChange: build/index.d.ts#PageChange
-type PageProblem: build/plan.chunk.d.ts#PageProblem
-type PageValue: build/plan.chunk.d.ts#PageValue
+type ActionRun: .#ActionRun
+type Arg: .#Arg
+type ArgValues: .#ArgValues
+BLOCK_FIELDS: .#BLOCK_FIELDS
+type Block: .#Block
+type BlockField: .#BlockField
+type BlockPlan: .#BlockPlan
+CHANGE_OPS: .#CHANGE_OPS
+type CallCommand: .#CallCommand
+type CallMark: .#CallMark
+type ChangeOp: .#ChangeOp
+type Command: .#Command
+type Cut: .#Cut
+type DrawFacts: .#DrawFacts
+type DrawPlan: .#DrawPlan
+FORMAT_MIGRATIONS: .#FORMAT_MIGRATIONS
+type FormatMigration: .#FormatMigration
+type HiddenPlan: .#HiddenPlan
+type HostFacts: .#HostFacts
+KEY_RULE: .#KEY_RULE
+type LayoutNode: .#LayoutNode
+type LayoutPath: .#LayoutPath
+type LayoutTab: .#LayoutTab
+type MissingPlan: .#MissingPlan
+PAGE_FORMAT: .#PAGE_FORMAT
+PAGE_LIMITS: .#PAGE_LIMITS
+PAGE_TYPE: .#PAGE_TYPE
+type PageAction: .#PageAction
+type PageChange: .#PageChange
+type PageProblem: .#PageProblem
+type PageValue: .#PageValue
 type Path: @mark1russell7/optional/read#Path (external)
-type Place: build/index.d.ts#Place
-type ProcedureFacts: build/plan.chunk.d.ts#ProcedureFacts
-type ProcedureLookup: build/plan.chunk.d.ts#ProcedureLookup
-type ReadOptions: build/plan.chunk.d.ts#ReadOptions
-STATE_ROOT: build/plan.chunk.d.ts#STATE_ROOT
-STORE_KEYS: build/plan.chunk.d.ts#STORE_KEYS
-type SetCommand: build/plan.chunk.d.ts#SetCommand
-type ShippedUpgrade: build/index.d.ts#ShippedUpgrade
-type ShowIf: build/plan.chunk.d.ts#ShowIf
-type StateField: build/plan.chunk.d.ts#StateField
-type StoredPage: build/plan.chunk.d.ts#StoredPage
-type UpgradeResult: build/index.d.ts#UpgradeResult
-actionsOn: build/plan.chunk.d.ts#actionsOn
-applyChanges: build/index.d.ts#applyChanges
-callRefusal: build/plan.chunk.d.ts#callRefusal
-changeProblems: build/index.d.ts#changeProblems
-changeText: build/index.d.ts#changeText
-checkWrite: build/plan.chunk.d.ts#checkWrite
-cutOf: build/plan.chunk.d.ts#cutOf
-diffValues: build/index.d.ts#diffValues
-emptyValue: build/plan.chunk.d.ts#emptyValue
-eventRef: build/plan.chunk.d.ts#eventRef
-formatNumber: build/plan.chunk.d.ts#formatNumber
-hostProblems: build/plan.chunk.d.ts#hostProblems
-initialState: build/plan.chunk.d.ts#initialState
-isPageChange: build/index.d.ts#isPageChange
-jsonProblems: build/plan.chunk.d.ts#jsonProblems
-layoutOrder: build/plan.chunk.d.ts#layoutOrder
-linkState: build/plan.chunk.d.ts#linkState
-nextStored: build/index.d.ts#nextStored
-nodeAt: build/index.d.ts#nodeAt
-pageAlgebra: build/index.d.ts#pageAlgebra
-pageProblems: build/plan.chunk.d.ts#pageProblems
-placeOf: build/index.d.ts#placeOf
-plainData: build/plan.chunk.d.ts#plainData
-planBlock: build/plan.chunk.d.ts#planBlock
-planPage: build/plan.chunk.d.ts#planPage
-problem: build/plan.chunk.d.ts#problem
-problemText: build/plan.chunk.d.ts#problemText
-procedureName: build/plan.chunk.d.ts#procedureName
-readLinkState: build/plan.chunk.d.ts#readLinkState
-readPage: build/plan.chunk.d.ts#readPage
-readShipped: build/index.d.ts#readShipped
-readValue: build/plan.chunk.d.ts#readValue
-refProblems: build/plan.chunk.d.ts#refProblems
-resolveArg: build/plan.chunk.d.ts#resolveArg
-runAction: build/plan.chunk.d.ts#runAction
-shows: build/plan.chunk.d.ts#shows
-stateRef: build/plan.chunk.d.ts#stateRef
-under: build/plan.chunk.d.ts#under
-upgradeChanges: build/index.d.ts#upgradeChanges
-upgradeFormat: build/index.d.ts#upgradeFormat
-upgradeShipped: build/index.d.ts#upgradeShipped
-valueProblems: build/plan.chunk.d.ts#valueProblems
-writeProblems: build/plan.chunk.d.ts#writeProblems
+type Place: .#Place
+type ProcedureFacts: .#ProcedureFacts
+type ProcedureLookup: .#ProcedureLookup
+type ReadOptions: .#ReadOptions
+STATE_ROOT: .#STATE_ROOT
+STORE_KEYS: .#STORE_KEYS
+type SetCommand: .#SetCommand
+type ShippedUpgrade: .#ShippedUpgrade
+type ShowIf: .#ShowIf
+type StateField: .#StateField
+type StoredPage: .#StoredPage
+type UpgradeResult: .#UpgradeResult
+actionsOn: .#actionsOn
+applyChanges: .#applyChanges
+callRefusal: .#callRefusal
+changeProblems: .#changeProblems
+changeText: .#changeText
+checkWrite: .#checkWrite
+cutOf: .#cutOf
+diffValues: .#diffValues
+emptyValue: .#emptyValue
+eventRef: .#eventRef
+formatNumber: .#formatNumber
+hostProblems: .#hostProblems
+initialState: .#initialState
+isPageChange: .#isPageChange
+jsonProblems: .#jsonProblems
+layoutOrder: .#layoutOrder
+linkState: .#linkState
+nextStored: .#nextStored
+nodeAt: .#nodeAt
+pageAlgebra: .#pageAlgebra
+pageProblems: .#pageProblems
+placeOf: .#placeOf
+plainData: .#plainData
+planBlock: .#planBlock
+planPage: .#planPage
+problem: .#problem
+problemText: .#problemText
+procedureName: .#procedureName
+readLinkState: .#readLinkState
+readPage: .#readPage
+readShipped: .#readShipped
+readValue: .#readValue
+refProblems: .#refProblems
+resolveArg: .#resolveArg
+runAction: .#runAction
+shows: .#shows
+stateRef: .#stateRef
+under: .#under
+upgradeChanges: .#upgradeChanges
+upgradeFormat: .#upgradeFormat
+upgradeShipped: .#upgradeShipped
+valueProblems: .#valueProblems
+writeProblems: .#writeProblems
 
 ## ./inspect (build/inspect.d.ts): names
 
-INSPECT_METRICS: build/inspect.d.ts#INSPECT_METRICS
-INSPECT_SCOPE: build/inspect.d.ts#INSPECT_SCOPE
-type InspectedPage: build/inspect.d.ts#InspectedPage
-NODE_FACTS: build/inspect.d.ts#NODE_FACTS
-type NodeInspection: build/inspect.d.ts#NodeInspection
-type NodeMetric: build/inspect.d.ts#NodeMetric
-type NodeRecords: build/inspect.d.ts#NodeRecords
-type NodeRing: build/inspect.d.ts#NodeRing
-type NodeRingOptions: build/inspect.d.ts#NodeRingOptions
-type NodeSignals: build/inspect.d.ts#NodeSignals
-type NodeSignalsOptions: build/inspect.d.ts#NodeSignalsOptions
-PAGE_SOURCE: build/inspect.d.ts#PAGE_SOURCE
-PANEL_ATTRIBUTE: build/inspect.d.ts#PANEL_ATTRIBUTE
-type StartedSpanLike: build/inspect.d.ts#StartedSpanLike
-TELEMETRY_ACTION: build/inspect.d.ts#TELEMETRY_ACTION
-inspectNode: build/inspect.d.ts#inspectNode
-nodeFacts: build/inspect.d.ts#nodeFacts
-nodeRing: build/inspect.d.ts#nodeRing
-nodeSignals: build/inspect.d.ts#nodeSignals
+INSPECT_METRICS: ./inspect#INSPECT_METRICS
+INSPECT_SCOPE: ./inspect#INSPECT_SCOPE
+type InspectedPage: ./inspect#InspectedPage
+NODE_FACTS: ./inspect#NODE_FACTS
+type NodeInspection: ./inspect#NodeInspection
+type NodeMetric: ./inspect#NodeMetric
+type NodeRecords: ./inspect#NodeRecords
+type NodeRing: ./inspect#NodeRing
+type NodeRingOptions: ./inspect#NodeRingOptions
+type NodeSignals: ./inspect#NodeSignals
+type NodeSignalsOptions: ./inspect#NodeSignalsOptions
+PAGE_SOURCE: ./inspect#PAGE_SOURCE
+PANEL_ATTRIBUTE: ./inspect#PANEL_ATTRIBUTE
+type StartedSpanLike: ./inspect#StartedSpanLike
+TELEMETRY_ACTION: ./inspect#TELEMETRY_ACTION
+inspectNode: ./inspect#inspectNode
+nodeFacts: ./inspect#nodeFacts
+nodeRing: ./inspect#nodeRing
+nodeSignals: ./inspect#nodeSignals
 
 ## ./runtime (build/runtime.d.ts): names
 
-ACTION_SPAN: build/runtime.d.ts#ACTION_SPAN
-ATTR_ACTION_COMMAND: build/runtime.d.ts#ATTR_ACTION_COMMAND
-ATTR_ACTION_ID: build/runtime.d.ts#ATTR_ACTION_ID
-ATTR_ACTION_PROCEDURE: build/runtime.d.ts#ATTR_ACTION_PROCEDURE
-ATTR_BINDING_ID: build/runtime.d.ts#ATTR_BINDING_ID
-ATTR_BINDING_SOURCE: build/runtime.d.ts#ATTR_BINDING_SOURCE
-ATTR_BLOCK_FALLBACK: build/page.chunk.d.ts#ATTR_BLOCK_FALLBACK
-ATTR_BLOCK_ID: build/page.chunk.d.ts#ATTR_BLOCK_ID
-ATTR_BLOCK_VIEW: build/page.chunk.d.ts#ATTR_BLOCK_VIEW
-ATTR_LIVE_OUTCOME: build/page.chunk.d.ts#ATTR_LIVE_OUTCOME
-ATTR_MODULE_EXPORT: build/runtime.d.ts#ATTR_MODULE_EXPORT
-ATTR_MODULE_VERSION: build/runtime.d.ts#ATTR_MODULE_VERSION
-ATTR_MOUNT_CANCELLED: build/page.chunk.d.ts#ATTR_MOUNT_CANCELLED
-ATTR_NODE_ID: build/runtime.d.ts#ATTR_NODE_ID
-ATTR_PAGE_BLOCKS: build/runtime.d.ts#ATTR_PAGE_BLOCKS
-ATTR_PAGE_CANCELLED: build/runtime.d.ts#ATTR_PAGE_CANCELLED
-ATTR_STALE: build/runtime.d.ts#ATTR_STALE
-ATTR_TAB_CAUSE: build/page.chunk.d.ts#ATTR_TAB_CAUSE
-ATTR_UPDATE_REASON: build/page.chunk.d.ts#ATTR_UPDATE_REASON
-type ActionOutcome: build/page.chunk.d.ts#ActionOutcome
-type AdaptMount: build/page.chunk.d.ts#AdaptMount
-type AddressOptions: build/page.chunk.d.ts#AddressOptions
-type AddressProblem: build/page.chunk.d.ts#AddressProblem
-BINDING_SPAN: build/runtime.d.ts#BINDING_SPAN
-BLOCK_ATTRIBUTE: build/page.chunk.d.ts#BLOCK_ATTRIBUTE
-BLOCK_METRICS: build/page.chunk.d.ts#BLOCK_METRICS
-type BlockHandle: build/page.chunk.d.ts#BlockHandle
-type BlockMounter: build/page.chunk.d.ts#BlockMounter
-type BlockPart: build/page.chunk.d.ts#BlockPart
-type BlockProblem: build/page.chunk.d.ts#BlockProblem
-type BlockProblemKind: build/page.chunk.d.ts#BlockProblemKind
-type CallRequest: build/page.chunk.d.ts#CallRequest
-type ComponentInput: build/page.chunk.d.ts#ComponentInput
-type ComponentLogger: build/page.chunk.d.ts#ComponentLogger
-type ComponentMount: build/page.chunk.d.ts#ComponentMount
-type ComponentTelemetry: build/page.chunk.d.ts#ComponentTelemetry
-FALLBACK_ATTRIBUTE: build/page.chunk.d.ts#FALLBACK_ATTRIBUTE
-type FollowedTheme: build/page.chunk.d.ts#FollowedTheme
-LAYOUT_ATTRIBUTE: build/page.chunk.d.ts#LAYOUT_ATTRIBUTE
-LAYOUT_METRICS: build/page.chunk.d.ts#LAYOUT_METRICS
-LIVE_ATTRIBUTE: build/page.chunk.d.ts#LIVE_ATTRIBUTE
-LIVE_GAP_MS: build/page.chunk.d.ts#LIVE_GAP_MS
-LIVE_METRICS: build/page.chunk.d.ts#LIVE_METRICS
-LOAD_METRICS: build/runtime.d.ts#LOAD_METRICS
-LOAD_SPAN: build/runtime.d.ts#LOAD_SPAN
-type LayoutOptions: build/page.chunk.d.ts#LayoutOptions
-type LiveClock: build/page.chunk.d.ts#LiveClock
-type LiveGate: build/page.chunk.d.ts#LiveGate
-type LiveOutcome: build/page.chunk.d.ts#LiveOutcome
-type LivePriority: build/page.chunk.d.ts#LivePriority
-type LiveRegion: build/page.chunk.d.ts#LiveRegion
-type LiveRegionOptions: build/page.chunk.d.ts#LiveRegionOptions
-type LoadProblem: build/page.chunk.d.ts#LoadProblem
-type LoadProblemKind: build/page.chunk.d.ts#LoadProblemKind
-type LoadedModule: build/page.chunk.d.ts#LoadedModule
-type LoaderOptions: build/page.chunk.d.ts#LoaderOptions
-MARK_ATTRIBUTE: build/runtime.d.ts#MARK_ATTRIBUTE
-MISSING_ATTRIBUTE: build/runtime.d.ts#MISSING_ATTRIBUTE
-MISSING_PART: build/page.chunk.d.ts#MISSING_PART
-MOUNT_SPAN: build/page.chunk.d.ts#MOUNT_SPAN
-type MarkKind: build/runtime.d.ts#MarkKind
-type ModuleExport: build/page.chunk.d.ts#ModuleExport
-type ModuleLoader: build/page.chunk.d.ts#ModuleLoader
-type ModuleRef: build/page.chunk.d.ts#ModuleRef
-type Mount: build/page.chunk.d.ts#Mount
-type MountInput: build/page.chunk.d.ts#MountInput
-type MountPageOptions: build/page.chunk.d.ts#MountPageOptions
-type MountPlanOptions: build/page.chunk.d.ts#MountPlanOptions
-type Mounted: build/page.chunk.d.ts#Mounted
-type MountedComponent: build/page.chunk.d.ts#MountedComponent
-type MountedPage: build/page.chunk.d.ts#MountedPage
-type MounterOptions: build/page.chunk.d.ts#MounterOptions
-NOTE_ATTRIBUTE: build/runtime.d.ts#NOTE_ATTRIBUTE
-PAGE_METRICS: build/runtime.d.ts#PAGE_METRICS
-PAGE_SPAN: build/runtime.d.ts#PAGE_SPAN
-PROCEDURE_SOURCE: build/page.chunk.d.ts#PROCEDURE_SOURCE
-type PageCaller: build/page.chunk.d.ts#PageCaller
-type PageLayout: build/page.chunk.d.ts#PageLayout
-type PageMountProblem: build/page.chunk.d.ts#PageMountProblem
-type PageMountProblemKind: build/page.chunk.d.ts#PageMountProblemKind
-type PageState: build/page.chunk.d.ts#PageState
-type PageStateOptions: build/page.chunk.d.ts#PageStateOptions
-type PageStore: build/page.chunk.d.ts#PageStore
-type PlanMark: build/runtime.d.ts#PlanMark
-type PreloadLink: build/runtime.d.ts#PreloadLink
-REDUCED_MOTION: build/page.chunk.d.ts#REDUCED_MOTION
-ROW_BREAK_PX: build/page.chunk.d.ts#ROW_BREAK_PX
-RUNTIME_SCOPE: build/runtime.d.ts#RUNTIME_SCOPE
-type ReadThemeOptions: build/page.chunk.d.ts#ReadThemeOptions
-type RuntimeProblem: build/page.chunk.d.ts#RuntimeProblem
-SLOT_ATTRIBUTE: build/page.chunk.d.ts#SLOT_ATTRIBUTE
-STATE_METRICS: build/runtime.d.ts#STATE_METRICS
-STATE_SOURCE: build/page.chunk.d.ts#STATE_SOURCE
-type StateChange: build/page.chunk.d.ts#StateChange
-type StateProblem: build/page.chunk.d.ts#StateProblem
-type StateProblemKind: build/page.chunk.d.ts#StateProblemKind
-THEME_TOKENS: build/page.chunk.d.ts#THEME_TOKENS
-TITLE_ATTRIBUTE: build/runtime.d.ts#TITLE_ATTRIBUTE
-type TabCause: build/page.chunk.d.ts#TabCause
-type TabListName: build/page.chunk.d.ts#TabListName
-type TableView: build/page.chunk.d.ts#TableView
-type Theme: build/page.chunk.d.ts#Theme
-type ThemeToken: build/page.chunk.d.ts#ThemeToken
-type ThemeTokens: build/page.chunk.d.ts#ThemeTokens
-type TokenName: build/page.chunk.d.ts#TokenName
-UPDATE_SPAN: build/page.chunk.d.ts#UPDATE_SPAN
-type ViewInput: build/page.chunk.d.ts#ViewInput
-addPreloadLinks: build/runtime.d.ts#addPreloadLinks
-bindNode: build/page.chunk.d.ts#bindNode
-bindingReads: build/page.chunk.d.ts#bindingReads
-blockMounter: build/page.chunk.d.ts#blockMounter
-boundNode: build/page.chunk.d.ts#boundNode
-callNode: build/page.chunk.d.ts#callNode
-followTheme: build/page.chunk.d.ts#followTheme
-liveGate: build/page.chunk.d.ts#liveGate
-liveRegion: build/page.chunk.d.ts#liveRegion
-moduleAddress: build/page.chunk.d.ts#moduleAddress
-moduleLoader: build/page.chunk.d.ts#moduleLoader
-mountPage: build/page.chunk.d.ts#mountPage
-mountPlan: build/page.chunk.d.ts#mountPlan
-nodeContext: build/runtime.d.ts#nodeContext
-nodeIdOf: build/runtime.d.ts#nodeIdOf
-pageLayout: build/page.chunk.d.ts#pageLayout
-pageState: build/page.chunk.d.ts#pageState
-planMarks: build/runtime.d.ts#planMarks
-preloadLinks: build/runtime.d.ts#preloadLinks
-readTheme: build/page.chunk.d.ts#readTheme
-stateNode: build/page.chunk.d.ts#stateNode
-tabKeyTarget: build/page.chunk.d.ts#tabKeyTarget
+ACTION_SPAN: ./runtime#ACTION_SPAN
+ATTR_ACTION_COMMAND: ./runtime#ATTR_ACTION_COMMAND
+ATTR_ACTION_ID: ./runtime#ATTR_ACTION_ID
+ATTR_ACTION_PROCEDURE: ./runtime#ATTR_ACTION_PROCEDURE
+ATTR_BINDING_ID: ./runtime#ATTR_BINDING_ID
+ATTR_BINDING_SOURCE: ./runtime#ATTR_BINDING_SOURCE
+ATTR_BLOCK_FALLBACK: ./runtime#ATTR_BLOCK_FALLBACK
+ATTR_BLOCK_ID: ./runtime#ATTR_BLOCK_ID
+ATTR_BLOCK_VIEW: ./runtime#ATTR_BLOCK_VIEW
+ATTR_LIVE_OUTCOME: ./runtime#ATTR_LIVE_OUTCOME
+ATTR_MODULE_EXPORT: ./runtime#ATTR_MODULE_EXPORT
+ATTR_MODULE_VERSION: ./runtime#ATTR_MODULE_VERSION
+ATTR_MOUNT_CANCELLED: ./runtime#ATTR_MOUNT_CANCELLED
+ATTR_NODE_ID: ./runtime#ATTR_NODE_ID
+ATTR_PAGE_BLOCKS: ./runtime#ATTR_PAGE_BLOCKS
+ATTR_PAGE_CANCELLED: ./runtime#ATTR_PAGE_CANCELLED
+ATTR_STALE: ./runtime#ATTR_STALE
+ATTR_TAB_CAUSE: ./runtime#ATTR_TAB_CAUSE
+ATTR_UPDATE_REASON: ./runtime#ATTR_UPDATE_REASON
+type ActionOutcome: ./runtime#ActionOutcome
+type AdaptMount: ./runtime#AdaptMount
+type AddressOptions: ./runtime#AddressOptions
+type AddressProblem: ./runtime#AddressProblem
+BINDING_SPAN: ./runtime#BINDING_SPAN
+BLOCK_ATTRIBUTE: ./runtime#BLOCK_ATTRIBUTE
+BLOCK_METRICS: ./runtime#BLOCK_METRICS
+type BlockHandle: ./runtime#BlockHandle
+type BlockMounter: ./runtime#BlockMounter
+type BlockPart: ./runtime#BlockPart
+type BlockProblem: ./runtime#BlockProblem
+type BlockProblemKind: ./runtime#BlockProblemKind
+type CallRequest: ./runtime#CallRequest
+type ComponentInput: ./runtime#ComponentInput
+type ComponentLogger: ./runtime#ComponentLogger
+type ComponentMount: ./runtime#ComponentMount
+type ComponentTelemetry: ./runtime#ComponentTelemetry
+FALLBACK_ATTRIBUTE: ./runtime#FALLBACK_ATTRIBUTE
+type FollowedTheme: ./runtime#FollowedTheme
+LAYOUT_ATTRIBUTE: ./runtime#LAYOUT_ATTRIBUTE
+LAYOUT_METRICS: ./runtime#LAYOUT_METRICS
+LIVE_ATTRIBUTE: ./runtime#LIVE_ATTRIBUTE
+LIVE_GAP_MS: ./runtime#LIVE_GAP_MS
+LIVE_METRICS: ./runtime#LIVE_METRICS
+LOAD_METRICS: ./runtime#LOAD_METRICS
+LOAD_SPAN: ./runtime#LOAD_SPAN
+type LayoutOptions: ./runtime#LayoutOptions
+type LiveClock: ./runtime#LiveClock
+type LiveGate: ./runtime#LiveGate
+type LiveOutcome: ./runtime#LiveOutcome
+type LivePriority: ./runtime#LivePriority
+type LiveRegion: ./runtime#LiveRegion
+type LiveRegionOptions: ./runtime#LiveRegionOptions
+type LoadProblem: ./runtime#LoadProblem
+type LoadProblemKind: ./runtime#LoadProblemKind
+type LoadedModule: ./runtime#LoadedModule
+type LoaderOptions: ./runtime#LoaderOptions
+MARK_ATTRIBUTE: ./runtime#MARK_ATTRIBUTE
+MISSING_ATTRIBUTE: ./runtime#MISSING_ATTRIBUTE
+MISSING_PART: ./runtime#MISSING_PART
+MOUNT_SPAN: ./runtime#MOUNT_SPAN
+type MarkKind: ./runtime#MarkKind
+type ModuleExport: ./runtime#ModuleExport
+type ModuleLoader: ./runtime#ModuleLoader
+type ModuleRef: ./runtime#ModuleRef
+type Mount: ./runtime#Mount
+type MountInput: ./runtime#MountInput
+type MountPageOptions: ./runtime#MountPageOptions
+type MountPlanOptions: ./runtime#MountPlanOptions
+type Mounted: ./runtime#Mounted
+type MountedComponent: ./runtime#MountedComponent
+type MountedPage: ./runtime#MountedPage
+type MounterOptions: ./runtime#MounterOptions
+NOTE_ATTRIBUTE: ./runtime#NOTE_ATTRIBUTE
+PAGE_METRICS: ./runtime#PAGE_METRICS
+PAGE_SPAN: ./runtime#PAGE_SPAN
+PROCEDURE_SOURCE: ./runtime#PROCEDURE_SOURCE
+type PageCaller: ./runtime#PageCaller
+type PageLayout: ./runtime#PageLayout
+type PageMountProblem: ./runtime#PageMountProblem
+type PageMountProblemKind: ./runtime#PageMountProblemKind
+type PageState: ./runtime#PageState
+type PageStateOptions: ./runtime#PageStateOptions
+type PageStore: ./runtime#PageStore
+type PlanMark: ./runtime#PlanMark
+type PreloadLink: ./runtime#PreloadLink
+REDUCED_MOTION: ./runtime#REDUCED_MOTION
+ROW_BREAK_PX: ./runtime#ROW_BREAK_PX
+RUNTIME_SCOPE: ./runtime#RUNTIME_SCOPE
+type ReadThemeOptions: ./runtime#ReadThemeOptions
+type RuntimeProblem: ./runtime#RuntimeProblem
+SLOT_ATTRIBUTE: ./runtime#SLOT_ATTRIBUTE
+STATE_METRICS: ./runtime#STATE_METRICS
+STATE_SOURCE: ./runtime#STATE_SOURCE
+type StateChange: ./runtime#StateChange
+type StateProblem: ./runtime#StateProblem
+type StateProblemKind: ./runtime#StateProblemKind
+THEME_TOKENS: ./runtime#THEME_TOKENS
+TITLE_ATTRIBUTE: ./runtime#TITLE_ATTRIBUTE
+type TabCause: ./runtime#TabCause
+type TabListName: ./runtime#TabListName
+type TableView: ./runtime#TableView
+type Theme: ./runtime#Theme
+type ThemeToken: ./runtime#ThemeToken
+type ThemeTokens: ./runtime#ThemeTokens
+type TokenName: ./runtime#TokenName
+UPDATE_SPAN: ./runtime#UPDATE_SPAN
+type ViewInput: ./runtime#ViewInput
+addPreloadLinks: ./runtime#addPreloadLinks
+bindNode: ./runtime#bindNode
+bindingReads: ./runtime#bindingReads
+blockMounter: ./runtime#blockMounter
+boundNode: ./runtime#boundNode
+callNode: ./runtime#callNode
+followTheme: ./runtime#followTheme
+liveGate: ./runtime#liveGate
+liveRegion: ./runtime#liveRegion
+moduleAddress: ./runtime#moduleAddress
+moduleLoader: ./runtime#moduleLoader
+mountPage: ./runtime#mountPage
+mountPlan: ./runtime#mountPlan
+nodeContext: ./runtime#nodeContext
+nodeIdOf: ./runtime#nodeIdOf
+pageLayout: ./runtime#pageLayout
+pageState: ./runtime#pageState
+planMarks: ./runtime#planMarks
+preloadLinks: ./runtime#preloadLinks
+readTheme: ./runtime#readTheme
+stateNode: ./runtime#stateNode
+tabKeyTarget: ./runtime#tabKeyTarget
 
 ## ./start (build/start.d.ts): names
 
-ATTR_EARLY_READ_OUTCOME: build/start.d.ts#ATTR_EARLY_READ_OUTCOME
-EARLY_READ_SPAN: build/start.d.ts#EARLY_READ_SPAN
-type EarlyReadOutcome: build/start.d.ts#EarlyReadOutcome
-type MountPageOptions: build/page.chunk.d.ts#MountPageOptions
-type MountedPage: build/page.chunk.d.ts#MountedPage
-type PageMountProblem: build/page.chunk.d.ts#PageMountProblem
-type PageMountProblemKind: build/page.chunk.d.ts#PageMountProblemKind
-PageRuntime: build/start.d.ts#PageRuntime
-type RuntimeProblem: build/page.chunk.d.ts#RuntimeProblem
-START_METRICS: build/start.d.ts#START_METRICS
-START_SPAN: build/start.d.ts#START_SPAN
-StartPageOptions: build/start.d.ts#StartPageOptions
-startPage: build/start.d.ts#startPage
+ATTR_EARLY_READ_OUTCOME: ./start#ATTR_EARLY_READ_OUTCOME
+EARLY_READ_SPAN: ./start#EARLY_READ_SPAN
+type EarlyReadOutcome: ./start#EarlyReadOutcome
+type MountPageOptions: ./runtime#MountPageOptions
+type MountedPage: ./runtime#MountedPage
+type PageMountProblem: ./runtime#PageMountProblem
+type PageMountProblemKind: ./runtime#PageMountProblemKind
+PageRuntime: ./start#PageRuntime
+type RuntimeProblem: ./runtime#RuntimeProblem
+START_METRICS: ./start#START_METRICS
+START_SPAN: ./start#START_SPAN
+StartPageOptions: ./start#StartPageOptions
+startPage: ./start#startPage
 
 ## Declarations
 
-### build/index.d.ts#BLOCK_FIELDS
+### .#ActionRun
+export type ActionRun = {
+  readonly kind: "call";
+  readonly action: string;
+  readonly procedure: string;
+  readonly input: Json;
+  readonly into?: string;
+} | {
+  readonly kind: "set";
+  readonly action: string;
+  readonly field: string;
+  readonly value: Json;
+};
+
+### .#Arg
+export type Arg = Json;
+
+### .#ArgValues
+export interface ArgValues {
+  readonly event?: Json;
+  readonly state?: Readonly<Record<string, Json>>;
+}
+
+### .#BLOCK_FIELDS
 export declare const BLOCK_FIELDS: readonly ["view", "major", "props", "bind", "rows", "title", "note", "showIf"];
 
-### build/index.d.ts#BlockField
+### .#Block
+export interface Block {
+  readonly view: string;
+  readonly major?: number;
+  readonly props?: Json;
+  readonly bind?: string;
+  readonly rows?: Json;
+  readonly title?: string;
+  readonly note?: string;
+  readonly showIf?: ShowIf;
+}
+
+### .#BlockField
 type BlockField = (typeof BLOCK_FIELDS)[number];
 
-### build/index.d.ts#CHANGE_OPS
+### .#BlockPlan
+export type BlockPlan = DrawPlan | MissingPlan | HiddenPlan;
+
+### .#CHANGE_OPS
 export declare const CHANGE_OPS: readonly ChangeOp[];
 
-### build/index.d.ts#ChangeOp
+### .#CallCommand
+export interface CallCommand {
+  readonly call: Envelope;
+  readonly into?: string;
+}
+
+### .#CallMark
+export type CallMark = {
+  readonly busy: true;
+} | {
+  readonly failed: string;
+};
+
+### .#ChangeOp
 type ChangeOp = PageChange["op"];
 
-### build/index.d.ts#FORMAT_MIGRATIONS
+### .#Command
+export type Command = CallCommand | SetCommand;
+
+### .#Cut
+export interface Cut {
+  readonly shown: number;
+  readonly total?: number;
+}
+
+### .#DrawFacts
+export interface DrawFacts {
+  readonly catalog: Catalog;
+  readonly state?: Readonly<Record<string, Json>>;
+  readonly bound?: Readonly<Record<string, Result<Bound, BindError>>>;
+  readonly calls?: Readonly<Record<string, CallMark>>;
+}
+
+### .#DrawPlan
+export interface DrawPlan {
+  readonly kind: "draw";
+  readonly block: string;
+  readonly slot: LayoutPath;
+  readonly view: string;
+  readonly major: number;
+  readonly module: ModuleAddress;
+  readonly version: string;
+  readonly props: unknown;
+  readonly data?: unknown;
+  readonly reading?: true;
+  readonly cut?: Cut;
+  readonly call?: CallMark;
+  readonly title?: string;
+  readonly note?: string;
+}
+
+### .#FORMAT_MIGRATIONS
 export declare const FORMAT_MIGRATIONS: readonly FormatMigration[];
 
-### build/index.d.ts#FormatMigration
+### .#FormatMigration
 interface FormatMigration {
   readonly from: string;
   readonly to: string;
@@ -289,7 +375,81 @@ interface FormatMigration {
   readonly change: (change: unknown) => readonly unknown[];
 }
 
-### build/index.d.ts#PageChange
+### .#HiddenPlan
+export interface HiddenPlan {
+  readonly kind: "hidden";
+  readonly block: string;
+  readonly slot: LayoutPath;
+}
+
+### .#HostFacts
+export interface HostFacts extends ReadOptions {
+  readonly catalog: Catalog;
+  readonly procedures: ProcedureLookup;
+}
+
+### .#KEY_RULE
+export declare const KEY_RULE: RegExp;
+
+### .#LayoutNode
+export type LayoutNode = {
+  readonly row: readonly LayoutNode[];
+} | {
+  readonly column: readonly LayoutNode[];
+} | {
+  readonly tabs: readonly LayoutTab[];
+} | {
+  readonly block: string;
+};
+
+### .#LayoutPath
+export type LayoutPath = readonly number[];
+
+### .#LayoutTab
+export interface LayoutTab {
+  readonly label: string;
+  readonly node: LayoutNode;
+}
+
+### .#MissingPlan
+export interface MissingPlan {
+  readonly kind: "missing";
+  readonly block: string;
+  readonly slot: LayoutPath;
+  readonly missing: string;
+  readonly fallback: "table" | "none";
+  readonly data?: unknown;
+  readonly call?: CallMark;
+  readonly title?: string;
+  readonly note?: string;
+}
+
+### .#PAGE_FORMAT
+export declare const PAGE_FORMAT = "page/1";
+
+### .#PAGE_LIMITS
+export declare const PAGE_LIMITS: {
+  readonly blocks: 60;
+  readonly bindings: 40;
+  readonly actions: 60;
+  readonly layoutDepth: 8;
+  readonly jsonDepth: 32;
+  readonly title: 200;
+};
+
+### .#PAGE_TYPE
+export declare const PAGE_TYPE = "page";
+
+### .#PageAction
+export interface PageAction extends Omit<ContextAction, "children"> {
+  readonly on: {
+    readonly block: string;
+    readonly event: string;
+  };
+  readonly command: Command;
+}
+
+### .#PageChange
 type PageChange = {
   readonly op: "title.set";
   readonly title: string;
@@ -338,20 +498,85 @@ type PageChange = {
   readonly key: string;
 };
 
-### build/index.d.ts#Place
+### .#PageProblem
+export type PageProblem = CatalogProblem;
+
+### .#PageValue
+export interface PageValue {
+  readonly title: string;
+  readonly layout: LayoutNode;
+  readonly blocks: Readonly<Record<string, Block>>;
+  readonly bindings: Readonly<Record<string, Binding>>;
+  readonly actions: readonly PageAction[];
+  readonly state: Readonly<Record<string, StateField>>;
+}
+
+### .#Place
 interface Place {
   readonly parent: LayoutPath;
   readonly index: number;
 }
 
-### build/index.d.ts#ShippedUpgrade
+### .#ProcedureFacts
+export interface ProcedureFacts {
+  readonly effect: "read" | "write";
+  readonly page: boolean;
+}
+
+### .#ProcedureLookup
+export type ProcedureLookup = (name: string) => ProcedureFacts | undefined;
+
+### .#ReadOptions
+export interface ReadOptions {
+  readonly shapes?: readonly Shape[];
+}
+
+### .#STATE_ROOT
+export declare const STATE_ROOT: readonly ["names", "state"];
+
+### .#STORE_KEYS
+export declare const STORE_KEYS: readonly string[];
+
+### .#SetCommand
+export interface SetCommand {
+  readonly set: string;
+  readonly value?: Arg;
+}
+
+### .#ShippedUpgrade
 interface ShippedUpgrade {
   readonly edition: number;
   readonly base: number;
   readonly changes: readonly PageChange[];
 }
 
-### build/index.d.ts#UpgradeResult
+### .#ShowIf
+export type ShowIf = {
+  readonly state: string;
+} | {
+  readonly bind: string;
+};
+
+### .#StateField
+export interface StateField {
+  readonly schema: JsonSchema;
+  readonly initial?: Json;
+  readonly keep?: "view" | "link";
+}
+
+### .#StoredPage
+export interface StoredPage {
+  readonly format: typeof PAGE_FORMAT;
+  readonly id: string;
+  readonly version: number;
+  readonly updated: string;
+  readonly workspace: string;
+  readonly edition?: number;
+  readonly type: typeof PAGE_TYPE;
+  readonly value: PageValue;
+}
+
+### .#UpgradeResult
 type UpgradeResult = {
   readonly kind: "current";
   readonly page: StoredPage;
@@ -366,63 +591,156 @@ type UpgradeResult = {
   readonly changes: readonly PageChange[];
 };
 
-### build/index.d.ts#applyChanges
+### .#actionsOn
+export declare function actionsOn(value: PageValue, block: string, event: string): string[];
+
+### .#applyChanges
 export declare function applyChanges(value: PageValue, changes: readonly PageChange[]): Result<PageValue, readonly PageProblem[]>;
 
-### build/index.d.ts#changeProblems
+### .#callRefusal
+export declare function callRefusal(name: string | undefined, procedures: ProcedureLookup): string | undefined;
+
+### .#changeProblems
 export declare function changeProblems(change: unknown, at: number): PageProblem[];
 
-### build/index.d.ts#changeText
+### .#changeText
 export declare function changeText(change: PageChange, before: PageValue): string;
 
-### build/index.d.ts#diffValues
+### .#checkWrite
+export declare function checkWrite(data: unknown, host: HostFacts): Result<StoredPage, readonly PageProblem[]>;
+
+### .#cutOf
+export declare function cutOf(cuts: readonly StepCut[]): Cut | undefined;
+
+### .#diffValues
 export declare function diffValues(before: PageValue, after: PageValue): PageChange[];
 
-### build/index.d.ts#isPageChange
+### .#emptyValue
+export declare function emptyValue(): PageValue;
+
+### .#eventRef
+export declare function eventRef(...keys: readonly (string | number)[]): Envelope;
+
+### .#formatNumber
+export declare function formatNumber(format: unknown): number | undefined;
+
+### .#hostProblems
+export declare function hostProblems(value: PageValue, host: HostFacts): PageProblem[];
+
+### .#initialState
+export declare function initialState(value: PageValue): Record<string, Json>;
+
+### .#isPageChange
 export declare function isPageChange(value: unknown): value is PageChange;
 
-### build/index.d.ts#nextStored
+### .#jsonProblems
+export declare function jsonProblems(value: unknown, path: Path, mode: {
+  readonly envelopes: "none" | "args";
+  readonly state: ReadonlySet<string>;
+}): PageProblem[];
+
+### .#layoutOrder
+export declare function layoutOrder(layout: LayoutNode): string[];
+
+### .#linkState
+export declare function linkState(value: PageValue, state: Readonly<Record<string, Json>>): Record<string, Json>;
+
+### .#nextStored
 export declare function nextStored(page: StoredPage, changes: readonly PageChange[], at: string): Result<StoredPage, readonly PageProblem[]>;
 
-### build/index.d.ts#nodeAt
+### .#nodeAt
 export declare function nodeAt(layout: LayoutNode, path: LayoutPath): LayoutNode | undefined;
 
-### build/index.d.ts#pageAlgebra
+### .#pageAlgebra
 export declare const pageAlgebra: ChangeAlgebra<PageValue, PageChange, PageProblem>;
 
-### build/index.d.ts#placeOf
+### .#pageProblems
+export declare function pageProblems(data: unknown, options?: ReadOptions): PageProblem[];
+
+### .#placeOf
 export declare function placeOf(layout: LayoutNode, key: string): LayoutPath | undefined;
 
-### build/index.d.ts#readShipped
+### .#plainData
+export declare function plainData(value: Json): Json;
+
+### .#planBlock
+export declare function planBlock(value: PageValue, key: string, facts: DrawFacts): BlockPlan;
+
+### .#planPage
+export declare function planPage(value: PageValue, facts: DrawFacts): BlockPlan[];
+
+### .#problem
+export declare function problem(path: Path$1, words: string): PageProblem;
+
+### .#problemText
+export declare function problemText(p: PageProblem): string;
+
+### .#procedureName
+export declare function procedureName(type: unknown): string | undefined;
+
+### .#readLinkState
+export declare function readLinkState(value: PageValue, fromLink: Readonly<Record<string, unknown>>): Record<string, Json>;
+
+### .#readPage
+export declare function readPage(data: unknown, options?: ReadOptions): Result<StoredPage, readonly PageProblem[]>;
+
+### .#readShipped
 export declare function readShipped(data: unknown, options?: ReadOptions): Result<StoredPage, readonly PageProblem[]>;
 
-### build/index.d.ts#upgradeChanges
+### .#readValue
+export declare function readValue(value: unknown, options?: ReadOptions): Result<PageValue, readonly PageProblem[]>;
+
+### .#refProblems
+export declare function refProblems(list: unknown, path: Path, state: ReadonlySet<string>): PageProblem[];
+
+### .#resolveArg
+export declare function resolveArg(arg: Arg, values: ArgValues): Result<Json, string>;
+
+### .#runAction
+export declare function runAction(value: unknown, id: string, values: ArgValues, procedures: ProcedureLookup, options?: ReadOptions): Result<ActionRun, readonly PageProblem[]>;
+
+### .#shows
+export declare function shows(block: Block, state: Readonly<Record<string, Json>>, bound?: DrawFacts["bound"]): boolean;
+
+### .#stateRef
+export declare function stateRef(field: string, ...keys: readonly (string | number)[]): Envelope;
+
+### .#under
+export declare function under(path: Path$1, problems: readonly PageProblem[]): PageProblem[];
+
+### .#upgradeChanges
 export declare function upgradeChanges(changes: readonly unknown[], format: string, options?: {
   readonly migrations?: readonly FormatMigration[];
   readonly target?: string;
 }): Result<readonly unknown[], readonly PageProblem[]>;
 
-### build/index.d.ts#upgradeFormat
+### .#upgradeFormat
 export declare function upgradeFormat(data: unknown, options?: ReadOptions & {
   readonly migrations?: readonly FormatMigration[];
   readonly target?: string;
 }): Result<StoredPage, readonly PageProblem[]>;
 
-### build/index.d.ts#upgradeShipped
+### .#upgradeShipped
 export declare function upgradeShipped(page: StoredPage, upgrade: ShippedUpgrade, at: string): Result<UpgradeResult, readonly PageProblem[]>;
 
-### build/inspect.d.ts#INSPECT_METRICS
+### .#valueProblems
+export declare function valueProblems(value: unknown, options?: ReadOptions): PageProblem[];
+
+### .#writeProblems
+export declare function writeProblems(data: unknown, host: HostFacts): PageProblem[];
+
+### ./inspect#INSPECT_METRICS
 export declare const INSPECT_METRICS: {
   readonly opens: "page.inspector.opens";
 };
 
-### build/inspect.d.ts#INSPECT_SCOPE
+### ./inspect#INSPECT_SCOPE
 export declare const INSPECT_SCOPE = "@mark1russell7/render-page/inspect";
 
-### build/inspect.d.ts#InspectedPage
+### ./inspect#InspectedPage
 type InspectedPage = Pick<MountedPage, "value" | "plan" | "nodeId">;
 
-### build/inspect.d.ts#NODE_FACTS
+### ./inspect#NODE_FACTS
 export declare const NODE_FACTS: {
   readonly plan: "page.block.plan";
   readonly source: "page.binding.source.name";
@@ -430,14 +748,14 @@ export declare const NODE_FACTS: {
   readonly fields: "page.state.fields";
 };
 
-### build/inspect.d.ts#NodeInspection
+### ./inspect#NodeInspection
 interface NodeInspection {
   readonly node: string;
   readonly context: ContextInspection;
   readonly metrics: readonly NodeMetric[];
 }
 
-### build/inspect.d.ts#NodeMetric
+### ./inspect#NodeMetric
 interface NodeMetric extends InstrumentFacts {
   readonly attributes: Attributes;
   readonly count: number;
@@ -445,20 +763,20 @@ interface NodeMetric extends InstrumentFacts {
   readonly last: number;
 }
 
-### build/inspect.d.ts#NodeRecords
+### ./inspect#NodeRecords
 interface NodeRecords {
   readonly spans: readonly InspectorSpan[];
   readonly logs: readonly InspectorLog[];
   readonly metrics: readonly NodeMetric[];
 }
 
-### build/inspect.d.ts#NodeRing
+### ./inspect#NodeRing
 interface NodeRing {
   inspect(block: string): boolean;
   stop(): void;
 }
 
-### build/inspect.d.ts#NodeRingOptions
+### ./inspect#NodeRingOptions
 interface NodeRingOptions extends Pick<MountOptions, "settings" | "renderIcon"> {
   readonly page: Pick<MountedPage, "layout" | "value" | "plan" | "nodeId">;
   readonly signals: Pick<NodeSignals, "of">;
@@ -468,7 +786,7 @@ interface NodeRingOptions extends Pick<MountOptions, "settings" | "renderIcon"> 
   readonly refreshMs?: number;
 }
 
-### build/inspect.d.ts#NodeSignals
+### ./inspect#NodeSignals
 interface NodeSignals {
   readonly spanProcessor: {
     onStart(span: StartedSpanLike, from: Context): void;
@@ -487,61 +805,97 @@ interface NodeSignals {
   of(node: string): NodeRecords;
 }
 
-### build/inspect.d.ts#NodeSignalsOptions
+### ./inspect#NodeSignalsOptions
 interface NodeSignalsOptions {
   readonly limit?: number;
   readonly nodes?: number;
   readonly metrics?: number;
 }
 
-### build/inspect.d.ts#PAGE_SOURCE
+### ./inspect#PAGE_SOURCE
 export declare const PAGE_SOURCE = "page";
 
-### build/inspect.d.ts#PANEL_ATTRIBUTE
+### ./inspect#PANEL_ATTRIBUTE
 export declare const PANEL_ATTRIBUTE = "data-page-inspector";
 
-### build/inspect.d.ts#StartedSpanLike
+### ./inspect#StartedSpanLike
 interface StartedSpanLike {
   readonly attributes: Readonly<Record<string, unknown>>;
 }
 
-### build/inspect.d.ts#TELEMETRY_ACTION
+### ./inspect#TELEMETRY_ACTION
 export declare const TELEMETRY_ACTION: ContextAction;
 
-### build/inspect.d.ts#inspectNode
+### ./inspect#inspectNode
 export declare function inspectNode(page: InspectedPage, block: string, signals: Pick<NodeSignals, "of">): NodeInspection | undefined;
 
-### build/inspect.d.ts#nodeFacts
+### ./inspect#nodeFacts
 export declare function nodeFacts(value: PageValue, plan: BlockPlan): Readonly<Record<string, string>>;
 
-### build/inspect.d.ts#nodeRing
+### ./inspect#nodeRing
 export declare function nodeRing(options: NodeRingOptions): NodeRing;
 
-### build/inspect.d.ts#nodeSignals
+### ./inspect#nodeSignals
 export declare function nodeSignals(options?: NodeSignalsOptions): NodeSignals;
 
-### build/page.chunk.d.ts#ATTR_BLOCK_FALLBACK
+### ./runtime#ACTION_SPAN
+export declare const ACTION_SPAN = "page.action.run";
+
+### ./runtime#ATTR_ACTION_COMMAND
+export declare const ATTR_ACTION_COMMAND = "page.action.command";
+
+### ./runtime#ATTR_ACTION_ID
+export declare const ATTR_ACTION_ID = "page.action.id";
+
+### ./runtime#ATTR_ACTION_PROCEDURE
+export declare const ATTR_ACTION_PROCEDURE = "page.action.procedure";
+
+### ./runtime#ATTR_BINDING_ID
+export declare const ATTR_BINDING_ID = "page.binding.id";
+
+### ./runtime#ATTR_BINDING_SOURCE
+export declare const ATTR_BINDING_SOURCE = "page.binding.source";
+
+### ./runtime#ATTR_BLOCK_FALLBACK
 export declare const ATTR_BLOCK_FALLBACK = "page.block.fallback";
 
-### build/page.chunk.d.ts#ATTR_BLOCK_ID
+### ./runtime#ATTR_BLOCK_ID
 export declare const ATTR_BLOCK_ID = "page.block.id";
 
-### build/page.chunk.d.ts#ATTR_BLOCK_VIEW
+### ./runtime#ATTR_BLOCK_VIEW
 export declare const ATTR_BLOCK_VIEW = "page.block.view";
 
-### build/page.chunk.d.ts#ATTR_LIVE_OUTCOME
+### ./runtime#ATTR_LIVE_OUTCOME
 export declare const ATTR_LIVE_OUTCOME = "page.live.outcome";
 
-### build/page.chunk.d.ts#ATTR_MOUNT_CANCELLED
+### ./runtime#ATTR_MODULE_EXPORT
+export declare const ATTR_MODULE_EXPORT = "page.module.export";
+
+### ./runtime#ATTR_MODULE_VERSION
+export declare const ATTR_MODULE_VERSION = "page.module.version";
+
+### ./runtime#ATTR_MOUNT_CANCELLED
 export declare const ATTR_MOUNT_CANCELLED = "page.block.mount.cancelled";
 
-### build/page.chunk.d.ts#ATTR_TAB_CAUSE
+### ./runtime#ATTR_NODE_ID
+export declare const ATTR_NODE_ID = "page.node.id";
+
+### ./runtime#ATTR_PAGE_BLOCKS
+export declare const ATTR_PAGE_BLOCKS = "page.blocks";
+
+### ./runtime#ATTR_PAGE_CANCELLED
+export declare const ATTR_PAGE_CANCELLED = "page.mount.cancelled";
+
+### ./runtime#ATTR_STALE
+export declare const ATTR_STALE = "page.state.stale";
+
+### ./runtime#ATTR_TAB_CAUSE
 export declare const ATTR_TAB_CAUSE = "page.layout.tab.cause";
 
-### build/page.chunk.d.ts#ATTR_UPDATE_REASON
+### ./runtime#ATTR_UPDATE_REASON
 export declare const ATTR_UPDATE_REASON = "page.block.update.reason";
 
-### build/page.chunk.d.ts#ActionOutcome
+### ./runtime#ActionOutcome
 export type ActionOutcome = {
   readonly kind: "set";
   readonly action: string;
@@ -560,32 +914,35 @@ export type ActionOutcome = {
   readonly problem: StateProblem;
 };
 
-### build/page.chunk.d.ts#AdaptMount
+### ./runtime#AdaptMount
 export type AdaptMount = (mount: Mount & ComponentMount, plan: BlockPart) => Mount;
 
-### build/page.chunk.d.ts#AddressOptions
+### ./runtime#AddressOptions
 export interface AddressOptions {
   readonly base?: string;
   readonly address?: (module: ModuleAddress, version: string) => string | undefined;
 }
 
-### build/page.chunk.d.ts#AddressProblem
+### ./runtime#AddressProblem
 export interface AddressProblem {
   readonly kind: "address" | "version";
   readonly words: string;
 }
 
-### build/page.chunk.d.ts#BLOCK_ATTRIBUTE
+### ./runtime#BINDING_SPAN
+export declare const BINDING_SPAN = "page.binding.read";
+
+### ./runtime#BLOCK_ATTRIBUTE
 export declare const BLOCK_ATTRIBUTE = "data-page-block";
 
-### build/page.chunk.d.ts#BLOCK_METRICS
+### ./runtime#BLOCK_METRICS
 export declare const BLOCK_METRICS: {
   readonly mountDuration: "page.block.mount.duration";
   readonly updateDuration: "page.block.update.duration";
   readonly problems: "page.block.problems";
 };
 
-### build/page.chunk.d.ts#BlockHandle
+### ./runtime#BlockHandle
 export interface BlockHandle {
   readonly element: HTMLElement;
   readonly ready: Promise<boolean>;
@@ -593,25 +950,25 @@ export interface BlockHandle {
   unmount(): void;
 }
 
-### build/page.chunk.d.ts#BlockMounter
+### ./runtime#BlockMounter
 export interface BlockMounter {
   mount(container: Element, plan: DrawPlan): BlockHandle;
   setTheme(theme: Theme): void;
 }
 
-### build/page.chunk.d.ts#BlockPart
+### ./runtime#BlockPart
 export type BlockPart = Pick<DrawPlan, "block" | "view" | "module" | "version" | "props" | "data">;
 
-### build/page.chunk.d.ts#BlockProblem
+### ./runtime#BlockProblem
 export interface BlockProblem extends Omit<LoadProblem, "kind"> {
   readonly kind: BlockProblemKind;
   readonly block: string;
 }
 
-### build/page.chunk.d.ts#BlockProblemKind
+### ./runtime#BlockProblemKind
 export type BlockProblemKind = LoadProblemKind | "mount" | "update" | "module" | "unmount";
 
-### build/page.chunk.d.ts#CallRequest
+### ./runtime#CallRequest
 export interface CallRequest {
   readonly procedure: string;
   readonly input: Json;
@@ -619,7 +976,7 @@ export interface CallRequest {
   readonly signal: AbortSignal;
 }
 
-### build/page.chunk.d.ts#ComponentInput
+### ./runtime#ComponentInput
 export interface ComponentInput<Props = unknown, Rows = unknown> {
   readonly props?: Props | null | undefined;
   readonly rows?: Rows | null | undefined;
@@ -629,49 +986,58 @@ export interface ComponentInput<Props = unknown, Rows = unknown> {
   readonly telemetry?: ComponentTelemetry | undefined;
 }
 
-### build/page.chunk.d.ts#ComponentLogger
+### ./runtime#ComponentLogger
 export interface ComponentLogger {
   warn(message: string, attributes: Readonly<Record<string, string>>): void;
 }
 
-### build/page.chunk.d.ts#ComponentMount
+### ./runtime#ComponentMount
 export type ComponentMount<Props = unknown, Rows = unknown> = (element: HTMLElement, input: ComponentInput<Props, Rows>) => MountedComponent<Props, Rows>;
 
-### build/page.chunk.d.ts#ComponentTelemetry
+### ./runtime#ComponentTelemetry
 export interface ComponentTelemetry {
   readonly tracer?: Tracer | undefined;
   readonly meter?: Meter | undefined;
 }
 
-### build/page.chunk.d.ts#FALLBACK_ATTRIBUTE
+### ./runtime#FALLBACK_ATTRIBUTE
 export declare const FALLBACK_ATTRIBUTE = "data-page-fallback";
 
-### build/page.chunk.d.ts#FollowedTheme
+### ./runtime#FollowedTheme
 export interface FollowedTheme {
   readonly theme: Theme;
   stop(): void;
 }
 
-### build/page.chunk.d.ts#LAYOUT_ATTRIBUTE
+### ./runtime#LAYOUT_ATTRIBUTE
 export declare const LAYOUT_ATTRIBUTE = "data-page-layout";
 
-### build/page.chunk.d.ts#LAYOUT_METRICS
+### ./runtime#LAYOUT_METRICS
 export declare const LAYOUT_METRICS: {
   readonly tabChanges: "page.layout.tab.changes";
 };
 
-### build/page.chunk.d.ts#LIVE_ATTRIBUTE
+### ./runtime#LIVE_ATTRIBUTE
 export declare const LIVE_ATTRIBUTE = "data-page-live";
 
-### build/page.chunk.d.ts#LIVE_GAP_MS
+### ./runtime#LIVE_GAP_MS
 export declare const LIVE_GAP_MS = 2e3;
 
-### build/page.chunk.d.ts#LIVE_METRICS
+### ./runtime#LIVE_METRICS
 export declare const LIVE_METRICS: {
   readonly words: "page.live.words";
 };
 
-### build/page.chunk.d.ts#LayoutOptions
+### ./runtime#LOAD_METRICS
+export declare const LOAD_METRICS: {
+  readonly duration: "page.module.load.duration";
+  readonly problems: "page.module.problems";
+};
+
+### ./runtime#LOAD_SPAN
+export declare const LOAD_SPAN = "page.module.load";
+
+### ./runtime#LayoutOptions
 export interface LayoutOptions {
   readonly document?: Document;
   readonly id?: string;
@@ -679,32 +1045,32 @@ export interface LayoutOptions {
   readonly tabListName?: (path: LayoutPath) => TabListName | undefined;
 }
 
-### build/page.chunk.d.ts#LiveClock
+### ./runtime#LiveClock
 export interface LiveClock {
   now(): number;
   after(ms: number, run: () => void): () => void;
 }
 
-### build/page.chunk.d.ts#LiveGate
+### ./runtime#LiveGate
 export interface LiveGate {
   say(words: string, priority?: LivePriority): void;
   stop(): void;
 }
 
-### build/page.chunk.d.ts#LiveOutcome
+### ./runtime#LiveOutcome
 export type LiveOutcome = "said" | "waited" | "replaced" | "dropped";
 
-### build/page.chunk.d.ts#LivePriority
+### ./runtime#LivePriority
 export type LivePriority = "routine" | "error";
 
-### build/page.chunk.d.ts#LiveRegion
+### ./runtime#LiveRegion
 export interface LiveRegion {
   readonly element: HTMLElement;
   announce(words: string, priority?: LivePriority): void;
   remove(): void;
 }
 
-### build/page.chunk.d.ts#LiveRegionOptions
+### ./runtime#LiveRegionOptions
 export interface LiveRegionOptions {
   readonly document?: Document;
   readonly parent?: Element;
@@ -712,7 +1078,7 @@ export interface LiveRegionOptions {
   readonly clock?: LiveClock;
 }
 
-### build/page.chunk.d.ts#LoadProblem
+### ./runtime#LoadProblem
 export interface LoadProblem {
   readonly kind: LoadProblemKind;
   readonly module: ModuleAddress;
@@ -721,41 +1087,50 @@ export interface LoadProblem {
   readonly record: ErrorRecord;
 }
 
-### build/page.chunk.d.ts#LoadProblemKind
+### ./runtime#LoadProblemKind
 export type LoadProblemKind = "address" | "version" | "import" | "export";
 
-### build/page.chunk.d.ts#LoadedModule
+### ./runtime#LoadedModule
 export interface LoadedModule {
   readonly url: string;
   readonly mount: ModuleExport;
 }
 
-### build/page.chunk.d.ts#LoaderOptions
+### ./runtime#LoaderOptions
 export interface LoaderOptions extends AddressOptions {
   readonly load?: (url: string) => Promise<unknown>;
 }
 
-### build/page.chunk.d.ts#MISSING_PART
+### ./runtime#MARK_ATTRIBUTE
+export declare const MARK_ATTRIBUTE = "data-page-mark";
+
+### ./runtime#MISSING_ATTRIBUTE
+export declare const MISSING_ATTRIBUTE = "data-page-missing";
+
+### ./runtime#MISSING_PART
 export declare const MISSING_PART = "missing";
 
-### build/page.chunk.d.ts#MOUNT_SPAN
+### ./runtime#MOUNT_SPAN
 export declare const MOUNT_SPAN = "page.block.mount";
 
-### build/page.chunk.d.ts#ModuleExport
+### ./runtime#MarkKind
+type MarkKind = "reading" | "cut" | "busy" | "failed";
+
+### ./runtime#ModuleExport
 export type ModuleExport = (...args: never[]) => unknown;
 
-### build/page.chunk.d.ts#ModuleLoader
+### ./runtime#ModuleLoader
 export interface ModuleLoader {
   load(plan: ModuleRef): Promise<Result<LoadedModule, LoadProblem>>;
 }
 
-### build/page.chunk.d.ts#ModuleRef
+### ./runtime#ModuleRef
 export type ModuleRef = Pick<DrawPlan, "module" | "version">;
 
-### build/page.chunk.d.ts#Mount
+### ./runtime#Mount
 export type Mount<Props = unknown, Data = unknown> = (root: ShadowRoot, input: MountInput<Props, Data>) => Mounted<Props, Data>;
 
-### build/page.chunk.d.ts#MountInput
+### ./runtime#MountInput
 export interface MountInput<Props = unknown, Data = unknown> extends ViewInput<Props, Data> {
   readonly node?: string;
   readonly emit: (event: string, payload?: unknown) => void;
@@ -763,7 +1138,7 @@ export interface MountInput<Props = unknown, Data = unknown> extends ViewInput<P
   readonly addStyle: (css: string) => void;
 }
 
-### build/page.chunk.d.ts#MountPageOptions
+### ./runtime#MountPageOptions
 export interface MountPageOptions extends Pick<PageStateOptions, "procedures" | "call" | "adapters" | "runStep" | "shapes" | "link"> {
   readonly catalog: Catalog;
   readonly onLink?: (link: Record<string, Json>) => void;
@@ -779,26 +1154,26 @@ export interface MountPageOptions extends Pick<PageStateOptions, "procedures" | 
   readonly onProblem?: (problem: RuntimeProblem) => void;
 }
 
-### build/page.chunk.d.ts#MountPlanOptions
+### ./runtime#MountPlanOptions
 export interface MountPlanOptions {
   readonly css?: string;
   readonly logger?: ComponentLogger;
   readonly telemetry?: ComponentTelemetry;
 }
 
-### build/page.chunk.d.ts#Mounted
+### ./runtime#Mounted
 export interface Mounted<Props = unknown, Data = unknown> {
   update(input: ViewInput<Props, Data>): void;
   unmount(): void;
 }
 
-### build/page.chunk.d.ts#MountedComponent
+### ./runtime#MountedComponent
 export interface MountedComponent<Props = unknown, Rows = unknown> {
   update(rows: Rows | null | undefined, props?: Props | null): void;
   destroy(): void;
 }
 
-### build/page.chunk.d.ts#MountedPage
+### ./runtime#MountedPage
 export interface MountedPage {
   readonly state: PageState;
   readonly layout: PageLayout;
@@ -810,7 +1185,7 @@ export interface MountedPage {
   unmount(): void;
 }
 
-### build/page.chunk.d.ts#MounterOptions
+### ./runtime#MounterOptions
 export interface MounterOptions {
   readonly loader: ModuleLoader;
   readonly theme: Theme;
@@ -823,13 +1198,25 @@ export interface MounterOptions {
   readonly id?: string;
 }
 
-### build/page.chunk.d.ts#PROCEDURE_SOURCE
+### ./runtime#NOTE_ATTRIBUTE
+export declare const NOTE_ATTRIBUTE = "data-page-note";
+
+### ./runtime#PAGE_METRICS
+export declare const PAGE_METRICS: {
+  readonly mountDuration: "page.mount.duration";
+  readonly problems: "page.mount.problems";
+};
+
+### ./runtime#PAGE_SPAN
+export declare const PAGE_SPAN = "page.mount";
+
+### ./runtime#PROCEDURE_SOURCE
 export declare const PROCEDURE_SOURCE = "procedure";
 
-### build/page.chunk.d.ts#PageCaller
+### ./runtime#PageCaller
 export type PageCaller = (request: CallRequest) => unknown;
 
-### build/page.chunk.d.ts#PageLayout
+### ./runtime#PageLayout
 export interface PageLayout {
   readonly element: HTMLElement;
   slot(block: string): HTMLElement | undefined;
@@ -837,7 +1224,7 @@ export interface PageLayout {
   remove(): void;
 }
 
-### build/page.chunk.d.ts#PageMountProblem
+### ./runtime#PageMountProblem
 export interface PageMountProblem {
   readonly kind: PageMountProblemKind;
   readonly block?: string;
@@ -846,10 +1233,10 @@ export interface PageMountProblem {
   readonly record: ErrorRecord;
 }
 
-### build/page.chunk.d.ts#PageMountProblemKind
+### ./runtime#PageMountProblemKind
 export type PageMountProblemKind = "page" | "theme" | "table" | "runtime" | "view";
 
-### build/page.chunk.d.ts#PageState
+### ./runtime#PageState
 export interface PageState {
   readonly store: PageStore;
   values(): Record<string, Json>;
@@ -865,7 +1252,7 @@ export interface PageState {
   stop(): void;
 }
 
-### build/page.chunk.d.ts#PageStateOptions
+### ./runtime#PageStateOptions
 export interface PageStateOptions {
   readonly procedures: ProcedureLookup;
   readonly call: PageCaller;
@@ -878,41 +1265,63 @@ export interface PageStateOptions {
   readonly onProblem?: (problem: StateProblem) => void;
 }
 
-### build/page.chunk.d.ts#PageStore
+### ./runtime#PageStore
 export interface PageStore {
   readonly nodes: ReadonlyMap<NodeId, Node>;
   readonly epochStats: EpochStats | null;
 }
 
-### build/page.chunk.d.ts#REDUCED_MOTION
+### ./runtime#PlanMark
+interface PlanMark {
+  readonly kind: MarkKind;
+  readonly words: string;
+}
+
+### ./runtime#PreloadLink
+interface PreloadLink {
+  readonly rel: "modulepreload";
+  readonly href: string;
+}
+
+### ./runtime#REDUCED_MOTION
 export declare const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
 
-### build/page.chunk.d.ts#ROW_BREAK_PX
+### ./runtime#ROW_BREAK_PX
 export declare const ROW_BREAK_PX = 600;
 
-### build/page.chunk.d.ts#ReadThemeOptions
+### ./runtime#RUNTIME_SCOPE
+export declare const RUNTIME_SCOPE = "@mark1russell7/render-page/runtime";
+
+### ./runtime#ReadThemeOptions
 export interface ReadThemeOptions {
   readonly from?: Readonly<Partial<Record<ThemeToken, TokenName>>>;
   readonly more?: readonly TokenName[];
 }
 
-### build/page.chunk.d.ts#RuntimeProblem
+### ./runtime#RuntimeProblem
 export type RuntimeProblem = PageMountProblem | BlockProblem | StateProblem;
 
-### build/page.chunk.d.ts#SLOT_ATTRIBUTE
+### ./runtime#SLOT_ATTRIBUTE
 export declare const SLOT_ATTRIBUTE = "data-page-slot";
 
-### build/page.chunk.d.ts#STATE_SOURCE
+### ./runtime#STATE_METRICS
+export declare const STATE_METRICS: {
+  readonly actionDuration: "page.action.duration";
+  readonly bindingDuration: "page.binding.read.duration";
+  readonly problems: "page.state.problems";
+};
+
+### ./runtime#STATE_SOURCE
 export declare const STATE_SOURCE = "state";
 
-### build/page.chunk.d.ts#StateChange
+### ./runtime#StateChange
 export interface StateChange {
   readonly state: readonly string[];
   readonly bound: readonly string[];
   readonly calls: readonly string[];
 }
 
-### build/page.chunk.d.ts#StateProblem
+### ./runtime#StateProblem
 export interface StateProblem {
   readonly kind: StateProblemKind;
   readonly action?: string;
@@ -922,559 +1331,150 @@ export interface StateProblem {
   readonly record: ErrorRecord;
 }
 
-### build/page.chunk.d.ts#StateProblemKind
+### ./runtime#StateProblemKind
 export type StateProblemKind = "refused" | "invalid" | "call" | "output" | "binding";
 
-### build/page.chunk.d.ts#THEME_TOKENS
+### ./runtime#THEME_TOKENS
 export declare const THEME_TOKENS: readonly ["--bg", "--panel", "--soft", "--line", "--ink", "--muted", "--faint", "--accent", "--accent-soft", "--on-accent", "--series-1", "--series-2", "--series-3", "--series-4", "--font-body", "--font-mono"];
 
-### build/page.chunk.d.ts#TabCause
+### ./runtime#TITLE_ATTRIBUTE
+export declare const TITLE_ATTRIBUTE = "data-page-title";
+
+### ./runtime#TabCause
 export type TabCause = "click" | "key" | "host";
 
-### build/page.chunk.d.ts#TabListName
+### ./runtime#TabListName
 export type TabListName = {
   readonly label: string;
 } | {
   readonly labelledBy: string;
 };
 
-### build/page.chunk.d.ts#TableView
+### ./runtime#TableView
 export interface TableView extends ModuleRef {
   readonly view: string;
   readonly props?: unknown;
 }
 
-### build/page.chunk.d.ts#Theme
+### ./runtime#Theme
 export interface Theme {
   readonly scheme: "light" | "dark";
   readonly tokens: ThemeTokens;
   readonly motion?: "full" | "reduce";
 }
 
-### build/page.chunk.d.ts#ThemeToken
+### ./runtime#ThemeToken
 export type ThemeToken = (typeof THEME_TOKENS)[number];
 
-### build/page.chunk.d.ts#ThemeTokens
+### ./runtime#ThemeTokens
 export type ThemeTokens = Readonly<Record<ThemeToken, string>> & Readonly<Record<TokenName, string>>;
 
-### build/page.chunk.d.ts#TokenName
+### ./runtime#TokenName
 export type TokenName = `--${string}`;
 
-### build/page.chunk.d.ts#UPDATE_SPAN
+### ./runtime#UPDATE_SPAN
 export declare const UPDATE_SPAN = "page.block.update";
 
-### build/page.chunk.d.ts#ViewInput
+### ./runtime#ViewInput
 export interface ViewInput<Props = unknown, Data = unknown> {
   readonly props: Props;
   readonly data?: Data;
   readonly theme: Theme;
 }
 
-### build/page.chunk.d.ts#bindNode
-export declare const bindNode: (binding: string) => NodeId;
-
-### build/page.chunk.d.ts#bindingReads
-export declare function bindingReads(binding: Binding, fields: readonly string[]): string[];
-
-### build/page.chunk.d.ts#blockMounter
-export declare function blockMounter(options: MounterOptions): BlockMounter;
-
-### build/page.chunk.d.ts#boundNode
-export declare const boundNode: (binding: string) => NodeId;
-
-### build/page.chunk.d.ts#callNode
-export declare const callNode: (block: string) => NodeId;
-
-### build/page.chunk.d.ts#followTheme
-export declare function followTheme(element: Element, onTheme: (theme: Theme) => void, options?: ReadThemeOptions): Result<FollowedTheme, readonly TokenName[]>;
-
-### build/page.chunk.d.ts#liveGate
-export declare function liveGate(write: (words: string) => void, gapMs?: number, clock?: LiveClock): LiveGate;
-
-### build/page.chunk.d.ts#liveRegion
-export declare function liveRegion(options?: LiveRegionOptions): LiveRegion;
-
-### build/page.chunk.d.ts#moduleAddress
-export declare function moduleAddress(plan: ModuleRef, options?: AddressOptions): Result<string, AddressProblem>;
-
-### build/page.chunk.d.ts#moduleLoader
-export declare function moduleLoader(options?: LoaderOptions): ModuleLoader;
-
-### build/page.chunk.d.ts#mountPage
-export declare function mountPage(container: Element, page: unknown, options: MountPageOptions): Result<MountedPage, PageMountProblem>;
-
-### build/page.chunk.d.ts#mountPlan
-export declare function mountPlan<Props = unknown, Rows = unknown>(mount: ComponentMount<Props, Rows>, options?: MountPlanOptions): Mount<Props, Rows>;
-
-### build/page.chunk.d.ts#pageLayout
-export declare function pageLayout(container: Element, layout: LayoutNode, options?: LayoutOptions): PageLayout;
-
-### build/page.chunk.d.ts#pageState
-export declare function pageState(page: unknown, options: PageStateOptions): Result<PageState, readonly PageProblem[]>;
-
-### build/page.chunk.d.ts#readTheme
-export declare function readTheme(element: Element, options?: ReadThemeOptions): Result<Theme, readonly TokenName[]>;
-
-### build/page.chunk.d.ts#stateNode
-export declare const stateNode: (field: string) => NodeId;
-
-### build/page.chunk.d.ts#tabKeyTarget
-export declare function tabKeyTarget(key: string, index: number, count: number, rtl?: boolean): number | undefined;
-
-### build/plan.chunk.d.ts#ActionRun
-export type ActionRun = {
-  readonly kind: "call";
-  readonly action: string;
-  readonly procedure: string;
-  readonly input: Json;
-  readonly into?: string;
-} | {
-  readonly kind: "set";
-  readonly action: string;
-  readonly field: string;
-  readonly value: Json;
-};
-
-### build/plan.chunk.d.ts#Arg
-export type Arg = Json;
-
-### build/plan.chunk.d.ts#ArgValues
-export interface ArgValues {
-  readonly event?: Json;
-  readonly state?: Readonly<Record<string, Json>>;
-}
-
-### build/plan.chunk.d.ts#Block
-export interface Block {
-  readonly view: string;
-  readonly major?: number;
-  readonly props?: Json;
-  readonly bind?: string;
-  readonly rows?: Json;
-  readonly title?: string;
-  readonly note?: string;
-  readonly showIf?: ShowIf;
-}
-
-### build/plan.chunk.d.ts#BlockPlan
-export type BlockPlan = DrawPlan | MissingPlan | HiddenPlan;
-
-### build/plan.chunk.d.ts#CallCommand
-export interface CallCommand {
-  readonly call: Envelope;
-  readonly into?: string;
-}
-
-### build/plan.chunk.d.ts#CallMark
-export type CallMark = {
-  readonly busy: true;
-} | {
-  readonly failed: string;
-};
-
-### build/plan.chunk.d.ts#Command
-export type Command = CallCommand | SetCommand;
-
-### build/plan.chunk.d.ts#Cut
-export interface Cut {
-  readonly shown: number;
-  readonly total?: number;
-}
-
-### build/plan.chunk.d.ts#DrawFacts
-export interface DrawFacts {
-  readonly catalog: Catalog;
-  readonly state?: Readonly<Record<string, Json>>;
-  readonly bound?: Readonly<Record<string, Result<Bound, BindError>>>;
-  readonly calls?: Readonly<Record<string, CallMark>>;
-}
-
-### build/plan.chunk.d.ts#DrawPlan
-export interface DrawPlan {
-  readonly kind: "draw";
-  readonly block: string;
-  readonly slot: LayoutPath;
-  readonly view: string;
-  readonly major: number;
-  readonly module: ModuleAddress;
-  readonly version: string;
-  readonly props: unknown;
-  readonly data?: unknown;
-  readonly reading?: true;
-  readonly cut?: Cut;
-  readonly call?: CallMark;
-  readonly title?: string;
-  readonly note?: string;
-}
-
-### build/plan.chunk.d.ts#HiddenPlan
-export interface HiddenPlan {
-  readonly kind: "hidden";
-  readonly block: string;
-  readonly slot: LayoutPath;
-}
-
-### build/plan.chunk.d.ts#HostFacts
-export interface HostFacts extends ReadOptions {
-  readonly catalog: Catalog;
-  readonly procedures: ProcedureLookup;
-}
-
-### build/plan.chunk.d.ts#KEY_RULE
-export declare const KEY_RULE: RegExp;
-
-### build/plan.chunk.d.ts#LayoutNode
-export type LayoutNode = {
-  readonly row: readonly LayoutNode[];
-} | {
-  readonly column: readonly LayoutNode[];
-} | {
-  readonly tabs: readonly LayoutTab[];
-} | {
-  readonly block: string;
-};
-
-### build/plan.chunk.d.ts#LayoutPath
-export type LayoutPath = readonly number[];
-
-### build/plan.chunk.d.ts#LayoutTab
-export interface LayoutTab {
-  readonly label: string;
-  readonly node: LayoutNode;
-}
-
-### build/plan.chunk.d.ts#MissingPlan
-export interface MissingPlan {
-  readonly kind: "missing";
-  readonly block: string;
-  readonly slot: LayoutPath;
-  readonly missing: string;
-  readonly fallback: "table" | "none";
-  readonly data?: unknown;
-  readonly call?: CallMark;
-  readonly title?: string;
-  readonly note?: string;
-}
-
-### build/plan.chunk.d.ts#PAGE_FORMAT
-export declare const PAGE_FORMAT = "page/1";
-
-### build/plan.chunk.d.ts#PAGE_LIMITS
-export declare const PAGE_LIMITS: {
-  readonly blocks: 60;
-  readonly bindings: 40;
-  readonly actions: 60;
-  readonly layoutDepth: 8;
-  readonly jsonDepth: 32;
-  readonly title: 200;
-};
-
-### build/plan.chunk.d.ts#PAGE_TYPE
-export declare const PAGE_TYPE = "page";
-
-### build/plan.chunk.d.ts#PageAction
-export interface PageAction extends Omit<ContextAction, "children"> {
-  readonly on: {
-    readonly block: string;
-    readonly event: string;
-  };
-  readonly command: Command;
-}
-
-### build/plan.chunk.d.ts#PageProblem
-export type PageProblem = CatalogProblem;
-
-### build/plan.chunk.d.ts#PageValue
-export interface PageValue {
-  readonly title: string;
-  readonly layout: LayoutNode;
-  readonly blocks: Readonly<Record<string, Block>>;
-  readonly bindings: Readonly<Record<string, Binding>>;
-  readonly actions: readonly PageAction[];
-  readonly state: Readonly<Record<string, StateField>>;
-}
-
-### build/plan.chunk.d.ts#ProcedureFacts
-export interface ProcedureFacts {
-  readonly effect: "read" | "write";
-  readonly page: boolean;
-}
-
-### build/plan.chunk.d.ts#ProcedureLookup
-export type ProcedureLookup = (name: string) => ProcedureFacts | undefined;
-
-### build/plan.chunk.d.ts#ReadOptions
-export interface ReadOptions {
-  readonly shapes?: readonly Shape[];
-}
-
-### build/plan.chunk.d.ts#STATE_ROOT
-export declare const STATE_ROOT: readonly ["names", "state"];
-
-### build/plan.chunk.d.ts#STORE_KEYS
-export declare const STORE_KEYS: readonly string[];
-
-### build/plan.chunk.d.ts#SetCommand
-export interface SetCommand {
-  readonly set: string;
-  readonly value?: Arg;
-}
-
-### build/plan.chunk.d.ts#ShowIf
-export type ShowIf = {
-  readonly state: string;
-} | {
-  readonly bind: string;
-};
-
-### build/plan.chunk.d.ts#StateField
-export interface StateField {
-  readonly schema: JsonSchema;
-  readonly initial?: Json;
-  readonly keep?: "view" | "link";
-}
-
-### build/plan.chunk.d.ts#StoredPage
-export interface StoredPage {
-  readonly format: typeof PAGE_FORMAT;
-  readonly id: string;
-  readonly version: number;
-  readonly updated: string;
-  readonly workspace: string;
-  readonly edition?: number;
-  readonly type: typeof PAGE_TYPE;
-  readonly value: PageValue;
-}
-
-### build/plan.chunk.d.ts#actionsOn
-export declare function actionsOn(value: PageValue, block: string, event: string): string[];
-
-### build/plan.chunk.d.ts#callRefusal
-export declare function callRefusal(name: string | undefined, procedures: ProcedureLookup): string | undefined;
-
-### build/plan.chunk.d.ts#checkWrite
-export declare function checkWrite(data: unknown, host: HostFacts): Result<StoredPage, readonly PageProblem[]>;
-
-### build/plan.chunk.d.ts#cutOf
-export declare function cutOf(cuts: readonly StepCut[]): Cut | undefined;
-
-### build/plan.chunk.d.ts#emptyValue
-export declare function emptyValue(): PageValue;
-
-### build/plan.chunk.d.ts#eventRef
-export declare function eventRef(...keys: readonly (string | number)[]): Envelope;
-
-### build/plan.chunk.d.ts#formatNumber
-export declare function formatNumber(format: unknown): number | undefined;
-
-### build/plan.chunk.d.ts#hostProblems
-export declare function hostProblems(value: PageValue, host: HostFacts): PageProblem[];
-
-### build/plan.chunk.d.ts#initialState
-export declare function initialState(value: PageValue): Record<string, Json>;
-
-### build/plan.chunk.d.ts#jsonProblems
-export declare function jsonProblems(value: unknown, path: Path, mode: {
-  readonly envelopes: "none" | "args";
-  readonly state: ReadonlySet<string>;
-}): PageProblem[];
-
-### build/plan.chunk.d.ts#layoutOrder
-export declare function layoutOrder(layout: LayoutNode): string[];
-
-### build/plan.chunk.d.ts#linkState
-export declare function linkState(value: PageValue, state: Readonly<Record<string, Json>>): Record<string, Json>;
-
-### build/plan.chunk.d.ts#pageProblems
-export declare function pageProblems(data: unknown, options?: ReadOptions): PageProblem[];
-
-### build/plan.chunk.d.ts#plainData
-export declare function plainData(value: Json): Json;
-
-### build/plan.chunk.d.ts#planBlock
-export declare function planBlock(value: PageValue, key: string, facts: DrawFacts): BlockPlan;
-
-### build/plan.chunk.d.ts#planPage
-export declare function planPage(value: PageValue, facts: DrawFacts): BlockPlan[];
-
-### build/plan.chunk.d.ts#problem
-export declare function problem(path: Path$1, words: string): PageProblem;
-
-### build/plan.chunk.d.ts#problemText
-export declare function problemText(p: PageProblem): string;
-
-### build/plan.chunk.d.ts#procedureName
-export declare function procedureName(type: unknown): string | undefined;
-
-### build/plan.chunk.d.ts#readLinkState
-export declare function readLinkState(value: PageValue, fromLink: Readonly<Record<string, unknown>>): Record<string, Json>;
-
-### build/plan.chunk.d.ts#readPage
-export declare function readPage(data: unknown, options?: ReadOptions): Result<StoredPage, readonly PageProblem[]>;
-
-### build/plan.chunk.d.ts#readValue
-export declare function readValue(value: unknown, options?: ReadOptions): Result<PageValue, readonly PageProblem[]>;
-
-### build/plan.chunk.d.ts#refProblems
-export declare function refProblems(list: unknown, path: Path, state: ReadonlySet<string>): PageProblem[];
-
-### build/plan.chunk.d.ts#resolveArg
-export declare function resolveArg(arg: Arg, values: ArgValues): Result<Json, string>;
-
-### build/plan.chunk.d.ts#runAction
-export declare function runAction(value: unknown, id: string, values: ArgValues, procedures: ProcedureLookup, options?: ReadOptions): Result<ActionRun, readonly PageProblem[]>;
-
-### build/plan.chunk.d.ts#shows
-export declare function shows(block: Block, state: Readonly<Record<string, Json>>, bound?: DrawFacts["bound"]): boolean;
-
-### build/plan.chunk.d.ts#stateRef
-export declare function stateRef(field: string, ...keys: readonly (string | number)[]): Envelope;
-
-### build/plan.chunk.d.ts#under
-export declare function under(path: Path$1, problems: readonly PageProblem[]): PageProblem[];
-
-### build/plan.chunk.d.ts#valueProblems
-export declare function valueProblems(value: unknown, options?: ReadOptions): PageProblem[];
-
-### build/plan.chunk.d.ts#writeProblems
-export declare function writeProblems(data: unknown, host: HostFacts): PageProblem[];
-
-### build/runtime.d.ts#ACTION_SPAN
-export declare const ACTION_SPAN = "page.action.run";
-
-### build/runtime.d.ts#ATTR_ACTION_COMMAND
-export declare const ATTR_ACTION_COMMAND = "page.action.command";
-
-### build/runtime.d.ts#ATTR_ACTION_ID
-export declare const ATTR_ACTION_ID = "page.action.id";
-
-### build/runtime.d.ts#ATTR_ACTION_PROCEDURE
-export declare const ATTR_ACTION_PROCEDURE = "page.action.procedure";
-
-### build/runtime.d.ts#ATTR_BINDING_ID
-export declare const ATTR_BINDING_ID = "page.binding.id";
-
-### build/runtime.d.ts#ATTR_BINDING_SOURCE
-export declare const ATTR_BINDING_SOURCE = "page.binding.source";
-
-### build/runtime.d.ts#ATTR_MODULE_EXPORT
-export declare const ATTR_MODULE_EXPORT = "page.module.export";
-
-### build/runtime.d.ts#ATTR_MODULE_VERSION
-export declare const ATTR_MODULE_VERSION = "page.module.version";
-
-### build/runtime.d.ts#ATTR_NODE_ID
-export declare const ATTR_NODE_ID = "page.node.id";
-
-### build/runtime.d.ts#ATTR_PAGE_BLOCKS
-export declare const ATTR_PAGE_BLOCKS = "page.blocks";
-
-### build/runtime.d.ts#ATTR_PAGE_CANCELLED
-export declare const ATTR_PAGE_CANCELLED = "page.mount.cancelled";
-
-### build/runtime.d.ts#ATTR_STALE
-export declare const ATTR_STALE = "page.state.stale";
-
-### build/runtime.d.ts#BINDING_SPAN
-export declare const BINDING_SPAN = "page.binding.read";
-
-### build/runtime.d.ts#LOAD_METRICS
-export declare const LOAD_METRICS: {
-  readonly duration: "page.module.load.duration";
-  readonly problems: "page.module.problems";
-};
-
-### build/runtime.d.ts#LOAD_SPAN
-export declare const LOAD_SPAN = "page.module.load";
-
-### build/runtime.d.ts#MARK_ATTRIBUTE
-export declare const MARK_ATTRIBUTE = "data-page-mark";
-
-### build/runtime.d.ts#MISSING_ATTRIBUTE
-export declare const MISSING_ATTRIBUTE = "data-page-missing";
-
-### build/runtime.d.ts#MarkKind
-type MarkKind = "reading" | "cut" | "busy" | "failed";
-
-### build/runtime.d.ts#NOTE_ATTRIBUTE
-export declare const NOTE_ATTRIBUTE = "data-page-note";
-
-### build/runtime.d.ts#PAGE_METRICS
-export declare const PAGE_METRICS: {
-  readonly mountDuration: "page.mount.duration";
-  readonly problems: "page.mount.problems";
-};
-
-### build/runtime.d.ts#PAGE_SPAN
-export declare const PAGE_SPAN = "page.mount";
-
-### build/runtime.d.ts#PlanMark
-interface PlanMark {
-  readonly kind: MarkKind;
-  readonly words: string;
-}
-
-### build/runtime.d.ts#PreloadLink
-interface PreloadLink {
-  readonly rel: "modulepreload";
-  readonly href: string;
-}
-
-### build/runtime.d.ts#RUNTIME_SCOPE
-export declare const RUNTIME_SCOPE = "@mark1russell7/render-page/runtime";
-
-### build/runtime.d.ts#STATE_METRICS
-export declare const STATE_METRICS: {
-  readonly actionDuration: "page.action.duration";
-  readonly bindingDuration: "page.binding.read.duration";
-  readonly problems: "page.state.problems";
-};
-
-### build/runtime.d.ts#TITLE_ATTRIBUTE
-export declare const TITLE_ATTRIBUTE = "data-page-title";
-
-### build/runtime.d.ts#addPreloadLinks
+### ./runtime#addPreloadLinks
 export declare function addPreloadLinks(document: Document, links: readonly PreloadLink[]): void;
 
-### build/runtime.d.ts#nodeContext
+### ./runtime#bindNode
+export declare const bindNode: (binding: string) => NodeId;
+
+### ./runtime#bindingReads
+export declare function bindingReads(binding: Binding, fields: readonly string[]): string[];
+
+### ./runtime#blockMounter
+export declare function blockMounter(options: MounterOptions): BlockMounter;
+
+### ./runtime#boundNode
+export declare const boundNode: (binding: string) => NodeId;
+
+### ./runtime#callNode
+export declare const callNode: (block: string) => NodeId;
+
+### ./runtime#followTheme
+export declare function followTheme(element: Element, onTheme: (theme: Theme) => void, options?: ReadThemeOptions): Result<FollowedTheme, readonly TokenName[]>;
+
+### ./runtime#liveGate
+export declare function liveGate(write: (words: string) => void, gapMs?: number, clock?: LiveClock): LiveGate;
+
+### ./runtime#liveRegion
+export declare function liveRegion(options?: LiveRegionOptions): LiveRegion;
+
+### ./runtime#moduleAddress
+export declare function moduleAddress(plan: ModuleRef, options?: AddressOptions): Result<string, AddressProblem>;
+
+### ./runtime#moduleLoader
+export declare function moduleLoader(options?: LoaderOptions): ModuleLoader;
+
+### ./runtime#mountPage
+export declare function mountPage(container: Element, page: unknown, options: MountPageOptions): Result<MountedPage, PageMountProblem>;
+
+### ./runtime#mountPlan
+export declare function mountPlan<Props = unknown, Rows = unknown>(mount: ComponentMount<Props, Rows>, options?: MountPlanOptions): Mount<Props, Rows>;
+
+### ./runtime#nodeContext
 export declare function nodeContext(id: string, from?: Context): Context;
 
-### build/runtime.d.ts#nodeIdOf
+### ./runtime#nodeIdOf
 export declare function nodeIdOf(from?: Context): string | undefined;
 
-### build/runtime.d.ts#planMarks
+### ./runtime#pageLayout
+export declare function pageLayout(container: Element, layout: LayoutNode, options?: LayoutOptions): PageLayout;
+
+### ./runtime#pageState
+export declare function pageState(page: unknown, options: PageStateOptions): Result<PageState, readonly PageProblem[]>;
+
+### ./runtime#planMarks
 export declare function planMarks(plan: BlockPlan): PlanMark[];
 
-### build/runtime.d.ts#preloadLinks
+### ./runtime#preloadLinks
 export declare function preloadLinks(plans: readonly BlockPlan[], options?: AddressOptions): PreloadLink[];
 
-### build/start.d.ts#ATTR_EARLY_READ_OUTCOME
+### ./runtime#readTheme
+export declare function readTheme(element: Element, options?: ReadThemeOptions): Result<Theme, readonly TokenName[]>;
+
+### ./runtime#stateNode
+export declare const stateNode: (field: string) => NodeId;
+
+### ./runtime#tabKeyTarget
+export declare function tabKeyTarget(key: string, index: number, count: number, rtl?: boolean): number | undefined;
+
+### ./start#ATTR_EARLY_READ_OUTCOME
 export declare const ATTR_EARLY_READ_OUTCOME = "page.start.read.outcome";
 
-### build/start.d.ts#EARLY_READ_SPAN
+### ./start#EARLY_READ_SPAN
 export declare const EARLY_READ_SPAN = "page.start.read";
 
-### build/start.d.ts#EarlyReadOutcome
+### ./start#EarlyReadOutcome
 type EarlyReadOutcome = "used" | "dropped";
 
-### build/start.d.ts#PageRuntime
+### ./start#PageRuntime
 export type PageRuntime = {
   readonly mountPage: (container: Element, page: unknown, options: MountPageOptions) => Result<MountedPage, PageMountProblem>;
 };
 
-### build/start.d.ts#START_METRICS
+### ./start#START_METRICS
 export declare const START_METRICS: {
   readonly runtimeDuration: "page.start.runtime.duration";
   readonly reads: "page.start.reads";
 };
 
-### build/start.d.ts#START_SPAN
+### ./start#START_SPAN
 export declare const START_SPAN = "page.start";
 
-### build/start.d.ts#StartPageOptions
+### ./start#StartPageOptions
 export interface StartPageOptions extends MountPageOptions {
   readonly loadRuntime?: () => Promise<PageRuntime>;
 }
 
-### build/start.d.ts#startPage
+### ./start#startPage
 export declare function startPage(container: Element, page: unknown, options: StartPageOptions): Promise<Result<MountedPage, PageMountProblem>>;
