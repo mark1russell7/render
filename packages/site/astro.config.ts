@@ -44,7 +44,6 @@ export const starlightOptions = (base: string): StarlightUserConfig => {
       { tag: "link", attrs: { rel: "apple-touch-icon", href: `${base}/apple-touch-icon.png` } },
       { tag: "link", attrs: { rel: "manifest", href: `${base}/site.webmanifest` } },
     ],
-    social: [{ icon: "github", label: "GitHub", href: "https://github.com/mark1russell7/render" }],
     editLink: { baseUrl: "https://github.com/mark1russell7/render/edit/main/packages/site/" },
     customCss: [
       "@fontsource-variable/atkinson-hyperlegible-next",
@@ -53,21 +52,18 @@ export const starlightOptions = (base: string): StarlightUserConfig => {
       "./src/styles/theme.css",
       "./src/styles/home.css",
     ],
-    components: { Hero: "./src/components/Hero.astro" },
+    components: {
+      Banner: "./src/components/Banner.astro",
+      Hero: "./src/components/Hero.astro",
+      Search: "./src/components/Search.astro",
+      SiteTitle: "./src/components/SiteTitle.astro",
+    },
     sidebar: [
       { label: "Learn", items: ["learn/tour", "learn/nodes", "learn/expressions", "learn/classes", "learn/splay", "learn/lod"] },
       { label: "Viewer", items: ["viewer"] },
       { label: "Reference", items: ["reference/api", "reference/extension", "reference/mount"] },
       { label: "Design", items: ["design/architecture", "design/review", "design/decisions"] },
       { label: "About", items: ["about"] },
-      // The pages of @mark1russell7/site-pages: the Pages workflow writes them at deploy time
-      {
-        label: "Project",
-        items: [
-          { label: "Releases", link: "https://mark1russell7.github.io/render/releases/" },
-          { label: "Status", link: "https://mark1russell7.github.io/render/status/" },
-        ],
-      },
     ],
   };
 };
