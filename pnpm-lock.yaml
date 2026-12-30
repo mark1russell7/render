@@ -204,8 +204,8 @@ importers:
         specifier: ^0.74.20
         version: 0.74.20(@mark1russell7/otel-ts@0.16.9(@opentelemetry/context-async-hooks@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/core@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/resources@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-logs@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-metrics@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/semantic-conventions@1.45.0)(page-lifecycle-tracker@0.1.5))(@opentelemetry/api@1.10.0)(@opentelemetry/context-async-hooks@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/core@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/resources@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-logs@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-metrics@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/semantic-conventions@1.45.0)(page-lifecycle-tracker@0.1.5)(zod@4.6.7)
       '@mark1russell7/cue':
-        specifier: ^8.0.0
-        version: 8.0.1
+        specifier: ^9.0.0
+        version: 9.0.0
       '@mark1russell7/rigor-mutation':
         specifier: ^0.2.32
         version: 0.2.34
@@ -265,8 +265,8 @@ importers:
         version: link:../optional
     devDependencies:
       '@mark1russell7/cue':
-        specifier: ^8.0.0
-        version: 8.0.1
+        specifier: ^9.0.0
+        version: 9.0.0
       '@types/node':
         specifier: ^26.6.4
         version: 26.6.12
@@ -290,8 +290,8 @@ importers:
         version: 1.11.0
     devDependencies:
       '@mark1russell7/cue':
-        specifier: ^8.0.0
-        version: 8.0.1
+        specifier: ^9.0.0
+        version: 9.0.0
       '@types/node':
         specifier: ^26.6.4
         version: 26.6.12
@@ -321,8 +321,8 @@ importers:
         version: link:../optional
     devDependencies:
       '@mark1russell7/cue':
-        specifier: ^8.0.0
-        version: 8.0.1
+        specifier: ^9.0.0
+        version: 9.0.0
       '@types/node':
         specifier: ^26.6.4
         version: 26.6.12
@@ -352,8 +352,8 @@ importers:
         specifier: ^22.2.6
         version: 22.3.4(rxjs@7.8.2)
       '@mark1russell7/cue':
-        specifier: ^8.0.0
-        version: 8.0.1
+        specifier: ^9.0.0
+        version: 9.0.0
       '@preact/signals-core':
         specifier: ^1.14.5
         version: 1.15.0
@@ -376,8 +376,8 @@ importers:
   packages/optional:
     devDependencies:
       '@mark1russell7/cue':
-        specifier: ^8.0.0
-        version: 8.0.1
+        specifier: ^9.0.0
+        version: 9.0.0
       '@types/node':
         specifier: ^26.6.4
         version: 26.6.12
@@ -425,8 +425,8 @@ importers:
         specifier: ^0.9.12
         version: 0.9.24(zod@4.6.7)
       '@mark1russell7/cue':
-        specifier: ^8.0.0
-        version: 8.0.1
+        specifier: ^9.0.0
+        version: 9.0.0
       '@mark1russell7/rigor-bench':
         specifier: ^0.3.36
         version: 0.3.38(esbuild@0.28.2)
@@ -486,8 +486,8 @@ importers:
         version: link:../optional
     devDependencies:
       '@mark1russell7/cue':
-        specifier: ^8.0.0
-        version: 8.0.1
+        specifier: ^9.0.0
+        version: 9.0.0
       '@types/node':
         specifier: ^26.6.4
         version: 26.6.12
@@ -547,8 +547,8 @@ importers:
         version: 19.3.1(react@19.3.1)
     devDependencies:
       '@mark1russell7/cue':
-        specifier: ^8.0.0
-        version: 8.0.1
+        specifier: ^9.0.0
+        version: 9.0.0
       '@playwright/test':
         specifier: 1.66.1
         version: 1.66.1
@@ -596,8 +596,8 @@ importers:
         version: link:../optional
     devDependencies:
       '@mark1russell7/cue':
-        specifier: ^8.0.0
-        version: 8.0.1
+        specifier: ^9.0.0
+        version: 9.0.0
       '@types/node':
         specifier: ^26.6.4
         version: 26.6.12
@@ -636,8 +636,8 @@ importers:
         version: link:../splay
     devDependencies:
       '@mark1russell7/cue':
-        specifier: ^8.0.0
-        version: 8.0.1
+        specifier: ^9.0.0
+        version: 9.0.0
       '@playwright/test':
         specifier: 1.66.1
         version: 1.66.1
@@ -1833,8 +1833,8 @@ packages:
       zod:
         optional: true
 
-  '@mark1russell7/cue@8.0.1':
-    resolution: {integrity: sha512-0TxK7eyxDOn223+8uhSAoQAmCf9wRUlPqCzohgDtgp1L/AEYsw5CiSJ7UhdtFchfHRxfz5C4XEUATn4XWHRLfQ==}
+  '@mark1russell7/cue@9.0.0':
+    resolution: {integrity: sha512-9Bqys10J2t6fTEfjmcry8jdlQXQJfDTjLA1MqferLTo/4m7gb/od9GV05cIezusZ8jNBapo7BE3eEVZx0Mp/iA==}
     engines: {node: '>=22'}
     hasBin: true
 
@@ -2202,6 +2202,10 @@ packages:
 
   '@mark1russell7/text@0.0.6':
     resolution: {integrity: sha512-IwKQHx9U+k5AbEzZ8q4CxImQCuYXSFhvzMOSgy5UGYrZRIBO9RES7SYrXDrKqQFtMl5qD2QbibffevUPsrUW+A==}
+    engines: {node: '>=22.12'}
+
+  '@mark1russell7/text@0.2.0':
+    resolution: {integrity: sha512-RwATyhH9VchY4BdPh46isz+Zi7ebZwF89JcvKnZ+Cr4ie/FAPZSpfZu50ziHxtnLCzAxgNddit0CuYDPZs5TEQ==}
     engines: {node: '>=22.12'}
 
   '@mark1russell7/typeset@0.8.5':
@@ -6008,9 +6012,9 @@ snapshots:
       - pg
       - ws
 
-  '@mark1russell7/cue@8.0.1':
+  '@mark1russell7/cue@9.0.0':
     dependencies:
-      '@mark1russell7/text': 0.0.52
+      '@mark1russell7/text': 0.2.0
 
   '@mark1russell7/files@0.0.13': {}
 
@@ -6231,6 +6235,8 @@ snapshots:
   '@mark1russell7/text@0.0.52': {}
 
   '@mark1russell7/text@0.0.6': {}
+
+  '@mark1russell7/text@0.2.0': {}
 
   '@mark1russell7/typeset@0.8.5(@opentelemetry/context-async-hooks@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/core@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/resources@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-logs@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-metrics@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/semantic-conventions@1.45.0)(page-lifecycle-tracker@0.1.5)(zod@4.6.7)':
     dependencies:
