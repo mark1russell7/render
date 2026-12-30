@@ -27,6 +27,7 @@
     "@mark1russell7/render-optional": "workspace:*",
     "@mark1russell7/render-splay": "workspace:*",
     "@mark1russell7/render-viewer": "workspace:*",
+    "@mark1russell7/site-pages": "^0.14.2",
     "astro": "^7.3.8",
     "react": "^19.3.0",
     "react-dom": "^19.3.0"
