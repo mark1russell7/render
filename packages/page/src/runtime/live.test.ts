@@ -69,6 +69,23 @@ describe("the rate limit of the live region", () => {
     expect(clock.pending).toBe(0);
   });
 
+  it("keeps the gap when a timer of the clock ends too early", () => {
+    const clock = fakeClock(0);
+    const writes: { at: number; words: string }[] = [];
+    // A browser can end a timer before its time, by its own clock. Here each long timer ends 10 ms too early.
+    const early = { now: () => clock.now(), after: (ms: number, run: () => void) => clock.after(ms > 10 ? ms - 10 : ms, run) };
+    const gate = liveGate((words) => writes.push({ at: clock.now(), words }), 1000, early);
+    gate.say("one");
+    gate.say("two");
+    clock.tick(990);
+    expect(writes).toEqual([{ at: 0, words: "one" }]);
+    clock.tick(10);
+    expect(writes).toEqual([
+      { at: 0, words: "one" },
+      { at: 1000, words: "two" },
+    ]);
+  });
+
   it("refuses a gap that is not a finite number of 0 or more", () => {
     expect(() => liveGate(() => undefined, -1)).toThrow(RangeError);
     expect(() => liveGate(() => undefined, Number.NaN)).toThrow(RangeError);

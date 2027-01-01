@@ -3,6 +3,7 @@
 // newest words of a gap for each priority. Thus a fast source does not fill the speech queue of the reader. The words of
 // an error have their own place, so a routine word does not replace them.
 
+import { throttle, type ThrottleOutcome } from "@mark1russell7/service/throttle";
 import { metrics, type Counter } from "@opentelemetry/api";
 import { RUNTIME_SCOPE } from "./telemetry.ts";
 
@@ -77,67 +78,30 @@ export interface LiveGate {
   stop(): void;
 }
 
-const platformClock: LiveClock = {
-  now: () => performance.now(),
-  after(ms, run) {
-    const timer = setTimeout(run, ms);
-    return () => clearTimeout(timer);
-  },
-};
+/** The lanes of the throttle, the most urgent lane first: the words of an error get written before routine words. */
+const PRIORITIES = ["error", "routine"] as const satisfies readonly LivePriority[];
+
+/** The end of an announcement for each end of a value in the throttle. */
+const OUTCOMES = { first: "said", waited: "waited", replaced: "replaced", dropped: "dropped" } as const satisfies Record<ThrottleOutcome, LiveOutcome>;
 
 /**
  * This function makes the rate limit of a live region. It starts `write` one time in each gap at most. The words that
- * come within a gap wait. Only the newest words of each priority wait, and the words of an error get written first.
+ * come within a gap wait. Only the newest words of each priority wait, and the words of an error get written first. The
+ * gap, the timer and the waiting words are the work of `throttle` of `@mark1russell7/service`.
  */
-export function liveGate(write: (words: string) => void, gapMs: number = LIVE_GAP_MS, clock: LiveClock = platformClock): LiveGate {
-  if (!Number.isFinite(gapMs) || gapMs < 0) throw new RangeError(`the gap of a live region must be a finite number of 0 or more, not ${gapMs}`);
+export function liveGate(write: (words: string) => void, gapMs: number = LIVE_GAP_MS, clock?: LiveClock): LiveGate {
   const announcements = announcementCount();
-  const count = (outcome: LiveOutcome): void => announcements.add(1, { [ATTR_LIVE_OUTCOME]: outcome });
-  let last: number | undefined;
-  // The words that wait, one text for each priority.
-  const waiting = new Map<LivePriority, string>();
-  let cancel: (() => void) | undefined;
-  let stopped = false;
-
-  /** This function starts the timer of the end of the current gap. */
-  const wait = (now: number): void => {
-    cancel = clock.after(Math.max(0, (last ?? now) + gapMs - now), flush);
-  };
-
-  const flush = (): void => {
-    cancel = undefined;
-    const priority: LivePriority = waiting.has("error") ? "error" : "routine";
-    const text = waiting.get(priority);
-    if (stopped || text === undefined) return;
-    waiting.delete(priority);
-    last = clock.now();
-    count("waited");
-    write(text);
-    // The words of the other priority wait for one more gap.
-    if (waiting.size > 0) wait(last);
-  };
-
+  const gate = throttle<string, LivePriority>((words) => write(words), {
+    gapMs,
+    lanes: PRIORITIES,
+    clock,
+    onOutcome: (outcome) => announcements.add(1, { [ATTR_LIVE_OUTCOME]: OUTCOMES[outcome] }),
+  });
   return {
-    say(text, priority = "routine") {
-      if (stopped || text.trim() === "") return;
-      const now = clock.now();
-      if (cancel === undefined && (last === undefined || now - last >= gapMs)) {
-        last = now;
-        count("said");
-        write(text);
-        return;
-      }
-      if (waiting.has(priority)) count("replaced");
-      waiting.set(priority, text);
-      if (cancel === undefined) wait(now);
+    say(words, priority = "routine") {
+      if (words.trim() !== "") gate.give(words, priority);
     },
-    stop() {
-      if (!stopped) for (let i = 0; i < waiting.size; i += 1) count("dropped");
-      stopped = true;
-      waiting.clear();
-      cancel?.();
-      cancel = undefined;
-    },
+    stop: () => gate.stop(),
   };
 }
 
