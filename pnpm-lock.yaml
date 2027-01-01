@@ -210,8 +210,8 @@ importers:
         specifier: ^0.2.32
         version: 0.2.34
       '@mark1russell7/ste-lint':
-        specifier: ^0.12.0
-        version: 0.12.5
+        specifier: ^0.14.0
+        version: 0.14.0
       '@mark1russell7/template-cli':
         specifier: ^0.2.0
         version: 0.2.3
@@ -1870,6 +1870,10 @@ packages:
     resolution: {integrity: sha512-FiiKK/sAbp39ypGv+2XzYRc+s911pdCtu97UQ4LiKmQKHjqPiyocGO48r2YObucxUkQhnm9mCdkiQxW6rFjiAg==}
     engines: {node: '>=22'}
 
+  '@mark1russell7/files@0.1.1':
+    resolution: {integrity: sha512-Fhf+HHWNgNcq2hXNsGQ5Lc0z15F8Umoso+zWECcsbLkVokaUCnyWNyAMEj2rJ+HFNYZIWyUvoj24gXzyXZiRsw==}
+    engines: {node: '>=22'}
+
   '@mark1russell7/integer@0.1.4':
     resolution: {integrity: sha512-Z/trlH7R+OTOzufQJTlStXAu8zIHOouHIpEak1YVzERCdcLv5MjwQ6KIP+5AiUXYEMShstTGqsOBb7URNVHDIQ==}
     engines: {node: '>=22'}
@@ -2242,9 +2246,9 @@ packages:
     resolution: {integrity: sha512-2Arx6SW1HI3ezMX+9tmhNzhm8jy21TvMAR08kSfvyTzNz500UWd2tOVAqpM375k7mcjOhLqMxaEfs9CCFd83zw==}
     engines: {node: '>=22'}
 
-  '@mark1russell7/ste-lint@0.12.5':
-    resolution: {integrity: sha512-vR+yiGTVnAmPlSuybGhCjJVdWVuLc7wip/2Ync8PKmgeTkQqQFKfhNo2cnMuPIKdGgQPO91yO/DSM/F8okcldQ==}
-    engines: {node: '>=22'}
+  '@mark1russell7/ste-lint@0.14.0':
+    resolution: {integrity: sha512-4NHybRMSYyP96WXs9WKPISe6ZjEGADMMnyTWnav/puPVIL8iPCAqNKelzuok8lLPbOQLaEqNKAqnIaI2uf4y7Q==}
+    engines: {node: ^22.18.0 || >=24.11.0}
     hasBin: true
 
   '@mark1russell7/strategy-space@0.1.3':
@@ -6107,6 +6111,8 @@ snapshots:
 
   '@mark1russell7/files@0.0.3': {}
 
+  '@mark1russell7/files@0.1.1': {}
+
   '@mark1russell7/integer@0.1.4': {}
 
   '@mark1russell7/layout-contract@0.12.1(@opentelemetry/context-async-hooks@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/core@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/resources@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-logs@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-metrics@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/semantic-conventions@1.45.0)(page-lifecycle-tracker@0.1.5)(zod@4.6.7)':
@@ -6319,10 +6325,10 @@ snapshots:
     dependencies:
       '@mark1russell7/optional': 1.11.0
 
-  '@mark1russell7/ste-lint@0.12.5':
+  '@mark1russell7/ste-lint@0.14.0':
     dependencies:
-      '@babel/parser': 7.29.21
-      '@mark1russell7/files': 0.0.13
+      '@babel/parser': 8.1.9
+      '@mark1russell7/files': 0.1.1
       js-tokens: 10.0.3
 
   '@mark1russell7/strategy-space@0.1.3':
