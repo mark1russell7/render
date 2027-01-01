@@ -8,7 +8,7 @@ import { nodeStore, addNode, getNode, readValue, setValue, setSlot, expandNode }
 import type { NodeStore } from "@mark1russell7/render-node";
 import { lit, ref, app } from "@mark1russell7/render-dsl";
 import type { Ops } from "@mark1russell7/render-dsl";
-import { isNone, unwrap } from "@mark1russell7/render-optional";
+import { isNone, unwrap } from "@mark1russell7/optional";
 
 const ops: Ops = { "+": (a, b) => (a as number) + (b as number), "*": (a, b) => (a as number) * (b as number) };
 const setup = (extraOps: Ops = {}): { b: Biblo; store: NodeStore } => ({ b: biblo(), store: nodeStore({ ops: { ...ops, ...extraOps } }) });

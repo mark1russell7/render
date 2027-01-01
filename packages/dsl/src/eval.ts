@@ -4,8 +4,8 @@
  */
 import type { DocVisit, EvalError, HostThing, Key } from "@mark1russell7/coeval";
 import { THING, context, typeName, typePath, walk } from "@mark1russell7/coeval";
-import type { Optional } from "@mark1russell7/render-optional";
-import { isSome, none, some } from "@mark1russell7/render-optional";
+import type { Optional } from "@mark1russell7/optional";
+import { isSome, none, some } from "@mark1russell7/optional";
 import type { Expr } from "./expr.ts";
 import { opOf } from "./expr.ts";
 import type { EvalIssue } from "./issue.ts";

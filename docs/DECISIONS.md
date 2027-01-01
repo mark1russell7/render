@@ -450,3 +450,12 @@ The old and the new code gave equal documents for 20000 generated expressions.
 - The entries have no procedure and no telemetry. A signal lives in one process, its values can be functions, and a page reads it thousands of times in one second.
 
 **Why:** An interface with one home has one set of tests. A new library is a new entry, and the code that uses the interface does not change.
+
+## AD-59: The optional type comes from its home package
+
+**Question:** `render-optional` and `@mark1russell7/optional` had the same three types and the same eleven functions. Which package do the other packages import? **Decision:** They import `@mark1russell7/optional`. `render-optional` only gives the same types and functions again, for existing users.
+
+- Do not import `render-optional` in a package of this repository.
+- A test compares each function of the two packages by identity. A second copy makes it fail.
+
+**Why:** Two copies give two `none` objects in one program. A correction of the home package did not get to the users of render.

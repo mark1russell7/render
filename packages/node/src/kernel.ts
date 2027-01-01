@@ -6,7 +6,7 @@ import type { HostThing } from "@mark1russell7/coeval";
 import { THING, context, prepare, refsOf } from "@mark1russell7/coeval";
 import type { Expr } from "@mark1russell7/render-dsl";
 import { NO_VALUE, isLiteral, machineOf, renderWorld } from "@mark1russell7/render-dsl";
-import { isSome } from "@mark1russell7/render-optional";
+import { isSome } from "@mark1russell7/optional";
 import { makeState, publicStore, type ReadPath, type StoreLanguage } from "./engine.ts";
 import { defaultOps } from "./ops.ts";
 import type { DepPath, NodeStore, StoreOptions } from "./types.ts";

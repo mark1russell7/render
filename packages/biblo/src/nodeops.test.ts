@@ -4,7 +4,7 @@ import type { Biblo } from "@mark1russell7/render-biblo";
 import { nodeStore, getNode, readValue, setValue, defaultOps } from "@mark1russell7/render-node";
 import type { NodeStore, SplashFn } from "@mark1russell7/render-node";
 import { lit } from "@mark1russell7/render-dsl";
-import { unwrap } from "@mark1russell7/render-optional";
+import { unwrap } from "@mark1russell7/optional";
 
 const setup = (): { b: Biblo; store: NodeStore } => {
   const b = biblo();

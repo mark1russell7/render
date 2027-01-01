@@ -7,7 +7,7 @@ import { getNode, nodeStore, readValue, setExpr, setValue } from "@mark1russell7
 import type { NodeStore } from "@mark1russell7/render-node";
 import { app, lit, ref } from "@mark1russell7/render-dsl";
 import type { Expr, Ops } from "@mark1russell7/render-dsl";
-import { unwrap } from "@mark1russell7/render-optional";
+import { unwrap } from "@mark1russell7/optional";
 
 const ops: Ops = {
   "+": (a: number, b: number) => a + b,

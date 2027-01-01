@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { docEquals } from "@mark1russell7/coeval";
 import { lit, ref, app, record, isExpr, evaluate, objectResolver } from "@mark1russell7/render-dsl";
 import type { Ops, Expr, EvalIssue } from "@mark1russell7/render-dsl";
-import { some, none, isNone } from "@mark1russell7/render-optional";
+import { some, none, isNone } from "@mark1russell7/optional";
 
 const ops: Ops = {
   "+": (a, b) => (a as number) + (b as number),

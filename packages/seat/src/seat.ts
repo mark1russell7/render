@@ -1,5 +1,5 @@
-import type { Optional } from "@mark1russell7/render-optional";
-import { none } from "@mark1russell7/render-optional";
+import type { Optional } from "@mark1russell7/optional";
+import { none } from "@mark1russell7/optional";
 
 /**
  * A seat is one segment of a path chain. It holds the value that the path resolves to at this segment.

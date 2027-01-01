@@ -53,7 +53,7 @@ Each package is ESM, has TypeScript declarations, and works in Node.js 22.12 or 
 
 | Package | Contents |
 | --- | --- |
-| [`@mark1russell7/render-optional`](./packages/optional) | The `Optional` type of total evaluation: `none` or `some` |
+| [`@mark1russell7/render-optional`](./packages/optional) | The types and functions of [`@mark1russell7/optional`](https://www.npmjs.com/package/@mark1russell7/optional), for existing users. Use that package in new code |
 | [`@mark1russell7/render-dsl`](./packages/dsl) | The expressions: coeval documents, the machine of render on the coeval kernel, and the formula language |
 | [`@mark1russell7/render-node`](./packages/node) | The reactive store: nodes, seats, slots, ordered epochs and the `NodeOps` extension points |
 | [`@mark1russell7/render-biblo`](./packages/biblo) | The class registry, the instance store, the traits and the class-level `NodeOps` |

@@ -8,8 +8,8 @@ import type { Json, Key } from "@mark1russell7/coeval";
 import { isRecord } from "@mark1russell7/coeval";
 import type { Expr, Ops, Resolver } from "@mark1russell7/render-dsl";
 import { lit } from "@mark1russell7/render-dsl";
-import type { Optional } from "@mark1russell7/render-optional";
-import { isSome, none, some } from "@mark1russell7/render-optional";
+import type { Optional } from "@mark1russell7/optional";
+import { isSome, none, some } from "@mark1russell7/optional";
 import type { DepPath, EpochStats, Node, NodeId, NodeOps, NodeStore } from "./types.ts";
 import { isPlainObject } from "./equality.ts";
 

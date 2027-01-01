@@ -5,8 +5,8 @@ import {
   renderWorld,
 } from "@mark1russell7/render-dsl";
 import type { EvalIssue, Expr, Ops } from "@mark1russell7/render-dsl";
-import { isSome, none, some } from "@mark1russell7/render-optional";
-import type { Optional } from "@mark1russell7/render-optional";
+import { isSome, none, some } from "@mark1russell7/optional";
+import type { Optional } from "@mark1russell7/optional";
 
 const viaJson = (e: Expr): Expr => JSON.parse(JSON.stringify(e)) as Expr;
 

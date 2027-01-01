@@ -5,7 +5,7 @@ import { batch, setValue } from "@mark1russell7/render-node";
 import type { EvalIssue, Ops } from "@mark1russell7/render-dsl";
 import { lit, evaluateIn, partsOf } from "@mark1russell7/render-dsl";
 import { docEquals, isEnvelope } from "@mark1russell7/coeval";
-import { isSome } from "@mark1russell7/render-optional";
+import { isSome } from "@mark1russell7/optional";
 import type {
   SplayCache, SplayKit, SplayOptions, HydrateFn, HydrateCtx, RenderCtx, RenderFn, DehydrateCtx, DehydrateFn, ViewPolicy,
 } from "./kit.ts";

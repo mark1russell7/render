@@ -1,6 +1,6 @@
 import type { Expr } from "./expr.ts";
-import type { Optional } from "@mark1russell7/render-optional";
-import { some, none } from "@mark1russell7/render-optional";
+import type { Optional } from "@mark1russell7/optional";
+import { some, none } from "@mark1russell7/optional";
 import { ref, lit, app } from "./expr.ts";
 
 /** A fluent builder of expressions. Each step gives a new chain. */
