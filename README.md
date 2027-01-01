@@ -49,7 +49,7 @@ store.epochStats; // the nodes that the write evaluated and changed
 
 ## Packages
 
-Each package is ESM, has TypeScript declarations, and works in Node.js 22.12 or later and in browsers.
+Each package is ESM, has TypeScript declarations, and works in Node.js 22.12 or later and in browsers. `@mark1russell7/render-page` needs Node.js 22.19 or later.
 
 | Package | Contents |
 | --- | --- |

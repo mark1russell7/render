@@ -325,4 +325,4 @@ The state of a page is in the node store of `@mark1russell7/render-node`, with n
 - [The site](https://mark1russell7.github.io/render/): the guide, live demos and the viewer.
 - [The repository](https://github.com/mark1russell7/render): the source and the tests.
 
-The package is ESM, has TypeScript declarations, and works in Node.js 22.12 or later and in browsers. The license is MIT.
+The package is ESM, has TypeScript declarations, and works in Node.js 22.19 or later and in browsers. The license is MIT.
