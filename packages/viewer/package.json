@@ -73,7 +73,6 @@
   },
   "dependencies": {
     "@mark1russell7/coeval": "^0.42.0",
-    "@mark1russell7/optional": "^1.11.0",
     "@mark1russell7/packing": "^0.20.0",
     "@mark1russell7/render-biblo": "workspace:^",
     "@mark1russell7/render-dsl": "workspace:^",

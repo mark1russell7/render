@@ -61,12 +61,12 @@
   },
   "dependencies": {
     "@mark1russell7/coeval": "^0.42.0",
-    "@mark1russell7/optional": "^1.11.0",
     "@mark1russell7/render-dsl": "workspace:^",
     "@mark1russell7/render-node": "workspace:^"
   },
   "devDependencies": {
     "@mark1russell7/cue": "^9.0.0",
+    "@mark1russell7/optional": "^1.11.0",
     "@types/node": "^26.6.4",
     "tsdown": "^0.23.1",
     "typescript": "^7.0.2",
