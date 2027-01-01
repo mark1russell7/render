@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.10.4
+
+### Patch Changes
+
+- ea42701: The `Optional` of render comes from `@mark1russell7/optional`. `@mark1russell7/render-optional` gives the same types and functions from that package, and the packages of render that use an `Optional` import it directly. `@mark1russell7/render-biblo` and `@mark1russell7/render-viewer` do not need it at run time, so they lose the dependency. No type and no result changes.
+- Updated dependencies [ea42701]
+  - @mark1russell7/render-dsl@0.8.3
+  - @mark1russell7/render-node@0.8.4
+  - @mark1russell7/render-splay@0.8.4
+  - @mark1russell7/render-biblo@0.8.4
+
 ## 0.10.3
 
 ### Patch Changes
