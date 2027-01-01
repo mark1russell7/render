@@ -59,7 +59,7 @@
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json"
   },
   "dependencies": {
-    "@mark1russell7/render-optional": "workspace:^"
+    "@mark1russell7/optional": "^1.11.0"
   },
   "devDependencies": {
     "@mark1russell7/cue": "^9.0.0",

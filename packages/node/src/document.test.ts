@@ -6,7 +6,7 @@ import {
 import type { NodeOps, NodeStore } from "@mark1russell7/render-node";
 import { app, lit, record, ref } from "@mark1russell7/render-dsl";
 import type { Expr, Ops } from "@mark1russell7/render-dsl";
-import { isNone, some, unwrap } from "@mark1russell7/render-optional";
+import { isNone, some, unwrap } from "@mark1russell7/optional";
 
 const ops: Ops = {
   "+": (a: number, b: number) => a + b,

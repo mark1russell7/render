@@ -1,5 +1,5 @@
 import type { Expr, Ops } from "@mark1russell7/render-dsl";
-import type { Optional } from "@mark1russell7/render-optional";
+import type { Optional } from "@mark1russell7/optional";
 
 /** A read path of an expression: the segments of a `world` reference. The first segment is a node ID. */
 export type DepPath = readonly string[];

@@ -2,6 +2,8 @@
 
 [![npm](https://img.shields.io/npm/v/@mark1russell7/render-optional?color=2346c4)](https://www.npmjs.com/package/@mark1russell7/render-optional) [![CI](https://github.com/mark1russell7/render/actions/workflows/ci.yml/badge.svg)](https://github.com/mark1russell7/render/actions/workflows/ci.yml) [![license: MIT](https://img.shields.io/badge/license-MIT-2346c4)](https://github.com/mark1russell7/render/blob/main/LICENSE)
 
+Use [`@mark1russell7/optional`](https://www.npmjs.com/package/@mark1russell7/optional) in new code. This package gives the same types and functions from that package.
+
 The `Optional` type of render: a present value (`some`) or an absent value (`none`). The evaluation of render is total, thus a failure gives `none` with a cause, not an exception.
 
 ```sh

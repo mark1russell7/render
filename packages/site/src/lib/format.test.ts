@@ -1,4 +1,4 @@
-import { none, some } from "@mark1russell7/render-optional";
+import { none, some } from "@mark1russell7/optional";
 import { describe, expect, it } from "vitest";
 import { formatValue } from "./format.ts";
 

@@ -254,15 +254,15 @@ importers:
       '@mark1russell7/coeval':
         specifier: ^0.42.0
         version: 0.42.3(@opentelemetry/context-async-hooks@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/core@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/resources@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-logs@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-metrics@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/semantic-conventions@1.45.0)(page-lifecycle-tracker@0.1.5)(zod@4.6.7)
+      '@mark1russell7/optional':
+        specifier: ^1.11.0
+        version: 1.11.0
       '@mark1russell7/render-dsl':
         specifier: workspace:^
         version: link:../dsl
       '@mark1russell7/render-node':
         specifier: workspace:^
         version: link:../node
-      '@mark1russell7/render-optional':
-        specifier: workspace:^
-        version: link:../optional
     devDependencies:
       '@mark1russell7/cue':
         specifier: ^9.0.0
@@ -316,9 +316,9 @@ importers:
       '@mark1russell7/coeval':
         specifier: ^0.42.0
         version: 0.42.3(@opentelemetry/context-async-hooks@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/core@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/resources@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-logs@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-metrics@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/semantic-conventions@1.45.0)(page-lifecycle-tracker@0.1.5)(zod@4.6.7)
-      '@mark1russell7/render-optional':
-        specifier: workspace:^
-        version: link:../optional
+      '@mark1russell7/optional':
+        specifier: ^1.11.0
+        version: 1.11.0
     devDependencies:
       '@mark1russell7/cue':
         specifier: ^9.0.0
@@ -341,12 +341,12 @@ importers:
       '@mark1russell7/coeval':
         specifier: ^0.42.0
         version: 0.42.3(@opentelemetry/context-async-hooks@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/core@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/resources@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-logs@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-metrics@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/semantic-conventions@1.45.0)(page-lifecycle-tracker@0.1.5)(zod@4.6.7)
+      '@mark1russell7/optional':
+        specifier: ^1.11.0
+        version: 1.11.0
       '@mark1russell7/render-dsl':
         specifier: workspace:^
         version: link:../dsl
-      '@mark1russell7/render-optional':
-        specifier: workspace:^
-        version: link:../optional
     devDependencies:
       '@angular/core':
         specifier: ^22.2.6
@@ -374,6 +374,10 @@ importers:
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.9.1))
 
   packages/optional:
+    dependencies:
+      '@mark1russell7/optional':
+        specifier: ^1.11.0
+        version: 1.11.0
     devDependencies:
       '@mark1russell7/cue':
         specifier: ^9.0.0
@@ -484,9 +488,9 @@ importers:
 
   packages/seat:
     dependencies:
-      '@mark1russell7/render-optional':
-        specifier: workspace:^
-        version: link:../optional
+      '@mark1russell7/optional':
+        specifier: ^1.11.0
+        version: 1.11.0
     devDependencies:
       '@mark1russell7/cue':
         specifier: ^9.0.0
@@ -518,6 +522,9 @@ importers:
       '@fontsource-variable/atkinson-hyperlegible-next':
         specifier: ^5.3.0
         version: 5.3.1
+      '@mark1russell7/optional':
+        specifier: ^1.11.0
+        version: 1.11.0
       '@mark1russell7/render-biblo':
         specifier: workspace:*
         version: link:../biblo
@@ -527,9 +534,6 @@ importers:
       '@mark1russell7/render-node':
         specifier: workspace:*
         version: link:../node
-      '@mark1russell7/render-optional':
-        specifier: workspace:*
-        version: link:../optional
       '@mark1russell7/render-splay':
         specifier: workspace:*
         version: link:../splay
@@ -585,6 +589,9 @@ importers:
       '@mark1russell7/coeval':
         specifier: ^0.42.0
         version: 0.42.3(@opentelemetry/context-async-hooks@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/core@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/resources@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-logs@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-metrics@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/semantic-conventions@1.45.0)(page-lifecycle-tracker@0.1.5)(zod@4.6.7)
+      '@mark1russell7/optional':
+        specifier: ^1.11.0
+        version: 1.11.0
       '@mark1russell7/render-biblo':
         specifier: workspace:^
         version: link:../biblo
@@ -594,9 +601,6 @@ importers:
       '@mark1russell7/render-node':
         specifier: workspace:^
         version: link:../node
-      '@mark1russell7/render-optional':
-        specifier: workspace:^
-        version: link:../optional
     devDependencies:
       '@mark1russell7/cue':
         specifier: ^9.0.0
@@ -619,6 +623,9 @@ importers:
       '@mark1russell7/coeval':
         specifier: ^0.42.0
         version: 0.42.3(@opentelemetry/context-async-hooks@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/core@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/resources@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-logs@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-metrics@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/semantic-conventions@1.45.0)(page-lifecycle-tracker@0.1.5)(zod@4.6.7)
+      '@mark1russell7/optional':
+        specifier: ^1.11.0
+        version: 1.11.0
       '@mark1russell7/packing':
         specifier: ^0.20.0
         version: 0.20.0(@opentelemetry/context-async-hooks@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/core@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/resources@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-logs@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-metrics@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/semantic-conventions@1.45.0)(page-lifecycle-tracker@0.1.5)(zod@4.6.7)
@@ -631,9 +638,6 @@ importers:
       '@mark1russell7/render-node':
         specifier: workspace:^
         version: link:../node
-      '@mark1russell7/render-optional':
-        specifier: workspace:^
-        version: link:../optional
       '@mark1russell7/render-splay':
         specifier: workspace:^
         version: link:../splay

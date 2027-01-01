@@ -1,4 +1,6 @@
 import { describe, it, expect } from "vitest";
+import * as home from "@mark1russell7/optional";
+import * as copy from "@mark1russell7/render-optional";
 import {
   some,
   none,
@@ -104,5 +106,14 @@ describe("fromNullable", () => {
 
   it("converts empty string to Some (not null/undefined)", () => {
     expect(fromNullable("")).toEqual(some(""));
+  });
+});
+
+describe("the home package", () => {
+  it("gives each function of this package, so a program has one `none`", () => {
+    const names = ["flatMap", "fromNullable", "fromSentinel", "getOr", "isNone", "isSome", "map", "none", "some", "toSentinel", "unwrap"];
+    const functions = new Map<string, unknown>(Object.entries(home));
+    expect(Object.keys(copy).toSorted()).toEqual(names);
+    for (const [name, value] of Object.entries(copy)) expect(value).toBe(functions.get(name));
   });
 });

@@ -6,66 +6,19 @@
 
 ## . (build/index.d.ts): names
 
-None: .#None
-Optional: .#Optional
-Some: .#Some
-flatMap: .#flatMap
-fromNullable: .#fromNullable
-fromSentinel: .#fromSentinel
-getOr: .#getOr
-isNone: .#isNone
-isSome: .#isSome
-map: .#map
-none: .#none
-some: .#some
-toSentinel: .#toSentinel
-unwrap: .#unwrap
+type None: @mark1russell7/optional#None (external)
+type Optional: @mark1russell7/optional#Optional (external)
+type Some: @mark1russell7/optional#Some (external)
+flatMap: @mark1russell7/optional#flatMap (external)
+fromNullable: @mark1russell7/optional#fromNullable (external)
+fromSentinel: @mark1russell7/optional#fromSentinel (external)
+getOr: @mark1russell7/optional#getOr (external)
+isNone: @mark1russell7/optional#isNone (external)
+isSome: @mark1russell7/optional#isSome (external)
+map: @mark1russell7/optional#map (external)
+none: @mark1russell7/optional#none (external)
+some: @mark1russell7/optional#some (external)
+toSentinel: @mark1russell7/optional#toSentinel (external)
+unwrap: @mark1russell7/optional#unwrap (external)
 
 ## Declarations
-
-### .#None
-export type None = {
-  readonly tag: "none";
-};
-
-### .#Optional
-export type Optional<T> = None | Some<T>;
-
-### .#Some
-export type Some<T> = {
-  readonly tag: "some";
-  readonly value: T;
-};
-
-### .#flatMap
-export declare const flatMap: <T, U>(o: Optional<T>, f: (v: T) => Optional<U>) => Optional<U>;
-
-### .#fromNullable
-export declare const fromNullable: <T>(value: T | null | undefined) => Optional<NonNullable<T>>;
-
-### .#fromSentinel
-export declare const fromSentinel: <T, S>(value: T | S, sentinel: S) => Optional<T>;
-
-### .#getOr
-export declare const getOr: <T, U>(o: Optional<T>, fallback: U) => T | U;
-
-### .#isNone
-export declare const isNone: <T>(o: Optional<T>) => o is None;
-
-### .#isSome
-export declare const isSome: <T>(o: Optional<T>) => o is Some<T>;
-
-### .#map
-export declare const map: <T, U>(o: Optional<T>, f: (v: T) => U) => Optional<U>;
-
-### .#none
-export declare const none: None;
-
-### .#some
-export declare const some: <T>(value: T) => Some<T>;
-
-### .#toSentinel
-export declare const toSentinel: <T, S>(o: Optional<T>, sentinel: S) => T | S;
-
-### .#unwrap
-export declare const unwrap: <T>(o: Optional<T>) => T | undefined;

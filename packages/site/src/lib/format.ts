@@ -1,4 +1,4 @@
-import type { Optional } from "@mark1russell7/render-optional";
+import type { Optional } from "@mark1russell7/optional";
 import { textOf } from "@mark1russell7/render-splay";
 
 /** The text form of an expression is the formula language of `@mark1russell7/render-dsl`: `a + c`, `abs(a)`, `if(d > 0, "up", "down")`. */

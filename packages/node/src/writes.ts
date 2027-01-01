@@ -5,8 +5,8 @@
  */
 import type { Expr } from "@mark1russell7/render-dsl";
 import { lit } from "@mark1russell7/render-dsl";
-import type { Optional } from "@mark1russell7/render-optional";
-import { none } from "@mark1russell7/render-optional";
+import type { Optional } from "@mark1russell7/optional";
+import { none } from "@mark1russell7/optional";
 import type { Node, NodeId, NodeStore, StoreOptions } from "./types.ts";
 import type { MutableNode, StoreState } from "./engine.ts";
 import {

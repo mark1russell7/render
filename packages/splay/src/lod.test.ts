@@ -9,7 +9,7 @@ import { nodeStore } from "@mark1russell7/render-node";
 import type { Ops } from "@mark1russell7/render-dsl";
 import { app, evaluate, formatExpr, lit, literalOf, objectResolver, opOf, ref } from "@mark1russell7/render-dsl";
 import type { Expr } from "@mark1russell7/render-dsl";
-import { isSome } from "@mark1russell7/render-optional";
+import { isSome } from "@mark1russell7/optional";
 
 /** The view atoms of a text kit: each one gives a short text, thus a test can compare the output. */
 const textOps: Ops = {
