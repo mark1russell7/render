@@ -2,7 +2,7 @@
 
 > render is a reactive expression engine for TypeScript whose user interface renders its own expressions. Each value is a node with an expression. One write starts one ordered epoch: the store evaluates each reader in topological order and stops where a value does not change. Classes are templates of nodes, stored as data, and a live editor (the viewer) changes classes and instances in the same type graph.
 
-The packages are on npm under the scope `@mark1russell7`. Each package is ESM, has TypeScript declarations, and runs in Node.js 22.12 or later and in browsers.
+The packages are on npm under the scope `@mark1russell7`. Each package is ESM, has TypeScript declarations, and runs in Node.js 22.12 or later and in browsers. `@mark1russell7/render-page` needs Node.js 22.19 or later.
 
 ```ts
 import { app, lit, ref } from "@mark1russell7/render-dsl";
